@@ -58,3 +58,15 @@ def test_a_failed_pip_is_reported():
     run, _ = _runner(pip_rc=1)
     res = up.update(Path("/r"), run=run, python="py")
     assert not res["ok"] and res["python_packages"].startswith("failed")
+
+
+def test_antigravity_plugin_refreshes_when_installed(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / ".claude" / "skills").mkdir(parents=True)
+    plugin = tmp_path / "plugins" / "edit-mo-to"
+    plugin.mkdir(parents=True)
+    run, calls = _runner(changed=["README.md"])
+    res = up.update(repo, run=run, python="py", antigravity_plugin=plugin)
+    assert res["ok"] and res["antigravity"] == "ok"
+    assert any("setup_antigravity.py" in " ".join(c) for c in calls)
+

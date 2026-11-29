@@ -6,6 +6,7 @@ What it does, in order (the editor says "update edit-mo-to"; never run it on you
      only when requirements.txt changed in this pull: a package added by an earlier pull may never have been
      installed. Packages already there are left as they are, so it is quick.
   3. `npm ci` in motion/ (HyperFrames) when this pull changed motion/package.json or package-lock.json.
+  4. Refresh the Antigravity plugin (`setup_antigravity.py`) if `~/.gemini/config/plugins/edit-mo-to` exists.
 Your own files (my-preferences.md, clients/, edit-patterns.jsonl, machine.json, videos) are never touched.
 
 usage: {python} update.py [--root DIR]      prints JSON: commits pulled, files changed, each install step's result
@@ -30,7 +31,7 @@ def _tail(p: subprocess.CompletedProcess, n: int = 600) -> str:
     return ((p.stderr or "") + (p.stdout or "")).strip()[-n:]
 
 
-def update(root: Path, run=_run, python: str = sys.executable) -> dict:
+def update(root: Path, run=_run, python: str = sys.executable, antigravity_plugin: Path | None = None) -> dict:
     git = ["git", "-C", str(root)]
     old = run(git + ["rev-parse", "HEAD"]).stdout.strip()
     pull = run(git + ["pull", "--ff-only"])
@@ -52,6 +53,15 @@ def update(root: Path, run=_run, python: str = sys.executable) -> dict:
         out["ok"] = out["ok"] and r.returncode == 0
     else:
         out["hyperframes"] = "unchanged"
+
+    plugin_dir = antigravity_plugin if antigravity_plugin is not None else Path.home() / ".gemini" / "config" / "plugins" / "edit-mo-to"
+    setup_script = TOOLS / "setup_antigravity.py"
+    if plugin_dir.is_dir() and (root / ".claude" / "skills").is_dir() and setup_script.is_file():
+        r = run([python, str(setup_script), "--root", str(root), "--plugin-dir", str(plugin_dir)])
+        out["antigravity"] = "ok" if r.returncode == 0 else f"failed: {_tail(r)}"
+        out["ok"] = out["ok"] and r.returncode == 0
+    else:
+        out["antigravity"] = "not installed"
     return out
 
 

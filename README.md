@@ -2,7 +2,7 @@
 
 **Your AI video-editing partner for client ads.** Send it a client's brief, and it writes the script, plans every shot, writes the AI video prompts, and **builds the CapCut project for you**: clean cuts, motion graphics, sound effects and music. You review, tweak and export. It learns your style from every video, so each one needs fewer fixes.
 
-Made for UGC ads, B-roll ads, claymation, Pixar-style stories and TikTok product ads. Runs inside the Claude desktop app (Claude Code).
+Made for UGC ads, B-roll ads, claymation, Pixar-style stories, drama and TikTok product ads. Runs in **Claude Code** or **Google Antigravity** (and you can switch freely between both on the same video folder).
 
 ![Some of the motion graphics it adds, shown here for a made-up brand](docs/images/motion-gallery.png)
 <sub>A few of its 40+ motion graphics, in a made-up brand's colours. Every video gets the colours and fonts of its own client.</sub>
@@ -11,12 +11,12 @@ Made for UGC ads, B-roll ads, claymation, Pixar-style stories and TikTok product
 
 | | |
 |---|---|
-| **Claude** | the Claude desktop app with a paid plan (Pro works; Max if you edit every day) |
+| **AI assistant** | **Claude** desktop app (Pro or Max) **or** **Google Antigravity** (you can install both and switch anytime) |
 | **CapCut** | CapCut desktop (tested with version 9.6) |
 | **A computer** | Windows or Mac, with about 2 GB free |
 | **Time** | about 30 minutes to install, once |
 
-You don't need to know any code. Claude installs everything else for you and asks before each step.
+You don't need to know any code. Your AI assistant installs everything else for you and asks before each step.
 
 ## How a video gets made
 
@@ -46,7 +46,11 @@ flowchart TD
     classDef either fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
 ```
 
-## Step 1 · Install (one copy-paste)
+## Step 1 · Install (choose Claude Code, Antigravity, or migrate)
+
+Pick the tool you want to use — or install both and switch between them anytime on the same `Video Editing` folder.
+
+### Option A · Fresh install in Claude Code
 
 1. Install the **Claude** desktop app and sign in.
 2. Open the **Code** tab and start a new session (any folder is fine).
@@ -72,7 +76,64 @@ something needs me (a login, a restart, or installing CapCut).
    talking), then how to start my first real video.
 ```
 
-Afterwards, always start Claude Code **in your video folder** (for example `D:\Video Editing`).
+Afterwards, always start Claude Code **in your video folder** (for example `D:\Video Editing` or `~/Video Editing`).
+
+### Option B · Fresh install in Antigravity
+
+1. Install **Google Antigravity** and sign in.
+2. Start a new conversation and paste this prompt:
+
+```text
+Set up the edit-mo-to video workflow on this computer for Antigravity. I'm a beginner, so
+explain each step in one simple line, ask me before installing anything, and stop to tell me
+whenever something needs me (a login, a restart, or installing CapCut).
+
+1. Check this computer and install what's missing: Git, Node.js 22 or newer, Python 3.12, and
+   ffmpeg (on Windows: winget install Gyan.FFmpeg). Ask me to install CapCut desktop myself
+   if it's missing.
+2. Ask me which folder to keep my videos in (suggest "D:\Video Editing" on Windows or
+   "~/Video Editing" on Mac). Clone https://github.com/jushuaaang/edit-mo-to.git into it.
+   If the folder already has files, use git init, git remote add origin and git pull
+   origin main inside it instead.
+3. Open that folder's README.md and follow its "Manual setup" section for this computer
+   (Windows or Mac): the Python tools, HyperFrames, the CapCut backend (VectCutAPI +
+   capcut-mcp-server-extended + capcut-start.mjs), and a machine.json with this computer's
+   paths.
+4. Run `.claude/edit-mo-to/run tools/setup_antigravity.py` from the video folder to create
+   the `edit-mo-to` Antigravity plugin (skills, 9 agents, workflow rules, and the CapCut MCP
+   server).
+5. Run the test suite and tell me in plain words what passed and what didn't.
+6. Finish by telling me to open my video folder in Antigravity and practise with
+   /practice-muna, then how to start my first real video.
+```
+
+Afterwards, open **your video folder** (for example `D:\Video Editing` or `~/Video Editing`) as your workspace in Antigravity.
+
+### Option C · Already installed? Migrate or add the other tool
+
+You never lose your videos, learned rules (`my-preferences.md`), client notes, or CapCut projects — both Claude Code and Antigravity share the exact same `Video Editing` folder and `mcp-servers` backend. (Just don't edit the same CapCut project in both at the exact same moment.)
+
+- **Claude Code → Antigravity (keeps Claude Code working too):**
+  Open your `Video Editing` folder in Antigravity and paste:
+  ```text
+  Pull the latest edit-mo-to updates if needed, then run `.claude/edit-mo-to/run tools/setup_antigravity.py`
+  to set up the edit-mo-to Antigravity plugin (skills, agents, rules, and CapCut MCP server) without
+  changing my Claude Code setup.
+  ```
+  Or run one command directly in your `Video Editing` folder:
+  ```bash
+  .claude/edit-mo-to/run tools/setup_antigravity.py
+  ```
+  *(On Windows PowerShell/CMD without Git Bash: `.claude\edit-mo-to\tools\.venv\Scripts\python.exe .claude\edit-mo-to\tools\setup_antigravity.py`)*
+
+- **Antigravity → Claude Code (keeps Antigravity working too):**
+  Install Claude Code, register the CapCut MCP server once, and open Claude Code in your `Video Editing` folder (`.claude/` is already there):
+  ```bash
+  # Mac
+  claude mcp add capcut --scope user -e CAPCUT_API_URL=http://localhost:9001 -- node "$HOME/mcp-servers/capcut-start.mjs"
+  # Windows (Command Prompt)
+  claude mcp add capcut --scope user -e CAPCUT_API_URL=http://localhost:9001 -- node "%USERPROFILE%\mcp-servers\capcut-start.mjs"
+  ```
 
 **Chat only for now.** The Edit Mo To app is turned off (`.claude/edit-mo-to/app.json`), so use `/edit-mo-to` and `/practice-muna` in the chat; the app parts below come back when it is turned on again. `/edit-mo-to` and `/practice-muna` run in the chat only. Add `-app` to work with **Edit Mo To**, a companion app in your default browser: `/edit-mo-to-app` and `/practice-muna-app`. The app shows each video's 12 steps, Claude's questions with buttons to answer them, the tables and prompts with Copy buttons, and the storyboard. The chat keeps working too: answer in whichever you like.
 
@@ -201,7 +262,7 @@ The app's dashboard shows how much of your plan's week you have used, about how 
 | `.claude/edit-mo-to/style-agent-contract.md` | edit-plan format shared by the agents |
 | `.claude/edit-mo-to/motion/` | 40+ HyperFrames motion templates (incl. receipt printer, odometer, live markup, comment CTA, eyedropper palette, film strip), `CATALOGUE.md`, `sfx/` (19 Pixabay-licence sounds), `sfx_defaults.json` |
 | `.claude/edit-mo-to/tools/` (fast path) | `plan_tools.py` (compact plans and prompts: expand, check, prompt text, revision patch ops), `build_project.py` (whole CapCut project in one run, temporary English track, music drafts, step-10 captions), `captions.py` (caption chunks from the script and VO word timings, temporary English rows), `qa_check.py` (mechanical build, caption and prompt QA), `sheets.py` (tiled frame sheets, B-roll inventory), `context_pack.py` (only the rules one agent needs), `learn.py` (learning step: new rules only, declined ones remembered), `plan_common.py` (shared plan helpers) |
-| `.claude/edit-mo-to/tools/` | `capcut_project.py` (CapCut projects), `media_timing.py` (word timings, beats), `speech_cuts.py` (dead-air and mistake cuts, from Herk Edit Kit, MIT), `storyboard.py` (storyboard page), `qc_clips.py` (batch QC of generated clips), `motion_render.py` (motion graphics, speaker cutout), `plan_build.py` / `plan_preview.py` (frame plans, checks, preview), `edit_diff.py` (learns from hand edits), `rehearse.py` (`/practice-muna` jobs), `playbook_scan.py` (Playbook folder scans), `machine.py` (per-computer paths) + tests |
+| `.claude/edit-mo-to/tools/` | `capcut_project.py` (CapCut projects), `media_timing.py` (word timings, beats), `speech_cuts.py` (dead-air and mistake cuts, from Herk Edit Kit, MIT), `storyboard.py` (storyboard page), `qc_clips.py` (batch QC of generated clips), `motion_render.py` (motion graphics, speaker cutout), `plan_build.py` / `plan_preview.py` (frame plans, checks, preview), `edit_diff.py` (learns from hand edits), `rehearse.py` (`/practice-muna` jobs), `playbook_scan.py` (Playbook folder scans), `machine.py` (per-computer paths), `setup_antigravity.py` (builds/refreshes the Antigravity plugin) + tests |
 | `.claude/edit-mo-to/gui/`, `.claude/edit-mo-to/run` | the Edit Mo To companion app (local server and pages), and the launcher Claude runs every workflow script through |
 | `.claude/edit-mo-to/setup/capcut-start.mjs` | launcher that auto-starts the CapCut backend for the MCP server |
 | `docs/` | design doc and build plan |
@@ -247,8 +308,16 @@ The install prompt in Step 1 follows these steps for you. They're here if you'd 
    cd ..\capcut-mcp-server-extended
    npm install
    copy "D:\Video Editing\.claude\edit-mo-to\setup\capcut-start.mjs" "%USERPROFILE%\mcp-servers\capcut-start.mjs"
-   claude mcp add capcut --scope user -e CAPCUT_API_URL=http://localhost:9001 -- node "%USERPROFILE%\mcp-servers\capcut-start.mjs"
    ```
+   Then register the CapCut MCP server for **Claude Code**, **Antigravity**, or both:
+   - **Claude Code:**
+     ```
+     claude mcp add capcut --scope user -e CAPCUT_API_URL=http://localhost:9001 -- node "%USERPROFILE%\mcp-servers\capcut-start.mjs"
+     ```
+   - **Antigravity** (run from your `Video Editing` folder after step 6 creates `machine.json`; builds `~/.gemini/config/plugins/edit-mo-to/` with skills, agents, rules, and the CapCut MCP server):
+     ```
+     .claude\edit-mo-to\tools\.venv\Scripts\python.exe .claude\edit-mo-to\tools\setup_antigravity.py
+     ```
    **VectCutAPI patch (all OSes):** at 269a404, `add_video` fails on the second clip when the draft has only one video track, which is what happens when the A-roll sits on CapCut's main track. In `add_video_track.py` (line 87) and `add_image_impl.py` (line 96), change `except NameError:` to `except (NameError, StopIteration):`.
 6. **Machine paths:** copy `.claude/edit-mo-to/machine.example.json` to `machine.json` and fill in this computer's paths (see "Machine paths" below).
 7. **Check:**
@@ -275,8 +344,8 @@ The install prompt in Step 1 follows these steps for you. They're here if you'd 
 #### Mac
 
 Same steps as Windows, with these differences:
-- Install with Homebrew: `brew install node python@3.12 ffmpeg gh`, plus CapCut desktop and Claude Code.
-- Clone to `~/Video Editing`. Create venvs with `python3.12 -m venv .venv` and use `.venv/bin/python` wherever Windows uses `.venv\Scripts\python`.
+- Install with Homebrew: `brew install node python@3.12 ffmpeg gh`, plus CapCut desktop and Claude Code or Google Antigravity.
+- Clone to `~/Video Editing`. Create venvs with `python3.12 -m venv .venv` and use `.venv/bin/python` wherever Windows uses `.venv\Scripts\python` (for Antigravity: `.claude/edit-mo-to/run tools/setup_antigravity.py`).
 - `capcut-start.mjs` picks the right venv path on either OS.
 - CapCut drafts live in `~/Movies/CapCut/User Data/Projects/com.lveditor.draft`.
 - **VectCutAPI on macOS:** at the tested commit, `desktop_companion.py` loads Windows APIs on import, so the server won't start. In `~/mcp-servers/VectCutAPI`, run `git mv desktop_companion.py _desktop_companion_win.py`, then copy `.claude/edit-mo-to/setup/vectcut-desktop_companion-shim.py` to `desktop_companion.py`. Drafts save normally; only CapCut window auto-reload is off (the workflow uses `auto_deploy: false` anyway).
@@ -294,6 +363,6 @@ The app runs on this computer only (`127.0.0.1`, port 4810, or `gui_port` in `ma
 **What Claude may run without asking.** The workflow ships `.claude/settings.json`, which pre-approves one command pattern: `Bash(.claude/edit-mo-to/run *)`. `run` starts only the workflow's own Python scripts in `.claude/edit-mo-to/gui/` and `.claude/edit-mo-to/tools/`, with the tools' Python, and refuses anything else. Those scripts can do everything the workflow does with any arguments, including writing CapCut projects and `playbook_scan.py`'s reads of a shared Playbook folder over the network; no other shell command is pre-approved (no `rm`, no git, no curl). That is why an answer you give in the app carries on without a permission question in chat. Your own `.claude/settings.local.json` is never changed. The same file also blocks Claude from reading `.claude/edit-mo-to/secrets.json`, where an ElevenLabs key would be kept.
 
 ### Getting updates
-The repo holds the shared workflow only: tools, agents, templates and starter rules. Nothing personal is ever uploaded, and Claude never pulls or pushes on its own. To get the newest version, tell Claude "update edit-mo-to": it runs `tools/update.py`, which does `git pull --ff-only` (it never touches your `my-preferences.md`, client notes or videos), then `pip install -r requirements.txt` so any new Python package is installed, and `npm ci` for HyperFrames when its lockfile changed.
+The repo holds the shared workflow only: tools, agents, templates and starter rules. Nothing personal is ever uploaded, and your assistant never pulls or pushes on its own. To get the newest version, say "update edit-mo-to": it runs `tools/update.py`, which does `git pull --ff-only` (it never touches your `my-preferences.md`, client notes or videos), runs `pip install -r requirements.txt`, runs `npm ci` for HyperFrames when its lockfile changed, and refreshes the Antigravity plugin (`setup_antigravity.py`) if installed.
 
 </details>
