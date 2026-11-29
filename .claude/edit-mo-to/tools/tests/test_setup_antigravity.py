@@ -13,14 +13,31 @@ def _make_fake_repo(root: Path, mcp_servers: Path) -> None:
     (root / ".claude" / "edit-mo-to").mkdir(parents=True)
 
     (root / ".claude" / "skills" / "edit-mo-to" / "SKILL.md").write_text(
-        "---\nname: edit-mo-to\ndescription: Main video workflow\n---\n\n# edit-mo-to\nBody.\n",
+        "---\nname: edit-mo-to\ndescription: Main video workflow\n---\n\n"
+        "# edit-mo-to\n"
+        "- **Chat mode**: keep this line.\n"
+        "- **GUI (app mode only).** Drop this whole block.\n"
+        "  - **Gates:** app gate details.\n"
+        "  - **Inbox:** app inbox details.\n"
+        "- **Language:** keep this rule.\n"
+        "## The 12 steps\n"
+        "1. Brief.\n"
+        "   - **Brief from the app:** drop this sub-bullet.\n"
+        "2. Study the brief.\n"
+        "## Generate for me (only where turned on)\n"
+        "Drop this whole section.\n",
         encoding="utf-8",
     )
     (root / ".claude" / "skills" / "edit-mo-to" / "reference" / "steps.md").write_text(
         "# steps\n", encoding="utf-8"
     )
     (root / ".claude" / "skills" / "practice-muna" / "SKILL.md").write_text(
-        "---\nname: practice-muna\ndescription: Practice workflow\n---\n\n# practice\n",
+        "---\nname: practice-muna\ndescription: Practice workflow\n---\n\n"
+        "# practice\n"
+        "## Before step 1 (app mode)\n"
+        "App only instructions.\n"
+        "## The practice\n"
+        "Keep this section.\n",
         encoding="utf-8",
     )
     (root / ".claude" / "agents" / "editor.md").write_text(
@@ -29,6 +46,10 @@ def _make_fake_repo(root: Path, mcp_servers: Path) -> None:
     )
     (root / ".claude" / "agents" / "qa.md").write_text(
         "---\nname: qa\ndescription: Checks builds\ntools: Read, Grep, Glob, Bash\nmodel: sonnet\n---\n\nQA body.\n",
+        encoding="utf-8",
+    )
+    (root / ".claude" / "agents" / "ugc.md").write_text(
+        "---\nname: ugc\ndescription: UGC style agent\ntools: Read, Grep, Glob, Bash\nmodel: inherit\n---\n\nUGC body.\n",
         encoding="utf-8",
     )
     (root / "CLAUDE.md").write_text(
@@ -59,8 +80,9 @@ def test_setup_generates_valid_plugin_bundle(tmp_path):
     res = sa.setup(root=repo, plugin_dir=plugin, node_cmd="/usr/local/bin/node")
     assert res["ok"] is True
     assert res["capcut_launcher_exists"] is True
+    assert res["app_bloat_chars_stripped"] > 0
     assert set(res["skills"]) == {"edit-mo-to", "practice-muna"}
-    assert set(res["agents"]) == {"editor", "qa"}
+    assert set(res["agents"]) == {"editor", "qa", "ugc"}
     assert res["rule"] == "rules/edit-mo-to.md"
 
     manifest = json.loads((plugin / "plugin.json").read_text(encoding="utf-8"))
@@ -76,7 +98,19 @@ def test_setup_generates_valid_plugin_bundle(tmp_path):
     assert (plugin / "skills" / "edit-mo-to" / "reference" / "steps.md").is_file()
     skill_text = (plugin / "skills" / "edit-mo-to" / "SKILL.md").read_text(encoding="utf-8")
     assert "Antigravity Runtime Notes" in skill_text
+    assert 'Model: "flash"' in skill_text
+    assert "image-generator" in skill_text
     assert repo.as_posix() in skill_text
+    assert "keep this line" in skill_text and "keep this rule" in skill_text
+    assert "2. Study the brief." in skill_text
+    assert "Drop this whole block" not in skill_text
+    assert "app gate details" not in skill_text
+    assert "Brief from the app" not in skill_text
+    assert "Drop this whole section" not in skill_text
+
+    practice_text = (plugin / "skills" / "practice-muna" / "SKILL.md").read_text(encoding="utf-8")
+    assert "Keep this section." in practice_text
+    assert "App only instructions." not in practice_text
 
     editor_md = (plugin / "agents" / "editor.md").read_text(encoding="utf-8")
     assert "subagent: true" in editor_md
@@ -87,6 +121,11 @@ def test_setup_generates_valid_plugin_bundle(tmp_path):
 
     qa_md = (plugin / "agents" / "qa.md").read_text(encoding="utf-8")
     assert "tools: [read_file, run_command, manage_task]" in qa_md
+    assert "Antigravity Viewer Gut-Check & Multimodal QA" in qa_md
+
+    ugc_md = (plugin / "agents" / "ugc.md").read_text(encoding="utf-8")
+    assert "write_file" in ugc_md
+    assert "Creative Craft & Watchability (Antigravity)" in ugc_md
 
     rule_md = (plugin / "rules" / "edit-mo-to.md").read_text(encoding="utf-8")
     assert "trigger: model_decision" in rule_md

@@ -5,6 +5,15 @@ defaults from `machine.py`) and builds `~/.gemini/config/plugins/edit-mo-to/` fr
 `.claude/skills/`, `.claude/agents/`, and `CLAUDE.md`. Read-only on `.claude/` so Claude Code
 and Antigravity can share the same Video Editing folder without stepping on each other.
 
+Antigravity-only enhancements applied during generation (Claude Code files stay untouched):
+  - Strips turned-off companion-app boilerplate from generated SKILL.md files (~40-50% fewer tokens)
+  - Adds Antigravity runtime notes (flash/inherit model tiering, batched clickable ask_question
+    gates, live update_steps checklist, auto CapCut check, fast-path first builds, optional
+    image-generator storyboards, and native Gemini video/audio inspection)
+  - Grants write_file to all style agents for clean JSON writing
+  - Injects Creative Craft & Watchability guidance into style agents and Viewer Gut-Check +
+    native multimodal video/audio QA into the qa agent
+
 usage:
     .claude/edit-mo-to/run tools/setup_antigravity.py
     python .claude/edit-mo-to/tools/setup_antigravity.py [--root DIR] [--plugin-dir DIR]
@@ -26,6 +35,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 SKILLS_TO_SYNC = ("edit-mo-to", "practice-muna")
+STYLE_AGENTS = {"broll", "claymation", "drama", "pixar", "product-ad", "ugc"}
 
 TOOL_MAP: dict[str, list[str]] = {
     "Read": ["read_file"],
@@ -47,6 +57,37 @@ ALL_DEFAULT_TOOLS = [
     "manage_task",
     "search_web",
 ]
+
+# Line prefixes that start companion-app-only blocks in SKILL.md (stripped in Antigravity chat mode)
+_APP_BLOCK_STARTERS = (
+    "- **Switching to the app mid-way**",
+    "- **Open the GUI",
+    "**Picking a video up mid-way",
+    "- **GUI (app mode only).",
+    "   - **Brief from the app:**",
+    "- **App mode:**",
+    "- **App mode** (`/edit-mo-to-app`",
+)
+
+_APP_SECTION_HEADINGS = (
+    "## Generate for me (only where turned on)",
+    "## Before step 1 (app mode)",
+)
+
+STYLE_CRAFT_SECTION = """
+## Creative Craft & Watchability (Antigravity)
+Follow these craft rules whenever the client brief does not override them:
+- **0–1.5s Visual Hook & Hook Variety:** Open every hook with an immediate visual pattern-interrupt (mid-motion action, split-screen contrast, prop reveal, or bold kinetic stat/badge) so viewers stop scrolling before finishing line 1. Across multi-hook timelines, vary the visual format (e.g., H1 proof/before-after, H2 tight UGC pain-point close-up, H3 bold claim + motion card), not just the opening sentence.
+- **Dynamic Pacing Curve & 3–5s Visual Shifts:** Shape cut rhythm to the story — faster in the 0–5s hook (1.2–2.0s), steadier in the middle (2.5–4.0s with subtle 1.0→1.12x emphasis punch-ins and J/L cuts), and tight again on the product reveal/CTA. Never let a talking head sit static past ~3.5s without a motivated shift (punch-in, B-roll cutaway, or speaker-cutout graphic).
+- **Sound Design & Music Arc:** Plan an energy lift at the problem→solution / product reveal turn instead of flat background music. Layer purposeful SFX beyond transition whooshes (subtle risers into reveals, crisp micro-pops on UI/stat cards, light foley under AI B-roll) and preserve natural 0.10–0.15s micro-breaths before punchlines.
+- **Visual Cohesion & Emotional Storytelling:** Keep one consistent Visual Mood/Lighting Lock across AI and client clips (e.g., cool/flat for the problem → warm/bright for the solution). Prefer relatable visual contrast and micro-stories over literal 1:1 B-roll. Focus motion graphics on 3–5 peak moments (hook claim, mechanism/proof, offer/CTA) and use speaker cutout (text behind host) on 1–2 hero lines.
+""".strip()
+
+QA_MULTIMODAL_SECTION = """
+## Antigravity Viewer Gut-Check & Multimodal QA
+- **Viewer Gut-Check (watchability, not just rule compliance):** At `script`, `prompts`, and `build` gates, add a brief `watchability` check covering: (1) does 0–3s visually stop the scroll, (2) are there any flat/boring stretches >3.5s without a visual shift, (3) does the product reveal feel earned with an energy/audio lift, and (4) does the CTA land cleanly? Flag real watchability weak spots as `OPEN` suggestions with concrete fixes (never override explicit brief rules).
+- **Native Video & Audio Inspection:** You can read `.mp4`, `.mov`, and `.mp3` files directly via `read_file`. Use contact sheets for fast overview, and inspect actual video/audio directly on flagged AI clips (`qc_clips.py` FLAGs), lip-sync talking clips, and rendered HyperFrames `.mov` overlays to catch AI morphing, hand/face jitter, lip-sync drift, and clipped entrances/exits that static thumbnails miss.
+""".strip()
 
 
 def _default_paths(root: Path) -> dict[str, str]:
@@ -103,7 +144,7 @@ def _yaml_quote(value: str) -> str:
     return f'"{escaped}"'
 
 
-def _map_tools(raw_tools: str | None) -> tuple[list[str], list[str]]:
+def _map_tools(raw_tools: str | None, agent_name: str = "") -> tuple[list[str], list[str]]:
     if not raw_tools:
         return list(ALL_DEFAULT_TOOLS), []
     mapped: list[str] = []
@@ -120,10 +161,54 @@ def _map_tools(raw_tools: str | None) -> tuple[list[str], list[str]]:
                     mapped.append(t)
         else:
             notes.append(f"dropped unknown tool grant: {item}")
+    if agent_name in STYLE_AGENTS and "write_file" not in mapped:
+        mapped.append("write_file")
+        notes.append("added write_file for clean prompts2.json / plan2.json writes")
     if has_mcp and "call_mcp_tool" not in mapped:
         mapped.append("call_mcp_tool")
         notes.append("mapped mcp__capcut__* grants to call_mcp_tool")
     return mapped, notes
+
+
+def _strip_app_mode_bloat(body: str) -> tuple[str, int]:
+    """Remove companion-app-only sections/bullets from SKILL.md for Antigravity chat mode."""
+    lines = body.splitlines()
+    out: list[str] = []
+    skip_section = False
+    skip_indent_gt: int | None = None
+    removed_chars = 0
+
+    for line in lines:
+        stripped = line.lstrip()
+        indent = len(line) - len(stripped)
+
+        if skip_section:
+            if stripped.startswith("## "):
+                skip_section = False
+            else:
+                removed_chars += len(line) + 1
+                continue
+
+        if any(stripped.startswith(h) for h in _APP_SECTION_HEADINGS):
+            skip_section = True
+            removed_chars += len(line) + 1
+            continue
+
+        if skip_indent_gt is not None:
+            if not stripped or indent > skip_indent_gt:
+                removed_chars += len(line) + 1
+                continue
+            skip_indent_gt = None
+
+        if any(line.startswith(prefix) for prefix in _APP_BLOCK_STARTERS):
+            skip_indent_gt = indent
+            removed_chars += len(line) + 1
+            continue
+
+        out.append(line)
+
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip() + "\n"
+    return cleaned, removed_chars
 
 
 def _runtime_preamble(paths: dict[str, str]) -> str:
@@ -138,14 +223,16 @@ def _runtime_preamble(paths: dict[str, str]) -> str:
     )
     return (
         "> **Antigravity Runtime Notes (read first):**\n"
-        "> - **Mode:** Chat mode only (the Edit Mo To companion app is off). Skip `launch.py`, `job.py`, `wait.py`, and `job.py say`.\n"
+        "> - **Mode:** Chat mode only (companion app instructions stripped to save tokens). Skip `launch.py`, `job.py`, `wait.py`, and `job.py say`.\n"
         f"> - **Paths:** Resolve `{{root}}` = `{root}`, `{{mcp_servers}}` = `{mcp_servers}`, `{{tmp}}` = `{tmp}`, `{{capcut_drafts}}` = `{capcut_drafts}` (from `{{root}}/.claude/edit-mo-to/machine.json`). If the current workspace is not `{{root}}`, run workflow scripts from `{{root}}`.\n"
-        "> - **Clickable ⛔ gates:** At every ⛔ stop with clear choices (B-roll source, generator, model, storyboard yes/no, captions choice, review action), use Antigravity's `ask_question` tool so the editor can click answers instead of typing; display checklists and shot tables in chat right before asking.\n"
-        "> - **Live progress:** Use `update_steps` to track the workflow steps so the editor always sees where the video stands.\n"
-        "> - **Subagents:** Dispatch agents with `invoke_subagent` using `TypeName` = `ugc`, `broll`, `claymation`, `pixar`, `product-ad`, `drama`, `editor`, `qa`, or `motion-designer` (pass resolved paths, keep `Model: \"inherit\"` unless requested, and skip Claude's `job.py models`).\n"
-        f"> - **Auto-check CapCut:** Before asking the editor to quit CapCut at a write gate, check `{capcut_check}` first — only ask them to quit if CapCut is actually running.\n"
-        "> - **Prompt sheets & session titles:** After `prompt_sheet.py`, show the shot table and a clickable `file://` link to the generated HTML. Skip Claude's `set_session_title` / `mcp__ccd_session_mgmt__set_session_title` / `/rename` instructions.\n"
-        "> - **Updates:** When the editor says `\"update edit-mo-to\"`, run `tools/update.py` as usual — it automatically refreshes this Antigravity plugin after pulling."
+        "> - **Batched clickable ⛔ gates:** Use Antigravity's `ask_question` tool at ⛔ stops with clear choices, batching related questions (e.g., B-roll source + generator + model) into one clickable screen; display checklists and shot tables in chat right above.\n"
+        "> - **Live progress:** Use `update_steps` to track workflow phases so the editor always sees where the video stands.\n"
+        "> - **Subagent model tiering:** Dispatch via `invoke_subagent` with `TypeName` = `ugc`, `broll`, `claymation`, `pixar`, `product-ad`, `drama`, `editor`, `qa`, or `motion-designer` (skip Claude's `job.py models`). Use `Model: \"flash\"` for mechanical runs (`editor` and delta `qa`) and `Model: \"inherit\"` for creative/visual runs (style agents, `motion-designer`, full visual `qa`). Fan out multi-hook timelines in parallel.\n"
+        "> - **Native video & audio inspection:** In Step 2 (reference videos), watch the reference `.mp4`/`.mov` directly with `read_file` to judge real cut rhythm, camera energy, motion easing, and audio pacing. In Step 7, inspect flagged AI clips, lip-sync clips, and rendered HyperFrames `.mov` overlays directly with `read_file`.\n"
+        "> - **Optional in-chat storyboards:** At Step 3 (`Storyboard first?`), offer via `ask_question` to auto-generate `CHAR-n` / `SB-n` images using Antigravity's built-in `image-generator` subagent, or generate them externally from the prompt sheet.\n"
+        f"> - **Auto-check CapCut & fast-path first builds:** Before asking the editor to quit CapCut at a write gate, check `{capcut_check}` first — only ask if CapCut is actually running. For straightforward first builds (no patching/recovery), you may run `build_project.py build` + `qa_check.py build` directly, reserving `editor` for revisions, patches, and error recovery.\n"
+        "> - **Creative quality bar:** Enforce a scroll-stopping 0–1.5s visual hook, dynamic pacing curve (no static talking heads >3.5s), problem→solution music/SFX arc, consistent visual mood across clips, and a Viewer Gut-Check before CapCut.\n"
+        "> - **Prompt sheets & updates:** After `prompt_sheet.py`, show the shot table and a clickable `file://` link to the generated HTML. Skip Claude's `set_session_title` / `/rename`. On `\"update edit-mo-to\"`, run `tools/update.py` (it auto-refreshes this plugin)."
     )
 
 
@@ -153,10 +240,11 @@ def _write_plugin_json(plugin_dir: Path) -> None:
     manifest = {
         "name": "edit-mo-to",
         "displayName": "Edit Mo To",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "description": (
             "End-to-end client video editing workflow for CapCut (UGC, B-roll, claymation, Pixar, "
-            "product ads, drama), with style, editor, QA, and motion-designer agents plus the CapCut MCP server."
+            "product ads, drama), enhanced for Antigravity with Gemini multimodal QA, creative craft "
+            "rules, model tiering, and the CapCut MCP server."
         ),
         "suggestedPrompts": [
             "Start a new client video using /edit-mo-to",
@@ -190,8 +278,9 @@ def _write_mcp_config(
     return launcher
 
 
-def _sync_skills(claude_dir: Path, plugin_dir: Path, preamble: str) -> list[str]:
+def _sync_skills(claude_dir: Path, plugin_dir: Path, preamble: str) -> tuple[list[str], int]:
     synced: list[str] = []
+    total_trimmed = 0
     skills_dst_root = plugin_dir / "skills"
     for skill_name in SKILLS_TO_SYNC:
         src_dir = claude_dir / "skills" / skill_name
@@ -204,6 +293,8 @@ def _sync_skills(claude_dir: Path, plugin_dir: Path, preamble: str) -> list[str]
 
         skill_md = dst_dir / "SKILL.md"
         fm, body = _split_frontmatter(skill_md.read_text(encoding="utf-8"))
+        cleaned_body, trimmed = _strip_app_mode_bloat(body)
+        total_trimmed += trimmed
         desc = fm.get("description") or f"Workflow skill {skill_name}"
         header = (
             "---\n"
@@ -212,9 +303,9 @@ def _sync_skills(claude_dir: Path, plugin_dir: Path, preamble: str) -> list[str]
             "---\n\n"
             f"{preamble}\n\n"
         )
-        skill_md.write_text(header + body.lstrip("\r\n"), encoding="utf-8")
+        skill_md.write_text(header + cleaned_body.lstrip("\r\n"), encoding="utf-8")
         synced.append(skill_name)
-    return synced
+    return synced, total_trimmed
 
 
 def _sync_agents(claude_dir: Path, plugin_dir: Path) -> tuple[list[str], list[str]]:
@@ -232,9 +323,16 @@ def _sync_agents(claude_dir: Path, plugin_dir: Path) -> tuple[list[str], list[st
         fm, body = _split_frontmatter(src_file.read_text(encoding="utf-8"))
         name = fm.get("name") or src_file.stem
         desc = fm.get("description") or f"edit-mo-to subagent {name}"
-        tools, tool_notes = _map_tools(fm.get("tools"))
+        tools, tool_notes = _map_tools(fm.get("tools"), agent_name=name)
         for n in tool_notes:
             notes.append(f"{name}: {n}")
+
+        extra_section = ""
+        if name in STYLE_AGENTS:
+            extra_section = "\n\n" + STYLE_CRAFT_SECTION + "\n"
+        elif name == "qa":
+            extra_section = "\n\n" + QA_MULTIMODAL_SECTION + "\n"
+
         out = (
             "---\n"
             f"name: {name}\n"
@@ -243,7 +341,9 @@ def _sync_agents(claude_dir: Path, plugin_dir: Path) -> tuple[list[str], list[st
             "mainAgent: false\n"
             f"tools: [{', '.join(tools)}]\n"
             "---\n\n"
-            + body.lstrip("\r\n")
+            + body.lstrip("\r\n").rstrip()
+            + extra_section
+            + ("\n" if not extra_section else "")
         )
         (dst_dir / f"{name}.md").write_text(out, encoding="utf-8")
         synced.append(name)
@@ -301,11 +401,13 @@ def setup(
     launcher = _write_mcp_config(target, Path(paths["mcp_servers"]), resolved_node, capcut_url)
 
     preamble = _runtime_preamble(paths)
-    skills = _sync_skills(claude_dir, target, preamble)
+    skills, trimmed_chars = _sync_skills(claude_dir, target, preamble)
     agents, agent_notes = _sync_agents(claude_dir, target)
     rule, rule_notes = _sync_rules(root, target, paths)
 
     notes = agent_notes + rule_notes
+    if trimmed_chars:
+        notes.append(f"stripped {trimmed_chars} chars of disabled companion-app boilerplate from skills")
     if not launcher.is_file():
         notes.append(f"capcut-start.mjs not found at {launcher} yet; finish the CapCut MCP server setup")
 
@@ -320,6 +422,7 @@ def setup(
         "skills": skills,
         "agents": agents,
         "rule": rule,
+        "app_bloat_chars_stripped": trimmed_chars,
         "notes": notes,
     }
 
