@@ -727,7 +727,7 @@ def test_from_clips_without_vo_track(monkeypatch):
     monkeypatch.setattr(bp, "captions_draft", lambda chunks, plan, post=None: seen.append(chunks) or "/d")
     calls, post = _post_recorder()
     out = bp.add_captions(PLAN, "Timeline 01", Path("/p"), "/s.txt", None, from_clips=True,
-                          transcribe=lambda p: transcripts[str(p)], post=post)
+                          transcribe=lambda p: transcripts[p.as_posix()], post=post)
     assert out["chunks"] >= 1 and out["dropped_words"] == []
     assert seen[0][0]["start"] == pytest.approx(0.2)    # "Hello": at 0 + (1.2 - 1.0)
 

@@ -160,10 +160,10 @@ def ensure_clean(path: str, extra_lead: float = 0.0) -> str:
             try:
                 meta = json.loads(side.read_text())
                 if meta.get("v") == VERSION and abs(meta.get("audio_lead", -1) - lead) < 1e-9 and meta.get("size") == _stamp(path)["size"] and meta.get("mtime") == _stamp(path)["mtime"]:
-                    return str(out)
+                    return out.as_posix()   # forward slashes, like the media import list (Windows too)
             except Exception:
                 pass
-        return str(make_clean(path, out, extra_lead))
+        return Path(make_clean(path, out, extra_lead)).as_posix()
     except Exception as e:                                   # never break a build over this
         print(f"clip_clean: kept original for {path}: {e}", file=sys.stderr)
         return path
