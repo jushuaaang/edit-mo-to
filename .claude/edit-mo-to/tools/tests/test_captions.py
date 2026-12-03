@@ -311,5 +311,5 @@ def test_audible_clips_only_real_talking_videos():
             _seg(source="/nov.mp4", volume=None)]
     assert captions.clip_words_for_script({"segments": segs}, ["Hi"], boom)[0] == []
     seen = []
-    captions.clip_words_for_script({"segments": [_seg()]}, ["Hi"], lambda p: seen.append(str(p)) or [])
+    captions.clip_words_for_script({"segments": [_seg()]}, ["Hi"], lambda p: seen.append(p.as_posix()) or [])
     assert seen == ["/c.mp4"]
