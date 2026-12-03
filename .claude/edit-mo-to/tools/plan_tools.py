@@ -156,12 +156,14 @@ def _timeline(tl: dict, plan2: dict) -> dict:
     end_f = max((c["_end_f"] for c in clips), default=0)
     for c in clips:
         del c["_end_f"]
+    vo_in_f = _frame(tl.get("vo_in_f", 0), f"{name} vo_in_f")
     vo = tl["vo"] if "vo" in tl else plan2.get("vo")              # a timeline's own VO / music wins
     music = tl["music"] if "music" in tl else plan2.get("music")
     out = {"name": name,
            "vo": _join(base, vo["file"]) if vo else None,
-           "vo_in": sec(_frame(tl.get("vo_in_f", 0), f"{name} vo_in_f")),
-           "vo_out": sec(_frame(tl.get("vo_out_f", end_f), f"{name} vo_out_f")),
+           "vo_in": sec(vo_in_f),
+           # VO-file frames: by default the timeline's length of VO from vo_in_f on
+           "vo_out": sec(_frame(tl.get("vo_out_f", vo_in_f + end_f), f"{name} vo_out_f")),
            "vo_volume": vo.get("volume", 1.0) if vo else 1.0,
            "music": _join(base, music["file"]) if music else None,
            "music_volume": music.get("volume", 0.1) if music else 0.1,

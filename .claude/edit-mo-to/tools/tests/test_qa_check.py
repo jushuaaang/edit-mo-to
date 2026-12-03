@@ -453,3 +453,135 @@ def test_cli_captions_takes_script_and_timings_from_the_plan(tmp_path, monkeypat
                                                "vo": "/v/other.mp3"})), encoding="utf-8")
     with pytest.raises(SystemExit, match="its own VO"):
         qc.main(["captions", str(plan), "/p", "A"])
+
+
+def _clips_cap_dump(*texts):
+    clip = _seg("video", "/c.mp4", 0.0, 4.0, 0.0, volume=1.0)
+    return {"timeline": "A", "duration": 4.0, "segments": [clip, *texts]}
+
+
+def test_check_captions_from_clips():
+    fake = lambda p: copy.deepcopy(ASR)   # noqa: E731
+    ok = _clips_cap_dump(_text_seg("captions", "Hello big world.", 1.0, 1.5))
+    rows = _cap_run(ok, words=[], from_clips=True, transcribe=fake)["rows"]
+    assert not [r for r in rows if r["check"] in ("caption_words", "caption_sync") and r["status"] == "FAIL"]
+    late = _clips_cap_dump(_text_seg("captions", "Hello big world.", 1.5, 1.5))
+    rows = _cap_run(late, words=[], from_clips=True, transcribe=fake)["rows"]
+    assert [r for r in rows if r["check"] == "caption_sync" and r["status"] == "FAIL"]
+
+
+# --- check_timelines: every timeline, B-roll positions, one caption style ---
+
+def _two(**kw):
+    a = _plan()["timelines"][0]
+    b = copy.deepcopy(a)
+    b["name"] = "B"
+    b["clips"][2]["track"] = "video_top"      # clip 3 is B-roll on B
+    for c in a["clips"] + b["clips"]:
+        c["shared"] = True                    # the same clips on both timelines are not a reuse finding here
+    return _plan(timelines=[a, b], **kw)
+
+
+def _dumps2():
+    b = _dump("B")
+    for s in b["segments"]:
+        if s["source"] == "/v/c.mp4":
+            s["track"] = "video_top"
+    return {"A": _dump(), "B": b}
+
+
+def _tl(plan, dumps, **kw):
+    kw.setdefault("limits", LIMITS)
+    return qc.check_timelines(plan, Path("/p"), segments_fn=lambda p, n, s: copy.deepcopy(dumps[n]),
+                              probe=PROBE, silent=QUIET, **kw)
+
+
+def _cap(at, **st):
+    style = {"font": "Poppins-Bold", "size": 12, "color": "#FFFFFF", "bold": True, "y": -0.62, **st}
+    return _seg("captions", None, at, 1.0, text="hi", text_style=style, track_type="text", material_type="texts")
+
+
+def test_timelines_clean_passes():
+    r = _tl(_two(), _dumps2())
+    assert r["rows"] == [] and r["verdict"] == "PASS"
+
+
+def test_all_timelines_checked():
+    d = _dumps2()
+    del d["B"]["segments"][2]                     # B loses clip 3
+    r = _tl(_two(), d)
+    assert any(x["timeline"] == "B" and x["check"] == "present" and x["status"] == "FAIL" for x in r["rows"])
+    assert not any(x["timeline"] == "A" for x in r["rows"])
+    with pytest.raises(ValueError):
+        _tl(_two(), d, timelines=["A"])
+
+
+def test_broll_shift_on_second_timeline_fails():
+    d = _dumps2()
+    for s in d["B"]["segments"]:
+        if s["source"] == "/v/c.mp4":
+            s["at"] += 0.5
+    r = _tl(_two(), d)
+    rows = [x for x in r["rows"] if x["check"] == "broll_position"]
+    assert len(rows) == 1 and rows[0]["timeline"] == "B" and "'B'" in rows[0]["evidence"] and rows[0]["status"] == "FAIL"
+    # no second row for the same clip from check_build
+    assert not [x for x in r["rows"] if x["check"] == "present" and "c.mp4" in x["evidence"] and "late" in x["evidence"]]
+    assert not any(x["timeline"] == "A" for x in r["rows"]) and r["verdict"].startswith("FAIL")
+
+
+def test_broll_one_frame_late_is_fine_two_frames_fails():
+    d = _dumps2()
+    seg = next(s for s in d["B"]["segments"] if s["source"] == "/v/c.mp4")
+    seg["at"] += 1 / 30
+    assert _tl(_two(), d)["rows"] == []
+    seg["at"] += 1 / 30
+    assert [x["check"] for x in _tl(_two(), d)["rows"]] == ["broll_position"]
+
+
+def test_overlay_shift_is_one_broll_position_row():
+    d = _dumps2()
+    for s in d["B"]["segments"]:
+        if s["track"] == "overlay_ui":
+            s["at"] += 0.5
+    r = _tl(_two(), d)
+    assert [(x["check"], x["timeline"]) for x in r["rows"] if x["check"] in ("broll_position", "present", "extras")] \
+        == [("broll_position", "B")]
+
+
+def test_caption_style_mismatch_fails():
+    d = _dumps2()
+    d["A"]["segments"].append(_cap(0.0))
+    d["B"]["segments"].append(_cap(0.0, size=14))
+    rows = [x for x in _tl(_two(), d)["rows"] if x["check"] == "caption_style"]
+    assert len(rows) == 1 and rows[0]["status"] == "FAIL" and "size" in rows[0]["evidence"] and rows[0]["timeline"] == "B"
+    d["B"]["segments"][-1] = _cap(0.0)
+    assert not [x for x in _tl(_two(), d)["rows"] if x["check"] == "caption_style"]
+
+
+def test_caption_style_differs_within_one_timeline():
+    d = _dumps2()
+    d["A"]["segments"] += [_cap(0.0), _cap(1.0), _cap(2.0, color="#FF0000")]
+    rows = [x for x in _tl(_two(), d)["rows"] if x["check"] == "caption_style"]
+    assert len(rows) == 1 and "color" in rows[0]["evidence"] and rows[0]["timeline"] == "A"
+
+
+def test_timeline_missing():
+    plan = _two()
+    c = copy.deepcopy(plan["timelines"][0])
+    c["name"] = "C"
+    plan["timelines"].append(c)
+    d = _dumps2()
+    r = _tl(plan, d)
+    rows = [x for x in r["rows"] if x["timeline"] == "C"]
+    assert [x["check"] for x in rows] == ["timeline_missing"] and rows[0]["status"] == "FAIL"
+    assert r["verdict"] == "FAIL (1 issues)"
+
+
+def test_timelines_matching_captions_tracks_pass():
+    d = _dumps2()
+    d["A"]["segments"].append(_cap(0.0))
+    d["B"]["segments"].append(_cap(0.0))
+    r = _tl(_two(), d)
+    assert r["rows"] == [] and r["verdict"] == "PASS"
+    # check_build's default is unchanged: a caption track is still a finding there
+    assert any(x["check"] == "captions" for x in _run(plan=_plan(), dumps={"A": {**_dumps2()["A"], "segments": _dumps2()["A"]["segments"] + [_cap(0.0)]}})["rows"])

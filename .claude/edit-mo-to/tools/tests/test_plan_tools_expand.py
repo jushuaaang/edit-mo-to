@@ -109,3 +109,13 @@ def test_expand_copies_captions_and_per_timeline_overrides():
     assert p["timelines"][1]["captions"] == {"script": "/v/hook.txt", "timings": "/v/hook.json"}
     assert p["timelines"][1]["temp_en_removed"] is True
     assert "captions" not in pt.expand(_p2(timelines=[]))
+
+
+def test_vo_out_defaults_to_vo_in_plus_the_timeline_in_vo_file_frames():
+    # vo_in_f / vo_out_f are frames in the VO file (style-agent-contract): with no vo_out_f, the VO span is the
+    # timeline's length counted from vo_in_f, not the timeline's end frame (which cut the VO vo_in seconds early)
+    seq = [{"clips": [["a.mp4", 0, 0, 300]]}]
+    p = pt.expand(_p2(timelines=[{"name": "H2", "vo_in_f": 60, "seq": seq},
+                                 {"name": "H3", "vo_in_f": 60, "vo_out_f": 200, "seq": seq}]))
+    assert p["timelines"][0]["vo_in"] == 2.0 and p["timelines"][0]["vo_out"] == 12.0
+    assert p["timelines"][1]["vo_out"] == round(200 / 30, 10)
