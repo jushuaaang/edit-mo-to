@@ -3,11 +3,16 @@
 CLI:
     expect <vtype.json> [--out expected.json]
         Build the expected-clips list from a prompt file ({"V1": {"head", "attach", "dur", "text"}, ...}).
-    run <clips_dir> <expected.json> [--batch NAME] [--all] [--apply] [--ok FILE,...] [--no-ocr] [--json]
+    run <clips_dir> <expected.json> [--batch NAME] [--all] [--only FILE] [--apply] [--ok FILE,...] [--no-ocr] [--json]
         New files (not already named V##_*) are probed, checksummed, sheeted, OCR'd and matched to expected
         names. Prints one line per clip: PASS/FLAG with reasons. Images go to {tmp}/qc/<batch>/:
         <stem>_sheet.jpg (6 frames over the whole clip) and <stem>_use.jpg (in/mid/out of the use span).
+        --strict  autopilot QC: also writes <stem>_dense.jpg (a frame every 0.5 s across the use span, 6 per
+                  row) for a frame-by-frame look, and flags a clip whose background is much softer than its
+                  subject ("background blur <ratio>", the fake portrait-mode look)
         --all     also QC files already named V##_* (never renamed or moved)
+        --only F  QC exactly that file (name in <clips_dir> or a path), whatever its name; never renamed or moved,
+                  matched to the expected clip whose name it starts with. Without --only nothing changes.
         --apply   rename clean matches to <name>_<title-slug>.mp4 and move flagged files to _rejected/
                   (never deletes). --ok accepts flagged files you checked (false positives).
 
@@ -38,6 +43,15 @@ NAMED = re.compile(r"^V\d+[a-z]?_", re.I)
 SHEET_FRAMES = 6
 THUMB_W = 300
 OCR_W = 720
+DENSE_STEP = 0.5
+DENSE_PER_ROW = 6
+# Median border/centre edge-energy ratio over a clip's dense frames; below this the clip FLAGs "background blur".
+# Calibrated 2026-12-03 on the 225 accepted clips (3 frames each, median per clip; no raw/backup/old/rejected
+# takes) of four exported past jobs (their delivered clips folders). Natural range min 0.27 (a macro eye
+# close-up), p5 0.46, median 0.72, max 1.67. Real portrait-mode sample: none found (no _rejected folders, the
+# lowest superseded clips looked natural), synthetic only: the same frames with a radius-12 border blur flag
+# 199 of 225 (88%; median 0.17, max 0.41). 0.24 is 0.033 under the lowest natural clip, so no accepted clip flags.
+BLUR_RATIO = 0.24
 OCR_MIN_CONF = 0.6
 NEAR_MATCH = 0.75
 MATCH_MIN = 0.34
@@ -200,6 +214,27 @@ def frame_times(duration: float, use: tuple[float, float], fps: float) -> tuple[
     return sheet, [round(a, 3), round((a + b) / 2, 3), round(last, 3)]
 
 
+def dense_times(use: tuple[float, float], step: float = DENSE_STEP) -> list[float]:
+    """Every `step` s across the use span, first and last frame included."""
+    a, b = use
+    n = max(1, math.ceil((b - a) / step - 1e-9))
+    return sorted({round(min(a + i * step, b), 3) for i in range(n)} | {round(b, 3)})
+
+
+def background_blur(frame: Path) -> float:
+    """Edge energy of the outer 20% border band / edge energy of the centre box. Low = the background is much
+    softer than the subject (fake portrait-mode blur). 1.0 when the centre has no edges at all."""
+    from PIL import Image, ImageFilter, ImageStat
+    edges = Image.open(frame).convert("L").filter(ImageFilter.FIND_EDGES)
+    w, h = edges.size
+    bx, by = round(w * 0.2), round(h * 0.2)
+    centre = edges.crop((bx, by, w - bx, h - by))
+    mask = Image.new("L", (w, h), 255)
+    mask.paste(0, (bx, by, w - bx, h - by))
+    c = ImageStat.Stat(centre).mean[0]
+    return ImageStat.Stat(edges, mask).mean[0] / c if c else 1.0
+
+
 def grab(video: Path, t: float, out: Path) -> Path:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1",
                     "-vf", f"scale={OCR_W}:-2", "-q:v", "3", str(out)], check=True)
@@ -219,6 +254,24 @@ def strip(frames: list[tuple[float, Path]], out: Path, thumb_w: int = THUMB_W) -
     sheet = Image.new("RGB", (thumb_w * len(thumbs) + 2 * (len(thumbs) - 1), max(i.height for i in thumbs)), "white")
     for i, im in enumerate(thumbs):
         sheet.paste(im, (i * (thumb_w + 2), 0))
+    sheet.save(out, quality=80)
+    return out
+
+
+def dense_sheet(frames: list[tuple[float, Path]], out: Path, per_row: int = DENSE_PER_ROW) -> Path:
+    """Grid of timestamped frames, `per_row` per row (each row made by `strip`, rows stacked)."""
+    from PIL import Image
+    rows = []
+    for i in range(0, len(frames), per_row):
+        row = out.with_name(f"{out.stem}_row{i // per_row}.jpg")
+        strip(frames[i:i + per_row], row)
+        rows.append(Image.open(row).convert("RGB"))
+        row.unlink()
+    sheet = Image.new("RGB", (max(r.width for r in rows), sum(r.height for r in rows) + 2 * (len(rows) - 1)), "white")
+    y = 0
+    for r in rows:
+        sheet.paste(r, (0, y))
+        y += r.height + 2
     sheet.save(out, quality=80)
     return out
 
@@ -292,7 +345,7 @@ def reject_name(stem: str, name: str | None, reason: str, ext: str, rejected_dir
 
 # ---------- main run ----------
 
-def qc_clip(video: Path, exp: dict | None, cfg: dict, outdir: Path, use_ocr: bool) -> dict:
+def qc_clip(video: Path, exp: dict | None, cfg: dict, outdir: Path, use_ocr: bool, strict: bool = False) -> dict:
     exp = exp or {}
     info = probe(video)
     flags = check_specs(info, exp, cfg)
@@ -304,6 +357,17 @@ def qc_clip(video: Path, exp: dict | None, cfg: dict, outdir: Path, use_ocr: boo
     use_f = [(t, grab(video, t, fdir / f"{video.stem}_{t:.2f}.jpg")) for t in use_t]
     strip(sheet_f, outdir / f"{video.stem}_sheet.jpg")
     strip(use_f, outdir / f"{video.stem}_use.jpg")
+    extra = {}
+    if strict:
+        a, b = use
+        b = min(b, info["duration"] - 2 / (info["fps"] or 30))  # same EOF guard as frame_times
+        dense_f = [(t, grab(video, t, fdir / f"{video.stem}_{t:.2f}.jpg")) for t in dense_times((a, max(a, b)))]
+        dense_sheet(dense_f, outdir / f"{video.stem}_dense.jpg")
+        extra["dense"] = f"{video.stem}_dense.jpg"
+        ratios = sorted(background_blur(p) for _, p in dense_f)
+        ratio = ratios[len(ratios) // 2] if len(ratios) % 2 else (ratios[len(ratios) // 2 - 1] + ratios[len(ratios) // 2]) / 2
+        if ratio < BLUR_RATIO:
+            flags.append(f"background blur {ratio:.2f}")
     findings, all_lines = {}, []
     if use_ocr:
         allowed = list(cfg.get("allowed_text", [])) + list(exp.get("allowed_text", []))
@@ -318,11 +382,11 @@ def qc_clip(video: Path, exp: dict | None, cfg: dict, outdir: Path, use_ocr: boo
             flags.append(f"{f['kind']} '{f['text']}'{near} @{when}")
         if exp.get("product") and cfg.get("brand_words") and not brand_seen(all_lines, cfg["brand_words"]):
             flags.append("product shot: brand label not read")
-    return {"file": video.name, **info, "flags": flags}
+    return {"file": video.name, **info, "flags": flags, **extra}
 
 
 def run(clips_dir: Path, expected_path: Path, batch: str | None = None, include_named: bool = False,
-        apply: bool = False, ok: set[str] = frozenset(), use_ocr: bool = True) -> dict:
+        apply: bool = False, ok: set[str] = frozenset(), use_ocr: bool = True, strict: bool = False, only: str | None = None) -> dict:
     cfg = json.loads(expected_path.read_text(encoding="utf-8"))
     expected = cfg.get("clips", [])
     by_prefix = {e["name"].split("_")[0].lower(): e for e in expected}
@@ -336,6 +400,11 @@ def run(clips_dir: Path, expected_path: Path, batch: str | None = None, include_
                    key=lambda p: (COPY_NO.sub("", p.stem), bool(COPY_NO.search(p.stem)), p.name))
     new = [p for p in files if not NAMED.match(p.name)]
     todo = files if include_named else new
+    if only:
+        one = Path(only) if Path(only).is_absolute() else clips_dir / only
+        if not one.is_file():
+            raise SystemExit(f"--only: {one} not found")
+        todo = [one]
     known = {}  # checksum -> file, for kept and rejected clips
     for p in [*files, *(sorted(rejected_dir.iterdir()) if rejected_dir.exists() else [])]:
         if p.is_file() and p.suffix.lower() in VIDEO_EXT and (NAMED.match(p.name) or p.parent == rejected_dir):
@@ -344,15 +413,19 @@ def run(clips_dir: Path, expected_path: Path, batch: str | None = None, include_
     ocr_ok = use_ocr and bool(ocr_engine())
     results, seen = [], {}
     for p in todo:
-        named = bool(NAMED.match(p.name))
-        if named:
+        named = bool(NAMED.match(p.name)) or bool(only)
+        if only:  # a collected clip "<expected name>[_t<n>]": the expected clip whose name it starts with
+            exp = next((e for e in expected if p.stem == e["name"] or p.stem.startswith(e["name"] + "_")
+                        or p.stem.startswith(e["name"] + "-")), None)
+            m = {"name": exp["name"] if exp else None, "score": None, "why": "--only"}
+        elif named:
             prefix = re.match(r"^(V\d+)", p.name, re.I).group(1).lower()
             exp = by_prefix.get(prefix) or by_prefix.get("v" + str(int(prefix[1:])))
             m = {"name": exp["name"] if exp else None, "score": None, "why": "already named"}
         else:
             m = propose(title_words(p.stem), expected)
             exp = next((e for e in expected if e["name"] == m["name"]), None)
-        r = qc_clip(p, exp, cfg, outdir, ocr_ok)
+        r = qc_clip(p, exp, cfg, outdir, ocr_ok, strict)
         r["match"] = m
         h = md5(p)
         dup = seen.get(h) or (known.get(h) if known.get(h) != p else None)
@@ -442,9 +515,11 @@ def main(argv=None):
     r.add_argument("expected")
     r.add_argument("--batch")
     r.add_argument("--all", action="store_true")
+    r.add_argument("--only")
     r.add_argument("--apply", action="store_true")
     r.add_argument("--ok", default="")
     r.add_argument("--no-ocr", action="store_true")
+    r.add_argument("--strict", action="store_true")
     r.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "expect":
@@ -452,7 +527,7 @@ def main(argv=None):
         Path(a.out).write_text(out, encoding="utf-8") if a.out else print(out)
         return
     rep = run(Path(a.clips_dir), Path(a.expected), a.batch, a.all, a.apply,
-              {s.strip() for s in a.ok.split(",") if s.strip()}, not a.no_ocr)
+              {s.strip() for s in a.ok.split(",") if s.strip()}, not a.no_ocr, a.strict, a.only)
     print(json.dumps(rep, indent=1) if a.json else table(rep))
 
 

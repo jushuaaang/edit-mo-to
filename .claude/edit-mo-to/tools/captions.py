@@ -344,6 +344,46 @@ def to_timeline(words: list[dict], dump: dict, vo_in: float = 0.0, vo_track: str
     return kept, dropped
 
 
+def _audible_clips(dump: dict) -> list[dict]:
+    """Real video segments (not photos, by extension: CapCut lists photos as 'videos' too; not rendered overlays) whose own audio plays: an explicit volume > 0.
+    No volume recorded = not a talking clip."""
+    return [s for s in (dump or {}).get("segments", [])
+            if s.get("material_type") == "videos" and s.get("source") and s.get("duration")
+            and not str(s.get("track") or "").startswith("overlay") and s.get("track") != "video_overlay"
+            and capcut_project.MEDIA_KIND.get(Path(str(s["source"])).suffix.lower(), "video") == "video"
+            and isinstance(s.get("volume"), (int, float)) and s["volume"] > 0]
+
+
+def clip_audio_words(dump: dict, transcripts: dict[str, list[dict]]) -> list[dict]:
+    """Words spoken in the clips' own audio, on the timeline: for each audible video segment whose `source` has a
+    transcript, the words fully inside [src_in, src_in + duration * speed), at at + (t - src_in) / speed.
+    Muted segments contribute nothing. Sorted by start."""
+    out = []
+    for s in _audible_clips(dump):
+        src_in, speed = s.get("src_in") or 0.0, s.get("speed") or 1.0
+        f0, f1 = src_in, src_in + s["duration"] * speed
+        for w in transcripts.get(s["source"], []):
+            if w["start"] >= f0 - EPS and w["end"] <= f1 + EPS:
+                out.append({**w, "start": round(s["at"] + (w["start"] - src_in) / speed, 3),
+                            "end": round(s["at"] + (w["end"] - src_in) / speed, 3)})
+    out.sort(key=lambda w: w["start"])
+    return out
+
+
+def clip_words_for_script(dump: dict, script_lines: list[str], transcribe) -> tuple[list[dict], list[dict]]:
+    """(kept, dropped) script words timed from the audible clips' own audio (transcribed with `transcribe(Path)`),
+    already in timeline time. A script word no clip says is dropped."""
+    transcripts = {}
+    for s in _audible_clips(dump):
+        if s["source"] not in transcripts:
+            transcripts[s["source"]] = transcribe(Path(s["source"]))
+    words = script_words(clip_audio_words(dump, transcripts), script_lines)
+    kept = [w for w in words if not w.get("unmatched") and w.get("start") is not None]
+    dropped = [dict(w) for w in words if w.get("unmatched") or w.get("start") is None]
+    kept.sort(key=lambda w: w["start"])
+    return kept, dropped
+
+
 def temp_en_rows(lines: list[dict], english: list[str]) -> list[dict]:
     """One temporary English text row per script line, timed like the line."""
     if len(lines) != len(english):
@@ -364,10 +404,20 @@ def _same_path(a, b) -> bool:
     return norm(a) == norm(b)
 
 
-def caption_inputs(plan: dict, timeline: str, script: str | None = None, timings: str | None = None) -> tuple[str, str]:
+def caption_inputs(plan: dict, timeline: str, script: str | None = None, timings: str | None = None,
+                   from_clips: bool = False) -> tuple[str, str | None]:
     """(script, timings) for Claude's captions on one timeline, both from one source: --script / --timings win;
     else the timeline's own `captions`; else the plan's `captions`, only when the timeline plays the plan's VO
     (its recorded `vo`, or the one VO all the plan's timelines share). Never another VO's temp_en timings."""
+    if from_clips:   # the words are timed by the clips' own audio: no timings file
+        if timings:
+            raise ValueError("--from-clips times the captions from the clips' own audio; do not pass --timings")
+        if not script:
+            src = next((t.get("captions") for t in plan.get("timelines", []) if t.get("name") == timeline), None) or plan.get("captions") or {}
+            script = src.get("script")
+        if not script:
+            raise ValueError("captions --from-clips needs --script (or captions.script in the plan)")
+        return script, None
     if script and timings:
         return script, timings
     names = [t.get("name") for t in plan.get("timelines", [])]

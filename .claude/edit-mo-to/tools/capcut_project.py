@@ -1295,6 +1295,29 @@ def _text_of(m: dict) -> str | None:
         return content
 
 
+def _text_style(m: dict, y) -> dict:
+    """{"font", "size", "color", "bold", "y"} of a text material, from the style run covering the most characters
+    (the dominant run: a highlighted keyword may be the first run, and must not make equal captions look different).
+    Unknown parts are None."""
+    runs = []
+    try:
+        runs = [r for r in json.loads(m.get("content")).get("styles") or [] if isinstance(r, dict)]
+    except (TypeError, ValueError, AttributeError):
+        pass
+
+    def covered(r):
+        rng = r.get("range")
+        return (rng[1] - rng[0]) if isinstance(rng, (list, tuple)) and len(rng) == 2 else 0
+    run = max(runs, key=covered, default={})   # max keeps the first of equals; no ranges -> the first run
+    path = (run.get("font") or {}).get("path")
+    rgb = ((((run.get("fill") or {}).get("content") or {}).get("solid") or {}).get("color"))
+    color = None
+    if isinstance(rgb, (list, tuple)) and len(rgb) >= 3:
+        color = "#" + "".join(f"{max(0, min(255, round(v * 255))):02X}" for v in rgb[:3])
+    return {"font": Path(str(path).replace("\\", "/")).stem if path else None, "size": run.get("size"),
+            "color": color, "bold": run.get("bold"), "y": y}
+
+
 def segments(project: Path, name: str, search_dirs=()) -> dict:
     """What is on a timeline: timeline duration, and per segment its timing, layout
     (transform/scale/rotation/crop/mask), stored size, text and ORIGINAL file — for QA and for spotting the
@@ -1323,6 +1346,7 @@ def segments(project: Path, name: str, search_dirs=()) -> dict:
                 "path": m.get("path"), "remote_url": m.get("remote_url"),
                 "size": f"{m['width']}x{m['height']}" if m.get("width") and m.get("height") else None,
                 "text": _text_of(m) if kind == "texts" else None,
+                "text_style": _text_style(m, (clip.get("transform") or {}).get("y")) if kind == "texts" else None,
                 "at": tr.get("start", 0) / 1e6, "duration": tr.get("duration", 0) / 1e6,
                 "src_in": sr.get("start", 0) / 1e6 if sr else None, "speed": s.get("speed"),
                 "volume": s.get("volume"),

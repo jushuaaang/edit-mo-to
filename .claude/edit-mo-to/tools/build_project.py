@@ -23,12 +23,14 @@ CLI (prints JSON only):
         a music-only draft as long as that timeline, or S seconds (the captioned timeline's `segments`
         duration) (for add-tracks ... audio); prints the draft folder
     captions <plan.json> "<timeline>" --project "<folder>" [--script s.txt] [--timings vo.json] [--max-words 4]
-             [--vo-track NAME]
+             [--vo-track NAME] [--from-clips]
         step 10, Claude's captions: script words timed by the VO words, mapped through the timeline's live VO
         segments, chunked, made into a draft with one text track `captions` and merged into the timeline
         (add-tracks ... text); TEMP_EN_delete_me, if there, stays on top; refused when the timeline already has
         a `captions` track. --script / --timings default to the timeline's own captions.script / .timings, else
         the plan's when the timeline plays the plan's VO (captions.caption_inputs; never temp_en timings).
+        --from-clips: no VO track; the words are timed by each audible clip's own audio (transcribed, cached),
+        needs --script, refuses --timings.
         Prints {draft, chunks, dropped_words, dropped_chunks, track} (dropped_chunks: chunks left with no frame)
 
 A plan with `temp_en` ({"english": script_en.txt, "timings": vo.json}, per timeline or top level) gets one
@@ -49,7 +51,7 @@ import capcut_project as cp  # noqa: E402
 import clip_clean  # noqa: E402  (clips go on the timeline as clean copies, so CapCut keeps them in sync)
 import motion_render as mr  # noqa: E402
 from machine import BUILD, PATHS, TMP  # noqa: E402
-from media_timing import to_sf  # noqa: E402
+from media_timing import to_sf, transcribe  # noqa: E402
 from plan_common import US, clip_len_f, clip_volume, sfx_cues  # noqa: E402,F401  (SFX_TRACKS are the cue tracks sfx_cues assigns)
 
 API = "http://localhost:9001"
@@ -499,6 +501,29 @@ def _base(plan: dict, job=None) -> Path:
     return Path(plan["base"]) if plan.get("base") else TMP / "reports" / (job or _slug(plan.get("project", "job")))
 
 
+def with_source(plan: dict, plan_path=None) -> dict:
+    """The plan naming the plan.json it was read from (`source_plan`), for its built copies; a plan that is
+    itself a built copy keeps the plan.json it came from."""
+    if plan.get("source_plan") or not plan_path:
+        return plan
+    return {**plan, "source_plan": mr.plain_path(Path(plan_path).resolve())}
+
+
+def caption_plan(plan: dict) -> dict:
+    """The plan with the video's current caption look. A built copy froze the plan-wide `captions_style` when
+    its timeline was built (step 8), but the look is set or changed later (step 10) in plan.json; so the
+    plan.json the copy names (`source_plan`) gives the look, and every timeline gets the same one. A copy with
+    no reachable source keeps its own."""
+    src = Path(plan["source_plan"]) if plan.get("source_plan") else None
+    if src is None or not src.exists():
+        return plan
+    style = json.loads(src.read_text(encoding="utf-8")).get("captions_style")
+    out = {k: v for k, v in plan.items() if k != "captions_style"}
+    if style:
+        out["captions_style"] = style
+    return out
+
+
 def save_built(plan: dict, tl: dict, name: str | None = None, job=None) -> Path:
     """The plan with only this timeline (renamed to the project timeline `name`), atomically."""
     name = name or tl["name"]
@@ -514,7 +539,7 @@ def save_built(plan: dict, tl: dict, name: str | None = None, job=None) -> Path:
 OVERLAY_KEY = ("template", "vars", "at", "duration", "track", "cutout")
 
 
-def mark_built(plan: dict, name: str, as_name: str | None = None) -> dict:
+def mark_built(plan: dict, name: str, as_name: str | None = None, plan_path=None) -> dict:
     """After a patch: the revised plan's timeline becomes the built copy. Overlays the revision left unchanged
     keep the rendered file of the previous copy; changed ones without a file are listed as unrendered."""
     as_name = as_name or name
@@ -533,7 +558,8 @@ def mark_built(plan: dict, name: str, as_name: str | None = None) -> dict:
             carried += 1
         else:
             unrendered.append(f"ov{n} {o.get('template', '')}")
-    return {"built_plan": mr.plain_path(save_built(plan, tl, as_name)), "carried": carried, "unrendered": unrendered}
+    return {"built_plan": mr.plain_path(save_built(with_source(plan, plan_path), tl, as_name)), "carried": carried,
+            "unrendered": unrendered}
 
 
 def build(plan: dict, import_files=(), timelines=None, job=None, post=post, render=True, plan_path=None) -> dict:
@@ -573,7 +599,7 @@ def build(plan: dict, import_files=(), timelines=None, job=None, post=post, rend
         except Exception as e:  # noqa: BLE001  (a missing snapshot only weakens the learning step)
             failures.append(f"snapshot {tl['name']}: {e}")
         try:
-            save_built(plan, tl, job=job)
+            save_built(with_source(plan, plan_path), tl, job=job)
         except OSError as e:
             failures.append(f"built plan {tl['name']}: {e}")
         try:
@@ -596,13 +622,13 @@ def build(plan: dict, import_files=(), timelines=None, job=None, post=post, rend
             "manual": manual}
 
 
-def timeline(plan: dict, name: str, post=post, as_name: str | None = None) -> dict:
+def timeline(plan: dict, name: str, post=post, as_name: str | None = None, plan_path=None) -> dict:
     """One timeline as a draft (renders its missing overlays first), plus its built plan copy under the
     project timeline's name; returns {"draft"}, plus {"raise_text": "TEMP_EN_delete_me"} when it carries the
     temporary English rows (run raise-temp-en after add-timeline / replace, so they draw on top)."""
     tl = _pick(plan, [name])[0]
     b = build_timeline(plan, tl, post=post)
-    save_built(plan, tl, as_name or name)
+    save_built(with_source(plan, plan_path), tl, as_name or name)
     out = {"draft": b["draft"]}
     if b["counts"]["temp_en"]:
         out["raise_text"] = TEMP_EN_TRACK
@@ -665,28 +691,38 @@ def captions_draft(chunks: list[dict], plan: dict, post=post) -> str:
     return str(cp.wait_for_draft(Path(BUILD) / did))
 
 
-def add_captions(plan: dict, name: str, project: Path, script: str, timings: str, max_words: int = 4,
-                 vo_track: str | None = None) -> dict:
+def add_captions(plan: dict, name: str, project: Path, script: str, timings: str | None, max_words: int = 4,
+                 vo_track: str | None = None, from_clips: bool = False, transcribe=transcribe, post=post) -> dict:
     """Step 10, Claude's captions: the script's words timed by the VO words, mapped onto the timeline as it
     is now (its real VO segments, so the editor's trims and moves are followed), chunked, made into a caption
-    draft and merged as a text track; the temporary English track, if there, is raised back on top."""
+    draft and merged as a text track; the temporary English track, if there, is raised back on top.
+    from_clips: no VO track; the words are timed by each audible clip's own audio (`transcribe`), already in
+    timeline time (`timings` must be None)."""
     import captions as cap
 
-    vo = json.loads(cap._read(timings))
-    words = cap.script_words(vo.get("words", []), cap._lines(script))
+    plan = caption_plan(plan)   # a built copy's captions_style is the one from its build: use the current look
+    if from_clips and timings:
+        raise ValueError("from_clips times the captions from the clips' own audio; do not pass timings")
+    if not from_clips:
+        vo = json.loads(cap._read(timings))
+        words = cap.script_words(vo.get("words", []), cap._lines(script))
     dump = cp.segments(Path(project), name)
     if any(s.get("track") == CAPTIONS_TRACK and s.get("track_type") == "text" for s in dump.get("segments", [])):
         raise ValueError(f"timeline {name!r} already has a '{CAPTIONS_TRACK}' text track; delete it in CapCut "
                          "(or use another timeline) before adding captions again")
     tl = next((t for t in plan.get("timelines", []) if t["name"] == name), {})
-    kept, dropped = cap.to_timeline(words, dump, vo_in=tl.get("vo_in", 0.0), vo_track=vo_track)
+    if from_clips:
+        kept, dropped = cap.clip_words_for_script(dump, cap._lines(script), transcribe)
+    else:
+        kept, dropped = cap.to_timeline(words, dump, vo_in=tl.get("vo_in", 0.0), vo_track=vo_track)
     chunks = cap.chunk(kept, max_words=max_words,
                        max_chars=int((plan.get("captions_style") or {}).get("max_chars") or 22))
     if not chunks:
-        raise ValueError(f"no caption chunks for {name!r}: no script word lies in the timeline's VO")
+        raise ValueError(f"no caption chunks for {name!r}: no script word lies in "
+                         + ("the timeline's audible clips" if from_clips else "the timeline's VO"))
     placed = {id(c) for c, _, _ in caption_frames(chunks)}
     dropped_chunks = [{k: c[k] for k in ("text", "start", "end")} for c in chunks if id(c) not in placed]
-    draft = captions_draft(chunks, plan)   # it drops the same chunks (caption_frames)
+    draft = captions_draft(chunks, plan, post)   # it drops the same chunks (caption_frames)
     cp.add_tracks(Path(project), name, Path(draft), "text")
     if any(s.get("track") == TEMP_EN_TRACK for s in dump.get("segments", [])):
         cp.raise_text_track(Path(project), name, TEMP_EN_TRACK)
@@ -730,9 +766,9 @@ def main(argv: list[str]) -> None:
         print(_dump_short(build(plan, imports, tls, opt("--job"), render="--no-render" not in rest,
                                 plan_path=plan_path)))
     elif cmd == "timeline" and rest:
-        print(json.dumps(timeline(plan, rest[0], as_name=opt("--as")), ensure_ascii=False))
+        print(json.dumps(timeline(plan, rest[0], as_name=opt("--as"), plan_path=plan_path), ensure_ascii=False))
     elif cmd == "mark-built" and rest:
-        print(json.dumps(mark_built(plan, rest[0], opt("--as")), ensure_ascii=False))
+        print(json.dumps(mark_built(plan, rest[0], opt("--as"), plan_path=plan_path), ensure_ascii=False))
     elif cmd == "music" and rest and opt("--music"):
         tl = _pick(plan, [rest[0]])[0]
         # --end-s: the captioned timeline's real length (capcut_project.py segments `duration`), when hand edits
@@ -743,9 +779,11 @@ def main(argv: list[str]) -> None:
     elif cmd == "captions" and rest and opt("--project"):
         import captions as cap
         try:   # the same resolver qa_check.py captions uses
-            script, timings = cap.caption_inputs(plan, rest[0], opt("--script"), opt("--timings"))
+            from_clips = "--from-clips" in rest
+            script, timings = cap.caption_inputs(plan, rest[0], opt("--script"), opt("--timings"), **({"from_clips": True} if from_clips else {}))
             out = add_captions(plan, rest[0], Path(opt("--project")), script, timings,
-                               int(opt("--max-words", 4)), opt("--vo-track"))
+                               int(opt("--max-words", 4)), opt("--vo-track"),
+                               **({"from_clips": True} if from_clips else {}))
         except ValueError as e:
             raise SystemExit(str(e))
         print(json.dumps(out, ensure_ascii=False))
