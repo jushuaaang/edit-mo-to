@@ -282,3 +282,34 @@ def test_caption_inputs_errors():
         captions.caption_inputs(_cplan(), "Nope")
     with pytest.raises(ValueError, match="--script and --timings"):
         captions.caption_inputs({"timelines": [{"name": "Body", "vo": "/v/vo.mp3"}]}, "Body")
+
+
+def _seg(**k):
+    return {"track": "video", "track_type": "video", "material_type": "videos", "source": "/c.mp4", "at": 2.0, "duration": 2.0, "src_in": 1.0,
+            "speed": 1.0, "volume": 1.0, **k}
+
+
+def test_clip_audio_words_maps_src_to_timeline():
+    tr = {"/c.mp4": _w([("early", 0.5, 0.8), ("in", 1.2, 1.5), ("cross", 2.8, 3.1)])}
+    out = captions.clip_audio_words({"segments": [_seg()]}, tr)
+    assert [(w["word"], w["start"], w["end"]) for w in out] == [("in", 2.2, 2.5)]
+
+
+def test_clip_audio_words_skips_muted_and_handles_speed():
+    tr = {"/c.mp4": _w([("in", 1.2, 1.5)])}
+    assert captions.clip_audio_words({"segments": [_seg(volume=0.0)]}, tr) == []
+    out = captions.clip_audio_words({"segments": [_seg(speed=2.0)]}, tr)
+    assert (out[0]["start"], out[0]["end"]) == (2.1, 2.25)
+
+
+def test_audible_clips_only_real_talking_videos():
+    def boom(p):
+        raise AssertionError(f"transcribed {p}")
+    segs = [_seg(source="/photo.png"),
+            _seg(source="/o.mp4", track="video_overlay"),
+            _seg(source="/ov.mov", track="overlay_1"),
+            _seg(source="/nov.mp4", volume=None)]
+    assert captions.clip_words_for_script({"segments": segs}, ["Hi"], boom)[0] == []
+    seen = []
+    captions.clip_words_for_script({"segments": [_seg()]}, ["Hi"], lambda p: seen.append(p.as_posix()) or [])
+    assert seen == ["/c.mp4"]

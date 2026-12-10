@@ -162,3 +162,72 @@ def test_run_all_and_ok_override(tmp_path, monkeypatch):
     rep = qc.run(clips, exp, batch="b", include_named=True, apply=True, ok={"V01_L06_on-feet.mp4"}, use_ocr=False)
     assert rep["clips"][0]["status"] == "PASS"
     assert (clips / "V01_L06_on-feet.mp4").exists()  # named files are never moved
+
+
+# ---------- strict mode ----------
+
+def test_dense_times_cover_span():
+    assert qc.dense_times((0.0, 2.0)) == [0.0, 0.5, 1.0, 1.5, 2.0]
+    t = qc.dense_times((1.0, 1.2))
+    assert t[0] == 1.0 and t[-1] == 1.2
+
+
+def test_background_blur_flag(tmp_path):
+    from PIL import Image, ImageFilter
+    w, h = 1080, 1920
+    sharp = Image.new("L", (w, h))
+    sharp.putdata([255 if ((x // 8) + (y // 8)) % 2 else 0 for y in range(h) for x in range(w)])
+    sharp = sharp.convert("RGB")
+    bx, by = int(w * 0.2), int(h * 0.2)
+    blurred = sharp.filter(ImageFilter.GaussianBlur(12))
+    blurred.paste(sharp.crop((bx, by, w - bx, h - by)), (bx, by))  # soft border band, sharp centre
+    sharp.save(tmp_path / "sharp.png")
+    blurred.save(tmp_path / "blurred.png")
+    assert qc.background_blur(tmp_path / "sharp.png") > qc.BLUR_RATIO > qc.background_blur(tmp_path / "blurred.png")
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="needs ffmpeg")
+def test_strict_adds_dense_sheet_and_keeps_default_output(tmp_path):
+    clip = tmp_path / "c.mp4"
+    _make_clip(clip, seconds=2)
+    r = qc.qc_clip(clip, None, {}, tmp_path / "out", False, strict=True)
+    assert r["dense"] == "c_dense.jpg" and (tmp_path / "out" / "c_dense.jpg").exists()
+    assert "dense" not in qc.qc_clip(clip, None, {}, tmp_path / "out2", False)
+
+
+def test_dense_times_has_no_duplicate_frames():
+    t = qc.dense_times((1.0, 1.0))
+    assert t == sorted(set(t))
+    t = qc.dense_times((0.0, 2.0))
+    assert len(t) == len(set(t))
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="needs ffmpeg")
+def test_only_qcs_a_named_file_strictly_without_touching_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(qc, "TMP", tmp_path / "tmp")
+    monkeypatch.setattr(qc, "background_blur", lambda p: 0.05)  # every frame reads as portrait-mode blur
+    clips = tmp_path / "clips"
+    clips.mkdir()
+    _make_clip(clips / "V01_L06_t1.mp4", seconds=2)
+    _make_clip(clips / "V09_L12.mp4", seconds=2, color="color=c=red:")
+    exp = tmp_path / "expected.json"
+    exp.write_text(json.dumps({"width": 1080, "height": 1920, "fps": 24, "clips": [
+        {**EXPECTED[0], "length": 2}]}))
+    rep = qc.run(clips, exp, batch="job", use_ocr=False, strict=True, only="V01_L06_t1.mp4", apply=True)
+    assert [r["file"] for r in rep["clips"]] == ["V01_L06_t1.mp4"]
+    r = rep["clips"][0]
+    assert r["status"] == "FLAG" and any(f.startswith("background blur") for f in r["flags"])
+    assert r["dense"] == "V01_L06_t1_dense.jpg"
+    assert (tmp_path / "tmp" / "qc" / "job" / "V01_L06_t1_dense.jpg").exists()
+    assert sorted(p.name for p in clips.iterdir()) == ["V01_L06_t1.mp4", "V09_L12.mp4"]  # nothing renamed or moved
+
+
+@pytest.mark.skipif(not HAS_FFMPEG, reason="needs ffmpeg")
+def test_without_only_named_files_are_still_skipped(tmp_path, monkeypatch):
+    monkeypatch.setattr(qc, "TMP", tmp_path / "tmp")
+    clips = tmp_path / "clips"
+    clips.mkdir()
+    _make_clip(clips / "V01_L06.mp4", seconds=2)
+    exp = tmp_path / "expected.json"
+    exp.write_text(json.dumps({"clips": [EXPECTED[0]]}))
+    assert qc.run(clips, exp, batch="x", use_ocr=False, strict=True)["checked"] == 0

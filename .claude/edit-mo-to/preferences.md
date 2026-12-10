@@ -89,6 +89,7 @@ Characters act a scripted scene and speak their own lines (each clip's own voice
 - **Safe zones:** faces, key action and graphics inside the 9:16 centre safe area, clear of the right-side icons, the top tabs and the caption band.
 - **Voice lock per character,** in full in every talking prompt: age, accent, pitch, tone, pace, attitude, so a regenerated take sounds like the same person.
 - **Storyboard first:** keyframes approved by the editor before any clip is generated; clips x1; regenerate a bad take instead of fixing it in the edit.
+- **Director modules:** every drama ad gets a treatment (`mode: direction`: brief analysis, genre, story, script, characters, sets, self-critique) and a directed storyboard (camera, performance and sound per shot) from `.claude/edit-mo-to/director/`, checked by `director_check.py`. The genre profile decides the look, acting, coverage, rhythm and sound; its scoped exceptions (held pauses up to the genre's `pause_s`, dirty singles, one-person medium singles in comedy genres, camera moves from the genre's own camera language, each with a story reason (zoom, crop and digital zoom still never), laughs as edit SFX; the hook still lands by 2 s) are listed in `director/README.md`.
 
 **Sound and delivery (both looks)**
 - Clear, forward dialogue at one level; light SFX for script actions and tension (room tone, risers, impacts, door, footsteps), never theatrical.

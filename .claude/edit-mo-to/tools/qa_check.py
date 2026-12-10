@@ -8,10 +8,14 @@ CLI (prints JSON {"rows": [...], "passed": N, "verdict": ...}; exit code 1 on a 
                          SFX repeats, music level, duration, canvas, captions, unknown sources.
                          --changed limits present/extras/overlay_on_cut/reuse to those clips (numbers) and
                          overlays (ovN) and their neighbours, and prefixes the verdict with DELTA
-    captions <plan.json> "<project>" "<timeline>" [--script s.txt] [--timings vo.json] [--limits limits.json] [--vo-track NAME] [--search dir ...]
+    captions <plan.json> "<project>" "<timeline>" [--script s.txt] [--timings vo.json] [--limits limits.json] [--vo-track NAME] [--from-clips] [--search dir ...]
                          Claude's `captions` text track against the script and the timeline's live VO: caption_words,
                          caption_sync, caption_band, caption_gaps, plus the OPEN temp_en row (--script / --timings default to the
                          timeline's captions, else the plan's when the timeline plays the plan's VO: captions.caption_inputs)
+    timelines <plan.json> "<project>" [--limits limits.json] [--search dir ...]
+                         EVERY plan timeline (no subset): all of `build`, plus broll_position (B-roll clips/overlays on
+                         their plan time, +-1 frame, naming the timeline), caption_style (the `captions` track styled
+                         the same on every timeline) and timeline_missing. Run it before hand-over.
     prompts <prompts2.json> [--script script.txt] [--timings t.json]
                          plan_tools.check_prompts, as the same row format, plus an OPEN generator_limits row when
                          the generator's limits are not verified or the model is not in generators.json, and an
@@ -99,10 +103,11 @@ class _Rows:
     def __init__(self):
         self.rows, self.ran = [], set()
 
-    def add(self, check, evidence, fix, timeline, status=None):
+    def add(self, check, evidence, fix, timeline, status=None, **tags):
+        """tags: machine-readable fields (item, reason) for callers that post-process rows; absent otherwise."""
         self.rows.append({"n": len(self.rows) + 1, "check": check,
                           "status": status or ("OPEN" if check in OPEN_CHECKS else "FAIL"),
-                          "evidence": evidence, "fix": fix, "timeline": timeline})
+                          "evidence": evidence, "fix": fix, "timeline": timeline, **tags})
 
 
 def _match_clips(clips: list[dict], segs: list[dict]) -> dict[int, dict]:
@@ -160,7 +165,8 @@ def _words_of(text) -> list[str]:
 
 
 def check_captions(plan: dict, project: Path, timeline: str, script_lines: list[str], words: list[dict],
-                   limits: dict | None = None, segments_fn=None, search=(), vo_track: str | None = None) -> dict:
+                   limits: dict | None = None, segments_fn=None, search=(), vo_track: str | None = None,
+                   from_clips: bool = False, transcribe=None) -> dict:
     """Claude's `captions` track on one timeline against the script words that survive the timeline's live VO."""
     import captions as cap
     segments_fn = segments_fn or cp.segments
@@ -173,7 +179,11 @@ def check_captions(plan: dict, project: Path, timeline: str, script_lines: list[
     caps = sorted((s for s in dump.get("segments", []) if _kind(s) == "text" and s["track"] == CAPTIONS_TRACK),
                   key=lambda s: s["at"])
     tl = next(t for t in plan["timelines"] if t["name"] == timeline)
-    kept, dropped = cap.to_timeline(cap.script_words(words, script_lines), dump, vo_in=tl.get("vo_in", 0.0), vo_track=vo_track)
+    if from_clips:
+        from media_timing import transcribe as real_transcribe
+        kept, dropped = cap.clip_words_for_script(dump, script_lines, transcribe or real_transcribe)
+    else:
+        kept, dropped = cap.to_timeline(cap.script_words(words, script_lines), dump, vo_in=tl.get("vo_in", 0.0), vo_track=vo_track)
     want = [t for w in kept for t in _words_of(w["word"])]
     got = [t for s in caps for t in _words_of(s.get("text"))]
     add = lambda check, ev, fix, status=None: out.add(check, ev, fix, timeline, status)   # noqa: E731
@@ -234,7 +244,8 @@ def check_captions(plan: dict, project: Path, timeline: str, script_lines: list[
 
 
 def check_build(plan: dict, project: Path, timelines: list[str] | None = None, changed: list[str] | None = None,
-                limits: dict | None = None, segments_fn=None, probe=None, silent=None, search=()) -> dict:
+                limits: dict | None = None, segments_fn=None, probe=None, silent=None, search=(),
+                captions_allowed: bool = False) -> dict:
     segments_fn = segments_fn or cp.segments
     probe = probe or pt.probe_media
     silent = silent or pt.edge_silent
@@ -248,6 +259,8 @@ def check_build(plan: dict, project: Path, timelines: list[str] | None = None, c
                          f"checked on its built plan copy <base>/.edit-mo-to/built/<new name>.plan.json")
     todo = [tl for tl in plan.get("timelines", []) if not timelines or tl["name"] in timelines]
     ran = set(DELTA_CHECKS) if delta else set(ALL_CHECKS)
+    if captions_allowed:   # captions are part of the build (edit-lahat): a caption track is expected, not a finding
+        ran.discard("captions")
     if not delta:
         if not limits.get("min_s") and not limits.get("max_s"):
             ran.discard("duration")
@@ -285,8 +298,8 @@ def check_build(plan: dict, project: Path, timelines: list[str] | None = None, c
         def in_window(s):
             return window is None or any(s["at"] < b - 1e-6 and s["at"] + s["duration"] > a + 1e-6 for a, b in window)
 
-        def add(check, evidence, fix, status=None):
-            out.add(check, evidence, fix, name, status)
+        def add(check, evidence, fix, status=None, **tags):
+            out.add(check, evidence, fix, name, status, **tags)
 
         # unknown_source: a placeholder path never matches anything, so say so instead of failing the match
         if "unknown_source" in ran:
@@ -308,12 +321,13 @@ def check_build(plan: dict, project: Path, timelines: list[str] | None = None, c
                 label = f"clip {i + 1} {Path(c['file']).name} (planned {to_sf(c['at'])})"
                 if s is None:
                     add("present", f"{label}: missing from the timeline (no segment with that source at src_in "
-                        f"{to_sf(c['src_in'])})", "add the clip back or rebuild the timeline")
+                        f"{to_sf(c['src_in'])})", "add the clip back or rebuild the timeline",
+                        item=f"clip {i + 1}", reason="missing")
                     continue
                 dt = s["at"] - c["at"]
                 if abs(dt) > TOL:
                     add("present", f"{label}: {to_sf(abs(dt))} {'late' if dt > 0 else 'early'} (found at {to_sf(s['at'])})",
-                        f"move it to {to_sf(c['at'])}")
+                        f"move it to {to_sf(c['at'])}", item=f"clip {i + 1}", reason="shift")
                 want = pt._clip_len(c)
                 if abs(s["duration"] - want) > TOL:
                     add("present", f"{label}: length {to_sf(s['duration'])}, planned {to_sf(want)}",
@@ -326,7 +340,8 @@ def check_build(plan: dict, project: Path, timelines: list[str] | None = None, c
                     add("present", f"{label}: its cutout (the person above it) is missing from '{CUTOUT_TRACK}'",
                         "rebuild the timeline, or place the cutout_file over the overlay")
                 if s is None:
-                    add("present", f"{label}: missing from the overlay tracks", "render and place the overlay")
+                    add("present", f"{label}: missing from the overlay tracks", "render and place the overlay",
+                        item=f"overlay {i + 1}", reason="missing")
                 elif abs(s["duration"] - o["duration"]) > TOL:
                     add("present", f"{label}: length {to_sf(s['duration'])}, planned {to_sf(o['duration'])}",
                         f"set its length to {to_sf(o['duration'])}")
@@ -337,7 +352,8 @@ def check_build(plan: dict, project: Path, timelines: list[str] | None = None, c
             for s in by_kind["clip"] + by_kind["overlay"]:
                 if id(s) not in used and in_window(s):
                     add("extras", f"unplanned segment on '{s['track']}' at {to_sf(s['at'])}, length "
-                        f"{to_sf(s['duration'])}, {Path(str(s.get('source') or '?')).name}", "delete it, or add it to the plan")
+                        f"{to_sf(s['duration'])}, {Path(str(s.get('source') or '?')).name}", "delete it, or add it to the plan",
+                        item=f"{s['track']}@{to_sf(s['at'])}", reason="extra")
 
         if "tracks_volumes" in ran:
             for i, s in matched.items():
@@ -510,6 +526,128 @@ def check_build(plan: dict, project: Path, timelines: list[str] | None = None, c
     return {"rows": out.rows, "passed": passed, "verdict": verdict}
 
 
+BROLL_FRAME_TOL = F + 1e-6   # B-roll must sit on its plan time within 1 frame (check_build's TOL is 2)
+STYLE_KEYS = ("font", "size", "color", "bold", "y")
+
+
+def _style_key(s: dict) -> tuple:
+    st = s.get("text_style") or {}
+    return tuple((k, round(st[k], 3) if isinstance(st.get(k), float) else st.get(k)) for k in STYLE_KEYS)
+
+
+def _style_diff(a: tuple, b: tuple) -> str:
+    return ", ".join(f"{k} {va!r} vs {vb!r}" for (k, va), (_, vb) in zip(a, b) if va != vb)
+
+
+def check_timelines(plan: dict, project: Path, segments_fn=None, **build_kw) -> dict:
+    """check_build on EVERY plan timeline (never a subset: later timelines drift), plus
+    broll_position (B-roll clip / overlay not on its own timeline's plan time, +-1 frame; it is the only row for
+    a shifted B-roll: check_build's late/early / missing row for the same item is dropped),
+    caption_style (the `captions` track styled differently between timelines or within one), and
+    timeline_missing (a plan timeline the project does not have; replaces check_build's 'not in the project' row)."""
+    if build_kw.get("timelines"):
+        raise ValueError("check_timelines checks every timeline; pass no `timelines`")
+    build_kw.pop("timelines", None)
+    segments_fn = segments_fn or cp.segments
+    dumps, missing = {}, {}
+
+    def cached(proj, name, search):
+        if name in missing:
+            raise KeyError(missing[name])
+        if name not in dumps:
+            try:
+                dumps[name] = segments_fn(proj, name, search)
+            except KeyError as e:
+                missing[name] = e.args[0] if e.args else name
+                raise
+        return dumps[name]
+
+    res = check_build(plan, project, None, segments_fn=cached, captions_allowed=True, **build_kw)
+    rows = [r for r in res["rows"]
+            if not (r["check"] == "present" and r["timeline"] in missing and "is not in the project" in r["evidence"])]
+    extra = []
+
+    def add(check, evidence, fix, name):
+        extra.append({"check": check, "status": "FAIL", "evidence": evidence, "fix": fix, "timeline": name})
+
+    def drop(name, check, item, reason):
+        rows[:] = [r for r in rows if not (r["timeline"] == name and r["check"] == check
+                                           and r.get("item") == item and r.get("reason") == reason)]
+
+    for tl in plan.get("timelines", []):
+        name = tl["name"]
+        if name in missing:
+            add("timeline_missing", f"timeline '{name}' is not in the project: {missing[name]}",
+                "build it, or run qa_check on the plan that names it as the project does "
+                "(after revise-new-timeline: <base>/.edit-mo-to/built/<new name>.plan.json)", name)
+            continue
+        segs = dumps[name].get("segments", [])
+        clips, overlays = tl.get("clips", []), tl.get("overlays", [])
+        clip_segs = [s for s in segs if _kind(s) == "clip"]
+        ov_segs = [s for s in segs if _kind(s) == "overlay" and s["track"] != CUTOUT_TRACK]
+        matched = _match_clips(clips, clip_segs)
+        for i, s in matched.items():
+            c = clips[i]
+            dt = s["at"] - c["at"]
+            if c.get("track", "video_main") != "video_main" and abs(dt) > BROLL_FRAME_TOL:
+                label = f"clip {i + 1} {Path(c['file']).name}"
+                drop(name, "present", f"clip {i + 1}", "shift")
+                add("broll_position", f"timeline '{name}': B-roll {label} is at {to_sf(s['at'])}, planned "
+                    f"{to_sf(c['at'])} ({to_sf(abs(dt))} {'late' if dt > 0 else 'early'})",
+                    f"move it to {to_sf(c['at'])}", name)
+        matched_ov = _match_overlays(overlays, ov_segs)
+        used = {id(s) for s in matched_ov.values()}
+        for i, o in enumerate(overlays):
+            label = f"overlay {i + 1} {o['template']}"
+            s = matched_ov.get(i)
+            if s is None:   # not on its time: is it on the timeline at all, somewhere else?
+                near = [x for x in ov_segs if id(x) not in used and abs(x["duration"] - o["duration"]) <= TOL]
+                s = min(near, key=lambda x: abs(x["at"] - o["at"]), default=None)
+                if s is None:
+                    continue   # really missing: check_build's `present` row says so
+                used.add(id(s))
+                drop(name, "present", f"overlay {i + 1}", "missing")
+                drop(name, "extras", f"{s['track']}@{to_sf(s['at'])}", "extra")
+            dt = s["at"] - o["at"]
+            if abs(dt) > BROLL_FRAME_TOL:
+                add("broll_position", f"timeline '{name}': {label} is at {to_sf(s['at'])}, planned {to_sf(o['at'])} "
+                    f"({to_sf(abs(dt))} {'late' if dt > 0 else 'early'})", f"move it to {to_sf(o['at'])}", name)
+
+    # caption style: one look on every timeline
+    seen, ref = False, None
+    for tl in plan.get("timelines", []):
+        name = tl["name"]
+        if name in missing:
+            continue
+        caps = [s for s in dumps[name].get("segments", []) if s["track"] == CAPTIONS_TRACK and s.get("text_style")]
+        if not caps:
+            continue
+        seen = True
+        keys = {}
+        for s in caps:
+            keys.setdefault(_style_key(s), 0)
+            keys[_style_key(s)] += 1
+        common = max(keys, key=keys.get)
+        for k in keys:
+            if k != common:
+                add("caption_style", f"timeline '{name}': captions differ among themselves ({_style_diff(common, k)})",
+                    "restyle the odd captions to match, or rebuild the caption track", name)
+        if ref is None:
+            ref = (name, common)
+        elif common != ref[1]:
+            add("caption_style", f"timeline '{name}' captions differ from '{ref[0]}': {_style_diff(ref[1], common)}",
+                f"restyle '{name}' captions like '{ref[0]}' (same font, size, colour, bold, height)", name)
+
+    rows += extra
+    for n, r in enumerate(rows, 1):
+        r["n"] = n
+    failing = sum(r["status"] == "FAIL" for r in rows)
+    new = {"broll_position", "timeline_missing"} | ({"caption_style"} if seen else set())
+    passed = res["passed"] + len(new - {r["check"] for r in rows})
+    verdict = "PASS" if not failing else f"FAIL ({failing} issues)"
+    return {"rows": rows, "passed": passed, "verdict": verdict}
+
+
 def check_prompts_rows(spec: dict, script_lines: list[str], timings: dict | None) -> dict:
     """plan_tools.check_prompts as qa rows, so both CLI commands print one shape."""
     errs = pt.check_prompts(spec, script_lines, timings)
@@ -587,7 +725,7 @@ def main(argv: list[str]) -> None:
         plan = load(args[0])
         import captions as cap
         try:   # the same script + timings build_project.py captions used for this timeline
-            script, timings = cap.caption_inputs(plan, args[2], opt("--script"), opt("--timings"))
+            script, timings = cap.caption_inputs(plan, args[2], opt("--script"), opt("--timings"), **({"from_clips": True} if "--from-clips" in args else {}))
         except ValueError as e:
             raise SystemExit(f"qa_check: {e}")
         search = []
@@ -598,10 +736,24 @@ def main(argv: list[str]) -> None:
                         break
                     search.append(x)
         try:
-            res = check_captions(plan, Path(args[1]), args[2], cap._lines(script), json.loads(cap._read(timings)).get("words", []),
-                                 load(opt("--limits")) if opt("--limits") else None, search=search, vo_track=opt("--vo-track"))
+            res = check_captions(plan, Path(args[1]), args[2], cap._lines(script),
+                                 json.loads(cap._read(timings)).get("words", []) if timings else [],
+                                 load(opt("--limits")) if opt("--limits") else None, search=search, vo_track=opt("--vo-track"),
+                                 from_clips="--from-clips" in args)
         except ValueError as e:
             raise SystemExit(f"qa_check: {e}")
+    elif cmd == "timelines":
+        if len(args) < 2:
+            raise SystemExit(__doc__)
+        search = []
+        for i, a in enumerate(args):
+            if a == "--search":
+                for x in args[i + 1:]:
+                    if x.startswith("--"):
+                        break
+                    search.append(x)
+        res = check_timelines(load(args[0]), Path(args[1]), limits=load(opt("--limits")) if opt("--limits") else None,
+                              search=search)
     elif cmd == "prompts":
         lines = [ln for ln in Path(opt("--script")).read_text(encoding="utf-8").splitlines() if ln.strip()] if opt("--script") else []
         res = check_prompts_rows(load(args[0]), lines, load(opt("--timings")) if opt("--timings") else None)

@@ -832,3 +832,35 @@ def test_capcut_running_mac(monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", boom)
     assert cp._capcut_running() is False
+
+
+def _styled_caption(c, content, y=-0.62):
+    c["materials"].setdefault("texts", []).append({"id": "CAPTION-S", "content": json.dumps(content)})
+    c["tracks"].append({"type": "text", "name": "captions", "segments": [
+        {"material_id": "CAPTION-S", "target_timerange": {"start": 0, "duration": 1_000_000},
+         "clip": {"transform": {"x": 0.0, "y": y}}}]})
+
+
+def _white(size=12, rng=None):
+    run = {"font": {"path": "/x/cache/Poppins-Bold.ttf"}, "size": size, "bold": True,
+           "fill": {"content": {"solid": {"color": [1, 1, 1]}}}}
+    return dict(run, range=rng) if rng else run
+
+
+def test_segments_text_style(tmp_path, drafts):
+    target = _composed(tmp_path, drafts)
+    _capcut_saves(target, "Timeline 01 - Body+CTA",
+                  lambda c: (_to_capcut_form(target, c), _styled_caption(c, {"text": "hi", "styles": [_white()]})))
+    out = cp.segments(target, "Timeline 01 - Body+CTA")
+    txt = next(s for s in out["segments"] if s["track_type"] == "text")
+    assert txt["text_style"] == {"font": "Poppins-Bold", "size": 12, "color": "#FFFFFF", "bold": True, "y": -0.62}
+    assert all(s["text_style"] is None for s in out["segments"] if s["track_type"] != "text")
+
+
+def test_segments_text_style_reads_the_dominant_run_not_the_first(tmp_path, drafts):
+    target = _composed(tmp_path, drafts)
+    gold = dict(_white(rng=[0, 4]), fill={"content": {"solid": {"color": [0.85, 0.55, 0.0]}}})
+    _capcut_saves(target, "Timeline 01 - Body+CTA", lambda c: (_to_capcut_form(target, c), _styled_caption(
+        c, {"text": "love this stuff so much", "styles": [gold, _white(rng=[4, 23])]})))
+    txt = next(s for s in cp.segments(target, "Timeline 01 - Body+CTA")["segments"] if s["track_type"] == "text")
+    assert txt["text_style"]["color"] == "#FFFFFF"

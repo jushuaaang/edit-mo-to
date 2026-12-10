@@ -679,7 +679,7 @@ def test_add_captions_reports_dropped_chunks(monkeypatch):
     monkeypatch.setattr(bp.cp, "add_tracks", lambda *a, **k: {})
     monkeypatch.setattr(cap, "_read", lambda p: json.dumps({"words": [{"word": "hi", "start": 0.0, "end": 0.3}]}))
     monkeypatch.setattr(cap, "_lines", lambda p: ["Hi"])
-    monkeypatch.setattr(cap, "chunk", lambda kept, max_words=4: [
+    monkeypatch.setattr(cap, "chunk", lambda kept, max_words=4, **kw: [
         {"text": "a", "start": 0.0, "end": 0.0}, {"text": "b", "start": 0.01, "end": 0.5}])
     monkeypatch.setattr(bp, "captions_draft", lambda chunks, plan, post=None: "/d")
     out = bp.add_captions(PLAN, "Timeline 01", Path("/p"), "/s.txt", "/vo.json")
@@ -706,3 +706,104 @@ def test_set_draft_canvas_writes_ratio_and_fps(tmp_path):
 
 def test_set_draft_canvas_skips_missing_files(tmp_path):
     assert bp.set_draft_canvas(tmp_path, {"width": 1080, "height": 1920}) == {"ratio": "9:16", "fps": 30.0}
+
+
+def _clips_dump():
+    return {"segments": [
+        {"track": "video", "track_type": "video", "material_type": "videos", "source": "/c1.mp4", "at": 0.0, "duration": 2.0, "src_in": 1.0,
+         "speed": 1.0, "volume": 1.0},
+        {"track": "video", "track_type": "video", "material_type": "videos", "source": "/c2.mp4", "at": 2.0, "duration": 2.0, "src_in": 0.0,
+         "speed": 1.0, "volume": 1.0}]}
+
+
+def test_from_clips_without_vo_track(monkeypatch):
+    import captions as cap
+    transcripts = {"/c1.mp4": [{"word": "Hello", "start": 1.2, "end": 1.5}, {"word": "there", "start": 1.6, "end": 1.9}],
+                   "/c2.mp4": [{"word": "my", "start": 0.1, "end": 0.3}, {"word": "friend.", "start": 0.4, "end": 0.9}]}
+    seen = []
+    monkeypatch.setattr(bp.cp, "segments", lambda project, name, dirs=(): _clips_dump())
+    monkeypatch.setattr(bp.cp, "add_tracks", lambda *a, **k: {})
+    monkeypatch.setattr(cap, "_lines", lambda p: ["Hello there my friend."])
+    monkeypatch.setattr(bp, "captions_draft", lambda chunks, plan, post=None: seen.append(chunks) or "/d")
+    calls, post = _post_recorder()
+    out = bp.add_captions(PLAN, "Timeline 01", Path("/p"), "/s.txt", None, from_clips=True,
+                          transcribe=lambda p: transcripts[p.as_posix()], post=post)
+    assert out["chunks"] >= 1 and out["dropped_words"] == []
+    assert seen[0][0]["start"] == pytest.approx(0.2)    # "Hello": at 0 + (1.2 - 1.0)
+
+
+def test_from_clips_and_timings_conflict(tmp_path, capsys):
+    p = tmp_path / "plan.json"
+    p.write_text(json.dumps(PLAN))
+    with pytest.raises(SystemExit) as e:
+        bp.main(["captions", str(p), "Hook", "--project", "/x", "--script", "/a.txt", "--timings", "/b.json", "--from-clips"])
+    assert "--timings" in str(e.value)
+
+
+CAPTION_KEYS_IGNORED = {"draft_id", "text", "start", "end"}
+
+
+def _caption_look(plan):
+    """The style keys of one caption body made from this plan (what captions_draft sends to add_text)."""
+    b = bp.text_body("d", {"text": "x", "at": 0, "duration": 1, "style": "caption"}, plan, bp.CAPTIONS_TRACK)
+    return {k: v for k, v in b.items() if k not in CAPTION_KEYS_IGNORED}
+
+
+def test_later_timeline_captions_take_the_plans_current_look_not_its_built_copy(tmp_path, monkeypatch, capsys):
+    # Regression (task 4): a timeline made by revise-new-timeline is captioned from its built plan copy
+    # (editor.md add-captions), which froze the plan-wide captions_style when the timeline was built. The look
+    # set in plan.json at step 10 then reached timeline 1 only: timeline 2 got the old (here: default) look.
+    plan = json.loads(json.dumps({**PLAN, "base": tmp_path.as_posix()}))
+    plan["timelines"].append({**plan["timelines"][0], "name": "Timeline 02"})
+    plan_p = tmp_path / "plan.json"
+    plan_p.write_text(json.dumps(plan), encoding="utf-8")
+    monkeypatch.setattr(bp, "build_timeline", lambda plan, tl, post=None: {"draft": "/d", "counts": {"temp_en": 0}})
+    bp.main(["timeline", str(plan_p), "Timeline 02", "--as", "Timeline 02 v2"])   # revise-new-timeline
+    capsys.readouterr()
+    # step 10: the caption look is set plan-wide, plan.json re-expanded
+    plan["captions_style"] = {"font_size": 8.0, "transform_y": -0.12, "background_alpha": 1.0,
+                              "background_color": "#FFFFFF", "font_color": "#111111"}
+    plan_p.write_text(json.dumps(plan), encoding="utf-8")
+    vo = tmp_path / "vo.json"
+    vo.write_text(json.dumps({"words": [{"word": "hi", "start": 1.5, "end": 1.8}]}), encoding="utf-8")
+    script = tmp_path / "s.txt"
+    script.write_text("Hi\n", encoding="utf-8")
+    seen = {}
+    monkeypatch.setattr(bp.cp, "segments", lambda project, name, dirs=(): {"timeline": name, "segments": [
+        {"track": "vo", "track_type": "audio", "at": 0.0, "duration": 5.0, "src_in": 1.5, "speed": 1.0}]})
+    monkeypatch.setattr(bp.cp, "add_tracks", lambda *a, **k: {"tracks_added": 1})
+    built_copy = bp.built_plan_path(tmp_path, "Timeline 02 v2")
+    for name, plan_file in (("Timeline 01", plan_p), ("Timeline 02 v2", built_copy)):   # as editor.md says
+        monkeypatch.setattr(bp, "captions_draft", lambda chunks, plan, post=None, name=name:
+                            seen.update({name: _caption_look(plan)}) or "/draft")
+        bp.main(["captions", str(plan_file), name, "--project", str(tmp_path / "proj"), "--script", str(script),
+                 "--timings", str(vo)])
+    assert seen["Timeline 01"]["transform_y"] == -0.12
+    assert seen["Timeline 02 v2"] == seen["Timeline 01"]
+
+
+def test_body_broll_on_timelines_2_and_3_sits_on_its_own_plan_times(monkeypatch):
+    # Regression guard (task 4): three hooks of different lengths and vo_in share one body with B-roll on two
+    # tracks; every clip, overlay and text of timelines 2 and 3 goes on at its own plan frame, not timeline 1's.
+    import plan_tools as pt
+    monkeypatch.setattr(bp.cp, "wait_for_draft", lambda p, t=30: Path(p))
+    monkeypatch.setattr(bp, "set_draft_canvas", lambda draft, plan: {})
+    monkeypatch.setattr(bp.clip_clean, "ensure_clean", lambda f, lead=0.0: f)
+    body = {"clips": [["s1.mp4", 0, 0, 90], ["s2.mp4", 0, 90, 60],
+                      ["broll_a.mp4", 10, 20, 40, {"track": "overlay"}], ["broll_b.mp4", 0, 100, 30, {"track": "top"}]],
+            "overlays": [["badge", 30, 30, {"text": "X"}, "ui", "none", {"file": "/ov.mov"}]],
+            "texts": [["WOW", 15, 20, "word"]]}
+    plan = pt.expand({"project": "T", "fps": 30, "width": 1080, "height": 1920, "base": "/v/", "brand": {},
+                      "vo": {"file": "vo.mp3"}, "music": None, "blocks": {"BODY": body}, "timelines": [
+                          {"name": f"H{n}", "vo_in_f": vo_in, "vo_out_f": vo_in + hook + 150,
+                           "seq": [{"clips": [[f"h{n}.mp4", 0, 0, hook]]}, {"use": "BODY", "at_f": hook}]}
+                          for n, hook, vo_in in ((1, 60, 0), (2, 45, 75), (3, 100, 120))]})
+    for tl, hook in zip(plan["timelines"][1:], (45, 100)):
+        calls, post = _post_recorder()
+        bp.build_timeline(plan, tl, post=post, render=False)
+        placed = sorted((Path(b["video_url"]).name, round(b["target_start"] * 30, 3)) for e, b in calls if e == "add_video")
+        want = sorted([(Path(c["file"]).name, round(c["at"] * 30, 3)) for c in tl["clips"]]
+                      + [("ov.mov", round(o["at"] * 30, 3)) for o in tl["overlays"]])
+        assert placed == want
+        assert ("broll_a.mp4", hook + 20) in placed and ("broll_b.mp4", hook + 100) in placed
+        assert [round(b["start"] * 30, 3) for e, b in calls if e == "add_text"] == [hook + 15]

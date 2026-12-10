@@ -8,7 +8,7 @@ The style agent writes storyboard.json (mode: storyboard). One beat per script l
      "font": "Inter", "bg": "#0e2f5a", "fg": "#ffffff", "accent": "#8fd3ff",    (sheet colours, from the brand)
      "beats": [{"id": "SB-1", "line": "script words", "est": "0:00–2:10",
                 "shot": {"type": "client", "file": "D:/…/clip.mp4", "t": 12.4}
-                     or {"type": "ai", "framing": "Close-up", "subject": "…", "action": "…", "camera": "slow push-in"},
+                     or {"type": "ai", "framing": "Close-up", "subject": "…", "action": "…", "camera": "static, eye-level"},
                 "graphic": {"template": "big-text", "vars": {…}, "duration": 2.5},   (optional, from CATALOGUE)
                 "transition": "whip blur", "note": "mood, music, SFX",
                 "visual": "visual direction", "prompt": "keyframe prompt" or null, "status": "prompt"|"image"|"changed"|"approved"|null}],
@@ -105,7 +105,51 @@ def _e(s) -> str:
     return html.escape(str(s or ""))
 
 
-def page(sb: dict, panels: list[tuple[dict, Path, str]]) -> str:
+def character_names(sb: dict, folder: Path | None = None) -> dict[str, str]:
+    """CHAR-n -> its name, from the board's characters and the drama treatment (direction.json) beside it."""
+    names = {c["id"]: c["name"] for c in sb.get("characters") or [] if c.get("id") and c.get("name")}
+    d = (folder / "direction.json") if folder else None
+    if d and d.exists():
+        try:
+            for c in json.loads(d.read_text(encoding="utf-8")).get("characters") or []:
+                if c.get("id") and c.get("name"):
+                    names.setdefault(c["id"], c["name"])
+        except (OSError, ValueError):
+            pass
+    return names
+
+
+def _who(cid, names: dict) -> str:
+    """'Dad (CHAR-1)': the name the editor reads, the id the prompts use."""
+    return f"{names[cid]} ({cid})" if cid in names else str(cid or "")
+
+
+def direction_rows(d, names: dict | None = None) -> list[str]:
+    """The drama agent's per-shot direction (director/engines/storyboard.md), shortened for the approval page."""
+    if not isinstance(d, dict):
+        return []
+    names = names or {}
+    rows = []
+    if d.get("characters"):
+        rows.append(f'<div class="meta"><b>In frame</b> {_e(", ".join(_who(c, names) for c in d["characters"]))}</div>')
+    cam = " · ".join(str(d[k]) for k in ("shot", "angle", "movement") if d.get(k))
+    if d.get("duration_s"):
+        cam = f"{cam} · {d['duration_s']} s" if cam else f"{d['duration_s']} s"
+    if cam:
+        rows.append(f'<div class="meta"><b>Camera</b> {_e(cam)}{" — " + _e(d["purpose"]) if d.get("purpose") else ""}</div>')
+    for p in d.get("performance") or []:
+        bits = [p.get(k) for k in ("feeling", "delivery", "face", "body") if p.get(k) and p.get(k) != "listening"]
+        if bits:
+            rows.append(f'<div class="meta"><b>{_e(_who(p.get("char"), names))}</b> {_e("; ".join(map(str, bits)))}</div>')
+    snd = d.get("sound") or {}
+    s = [f"{k}: {snd[k]}" for k in ("sfx", "laugh", "silence", "music")
+         if snd.get(k) and str(snd[k]).lower() not in ("none", "no")]
+    if s:
+        rows.append(f'<div class="meta"><b>Sound</b> {_e("; ".join(s))}</div>')
+    return rows
+
+
+def page(sb: dict, panels: list[tuple[dict, Path, str]], names: dict | None = None) -> str:
     font, bg, fg, acc = (sb.get(k) for k in ("font", "bg", "fg", "accent"))
     font = font or "Inter"
     cards = []
@@ -122,6 +166,7 @@ def page(sb: dict, panels: list[tuple[dict, Path, str]]) -> str:
                     f'<i>{_e(shot.get("camera"))}</i><em>AI · keyframe not made yet</em></div>')
         tag = {"client": "CLIENT", "keyframe": "AI · KEYFRAME", "card": "AI · SHOT CARD"}[source]
         rows = [f'<div class="sh">{shot_txt}</div>'] if source != "card" else []
+        rows += direction_rows(beat.get("direction"), names)
         if g.get("template"):
             rows.append(f'<div class="meta">Graphic: {_e(g["template"])}</div>')
         if beat.get("transition"):
@@ -173,7 +218,7 @@ def build(sb: dict, out: Path, render_graphics: bool = True) -> dict:
         img, source = panel(beat, out, work, cache, render_graphics)
         panels.append((beat, img, source))
     html_path = out / "storyboard.html"
-    html_path.write_text(page(sb, panels), encoding="utf-8")  # images are embedded, so the frames can go
+    html_path.write_text(page(sb, panels, character_names(sb, out)), encoding="utf-8")  # images are embedded, so the frames can go
     shutil.rmtree(work, ignore_errors=True)
     return {"html": str(html_path), "panels": len(panels),
             "keyframes_missing": [b["id"] for b, _, s in panels if s == "card"]}

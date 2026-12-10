@@ -1,0 +1,199 @@
+{
+ "_doc": "Example drama clip prompts for director_check.py prompts (each prompt names its storyboard beat). Fictional brand.",
+ "style": "drama",
+ "look": "realistic",
+ "generator": "google-flow",
+ "product": "Wanderlink",
+ "aspect": "9:16",
+ "attach": {
+  "@Image1": "storyboard/SB-1.png",
+  "@Image2": "refs/charm_keychain.jpg"
+ },
+ "locks": {
+  "realism": "Photorealistic live-action 1990s multi-camera sitcom footage, natural skin texture, sharp focus, faces fully lit.",
+  "notext": "No subtitles, no captions, no on-screen text, no logos.",
+  "voice": "Each character keeps exactly the same voice in every clip; only the speaking character's voice is heard; no background music, no score, no soundtrack, no humming, no singing, only quiet room tone and the spoken line.",
+  "voice_dad": "Dad's voice is a warm, slightly nasal baritone, an American man in his late 40s, bright and a bit too loud, quick breezy pace, proud edge, no accent shift, the same voice in every shot.",
+  "voice_officer": "The officer's voice is a flat, dry tenor, a man in his 40s, slow and unhurried, deadpan, no accent shift, the same voice in every shot.",
+  "voice_teen": "The teen's voice is a clear, flat alto, a 16-year-old girl, quick and mortified, dry put-down, no accent shift, the same voice in every shot.",
+  "look": "Set: three-walled sitcom customs desk, no ceiling; camera-left beige wall and blue chairs, camera-right beige counter, mint tiles and a two-pane window. Dad: mustard sweater over a collared shirt, khakis, side-parted brown hair, camera strap. Officer: navy uniform shirt with a plain badge, short grey hair, reading glasses on a cord. Teen: oversized denim jacket, striped tee, high ponytail, small backpack. Bright high-key studio light from above-front, warm rim on hair. Static locked-off camera, no zoom, no camera move.",
+  "pacing": "Mouth movement matches this pacing exactly.",
+  "stage_set1": "Dad stands camera-left facing camera-right, Teen just behind him on his left; Officer stands camera-right behind the counter facing them; suitcase on the counter between them. Nobody swaps sides."
+ },
+ "prompts": [
+  {
+   "id": "C1",
+   "beat": "SB-1",
+   "line": 1,
+   "vo_in_f": 0,
+   "vo_out_f": 60,
+   "gen_len_s": 4,
+   "subject": "Officer behind the counter, Dad heaving a suitcase, Teen behind Dad",
+   "setting": "the sitcom customs desk set",
+   "action": "0.0–1.4s: the officer looks up over his glasses and says: \"Anything to declare?\"",
+   "camera": "static locked-off wide master, eye-level, audience side",
+   "dialogue": "Anything to declare?",
+   "attach": [],
+   "locks": [
+    "realism",
+    "notext",
+    "voice",
+    "voice_officer",
+    "look",
+    "pacing",
+    "stage_set1"
+   ],
+   "negative": "looking at the camera, music, subtitles, extra people, zoom",
+   "use": "0:00-2:00"
+  },
+  {
+   "id": "C2",
+   "beat": "SB-2",
+   "line": 2,
+   "vo_in_f": 60,
+   "vo_out_f": 114,
+   "gen_len_s": 4,
+   "subject": "Dad, hips-up medium single, a sliver of the officer's shoulder at frame right",
+   "setting": "the sitcom customs desk set",
+   "action": "0.0–1.3s: Dad pats the suitcase, grinning, and says: \"Just my travels.\"",
+   "camera": "static locked-off medium single, eye-level",
+   "dialogue": "Just my travels.",
+   "attach": [
+    "@Image1"
+   ],
+   "locks": [
+    "realism",
+    "notext",
+    "voice",
+    "voice_dad",
+    "look",
+    "pacing",
+    "stage_set1"
+   ],
+   "negative": "looking at the camera, music, subtitles, extra people, zoom",
+   "use": "0:00-1:24"
+  },
+  {
+   "id": "C3",
+   "beat": "SB-3",
+   "line": 3,
+   "vo_in_f": 114,
+   "vo_out_f": 162,
+   "gen_len_s": 4,
+   "subject": "Officer, hips-up medium single, Dad's hat sliver at frame left",
+   "setting": "the sitcom customs desk set",
+   "action": "0.0–1.5s: after a 0.4 s stare, one eyebrow rises slowly and the officer says: \"All of them?\"",
+   "camera": "static locked-off medium single, eye-level",
+   "dialogue": "All of them?",
+   "attach": [
+    "@Image1"
+   ],
+   "locks": [
+    "realism",
+    "notext",
+    "voice",
+    "voice_officer",
+    "look",
+    "pacing",
+    "stage_set1"
+   ],
+   "negative": "looking at the camera, music, subtitles, extra people, zoom",
+   "use": "0:00-1:18"
+  },
+  {
+   "id": "C3R",
+   "beat": "SB-3R",
+   "gen_len_s": 4,
+   "subject": "Dad, hips-up medium single, reaction, mouth closed",
+   "setting": "the sitcom customs desk set",
+   "action": "0.0–1.0s: his grin freezes, eyes dart to the pile, mouth closed",
+   "camera": "static locked-off medium single, eye-level",
+   "attach": [
+    "@Image1"
+   ],
+   "locks": [
+    "realism",
+    "notext",
+    "voice",
+    "look",
+    "pacing",
+    "stage_set1"
+   ],
+   "negative": "looking at the camera, music, subtitles, extra people, zoom",
+   "use": "0:00-1:00",
+   "line": 3,
+   "vo_in_f": 132,
+   "vo_out_f": 162,
+   "role": "reaction"
+  },
+  {
+   "id": "C4",
+   "beat": "SB-4",
+   "line": 4,
+   "vo_in_f": 162,
+   "vo_out_f": 222,
+   "gen_len_s": 4,
+   "subject": "Teen, hips-up medium single, Dad's sleeve at frame left",
+   "setting": "the sitcom customs desk set",
+   "action": "0.0–2.0s: she rolls her eyes, uncrosses her arms, palm out, and says: \"Dad. Just get the charms.\"",
+   "camera": "static locked-off medium single, eye-level",
+   "dialogue": "Dad. Just get the charms.",
+   "attach": [
+    "@Image1"
+   ],
+   "locks": [
+    "realism",
+    "notext",
+    "voice",
+    "voice_teen",
+    "look",
+    "pacing",
+    "stage_set1"
+   ],
+   "negative": "looking at the camera, music, subtitles, extra people, zoom",
+   "use": "0:00-2:00"
+  },
+  {
+   "id": "C5",
+   "beat": "SB-5",
+   "line": 5,
+   "vo_in_f": 222,
+   "vo_out_f": 300,
+   "gen_len_s": 4,
+   "subject": "Dad, hips-up medium single, holding the charm keychain from the attached photo",
+   "setting": "the sitcom customs desk set",
+   "action": "0.0–2.4s: Dad lifts the charm keychain to shoulder height with his left hand and says: \"Wanderlink! Every trip on one keychain!\"",
+   "camera": "static locked-off medium single, eye-level",
+   "dialogue": "Wanderlink! Every trip on one keychain!",
+   "attach": [
+    "@Image1",
+    "@Image2"
+   ],
+   "locks": [
+    "realism",
+    "notext",
+    "voice",
+    "voice_dad",
+    "look",
+    "pacing",
+    "stage_set1"
+   ],
+   "negative": "looking at the camera, music, subtitles, extra people, zoom",
+   "use": "0:00-2:18"
+  },
+  {
+   "id": "6",
+   "kind": "client",
+   "beat": "SB-6",
+   "line": 5,
+   "file": "clips/charm_insert.mp4",
+   "in_f": 30,
+   "out_f": 75,
+   "vo_in_f": 300,
+   "vo_out_f": 345
+  }
+ ],
+ "notes": [
+  "example only"
+ ]
+}

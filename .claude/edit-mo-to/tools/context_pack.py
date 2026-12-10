@@ -1,7 +1,10 @@
 """Context pack: only the rules one agent dispatch needs, instead of the whole preferences file.
 
-usage: python context_pack.py <style> [--client name] [--generator higgsfield|google-flow [--model <id>]] --out pack.md
-prints {"pack", "chars", "sections"}. Style: ugc | broll | claymation | pixar | product-ad.
+usage: python context_pack.py <style> [--client name] [--generator higgsfield|google-flow [--model <id>]]
+                              [--genre <id> [--genre <ad format id>]] --out pack.md
+prints {"pack", "chars", "sections"}. Style: ugc | broll | claymation | pixar | product-ad | drama.
+Drama packs also carry the director modules (director/engines/*.md); with --genre the chosen genre profile(s)
+(the family base plus that `### <id>` section only), without it a one-line index of every genre to choose from.
 Sections come from preferences.md by `## ` heading; the editor's my-preferences.md follows
 under its own header (wins on conflict), then the client file. With a generator, the pack also carries that
 generator's (and Higgsfield model's) limits from generators.json, with a warning when they are not verified.
@@ -14,6 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import director_check as dc  # noqa: E402
 import generators as gens  # noqa: E402
 from machine import ROOT  # noqa: E402
 
@@ -54,8 +58,55 @@ def _gen_sections(rule: dict) -> list[str]:
     return list(dict.fromkeys([site, rule["label"], *rule["prefs"]]))
 
 
+ENGINES = ("brand", "story", "dialogue", "performance", "cinematography", "continuity", "sound-edit", "storyboard",
+           "critique")   # director/engines/<name>.md, in the order the agent uses them
+
+
+def _director(root: Path, genres: list[str]) -> tuple[list[str], list[str]]:
+    """The drama agent's director modules: engines, then the chosen genre profile(s) or the genre index."""
+    d = root / ".claude" / "edit-mo-to" / "director"
+    if not (d / "genres.json").exists():
+        if genres:
+            raise SystemExit(f"--genre given but {d} has no genres.json")
+        return [], []   # an install without the director modules: the pack is as before
+    reg = dc.load_registry(d)
+    parts, names = [], []
+    readme = _sections((d / "README.md").read_text(encoding="utf-8")) if (d / "README.md").exists() else {}
+    for name, block in readme.items():   # who decides what, and the only exceptions to the rules above
+        if name.startswith(("Decisions", "Scoped exceptions")):
+            parts.append(block.strip())
+            names.append(f"director:{name.split(':')[0].split(' ')[0].lower()}")
+    for e in ENGINES:
+        parts.append((d / "engines" / f"{e}.md").read_text(encoding="utf-8").strip())
+        names.append(f"director:{e}")
+    if not genres:
+        rows = [f"- `{k}`: {v['name']} ({reg['families'][v['family']]['name']}; shots {v['shot_s'][0]}–{v['shot_s'][1]} s, "
+                f"≤ {v['wps']} words/s, laughs {'yes' if v['laughs'] else 'no'})" for k, v in reg["genres"].items()]
+        parts.append("# Genre index (choose one; then the pack is rewritten with --genre)\n\n" + "\n".join(rows))
+        names.append("director:genre-index")
+        return parts, names
+    bases_done = set()
+    for gid in genres:
+        g = reg["genres"].get(gid)
+        if not g:
+            raise SystemExit(f"unknown genre {gid!r}: one of {', '.join(reg['genres'])}")
+        fam = reg["families"][g["family"]]
+        base, secs = dc.profile_sections(d / fam["file"])
+        if fam["file"] not in bases_done:
+            parts.append(base.strip())
+            bases_done.add(fam["file"])
+            names.append(f"director:{g['family']}-base")
+        limits = {k: g[k] for k in ("shot_s", "wps", "pause_s", "hook_s", "laughs", "moves", "dialogue_moves") if k in g}
+        checks = dict(reg.get("family_checks", {}).get(g["family"], {}), **(g.get("checks") or {}))
+        if checks:
+            limits["checks"] = checks
+        parts.append(secs[gid].strip() + f"\n- **Limits (genres.json, checked by director_check.py):** {json.dumps(limits)}")
+        names.append(f"director:{gid}")
+    return parts, names
+
+
 def _build(style: str, client: str | None, generator: str | None, root: Path,
-           model: str | None = None) -> tuple[str, list[str]]:
+           model: str | None = None, genres: list[str] | None = None) -> tuple[str, list[str]]:
     base = root / ".claude" / "edit-mo-to"
     wanted = ["General", "Prompts (all generators)"]
     rule = gens.rules(generator, model) if generator else None
@@ -78,6 +129,15 @@ def _build(style: str, client: str | None, generator: str | None, root: Path,
         if own:
             parts.append("# Editor's own rules (win on conflict)\n\n" + "\n\n".join(b for _, b in own))
             names += [f"mine:{n}" for n, _ in own]
+    if STYLES[style.lower()] == "Drama":
+        dparts, dnames = _director(root, list(genres or []))
+        if dparts:
+            parts.append("# Director modules (drama agent)\n\nHow to direct. The rules above (Drama, the editor's own, "
+                         "the client) still win on conflict, except the scoped exceptions listed here.\n\n"
+                         + "\n\n".join(dparts))
+        names += dnames
+    elif genres:
+        raise SystemExit("--genre is for the drama style only")
     if client:
         cf = base / "clients" / f"{client}.md"
         if cf.exists():
@@ -87,8 +147,8 @@ def _build(style: str, client: str | None, generator: str | None, root: Path,
 
 
 def build_pack(style: str, client: str | None = None, generator: str | None = None, root: Path = ROOT,
-               model: str | None = None) -> str:
-    return _build(style, client, generator, Path(root), model)[0]
+               model: str | None = None, genres: list[str] | None = None) -> str:
+    return _build(style, client, generator, Path(root), model, genres)[0]
 
 
 def main(argv: list[str]) -> None:
@@ -99,9 +159,11 @@ def main(argv: list[str]) -> None:
     ap.add_argument("--client")
     ap.add_argument("--generator", choices=gens.names())
     ap.add_argument("--model", help="the model id from generators.json (e.g. kling-3.0, veo-3.1-fast)")
+    ap.add_argument("--genre", action="append", default=[],
+                    help="drama only: the genre id, then optionally a commercial ad-format id (director/genres.json)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    pack, names = _build(a.style, a.client, a.generator, ROOT, a.model)
+    pack, names = _build(a.style, a.client, a.generator, ROOT, a.model, a.genre)
     Path(a.out).write_text(pack, encoding="utf-8")
     print(json.dumps({"pack": a.out, "chars": len(pack), "sections": names}))
 
