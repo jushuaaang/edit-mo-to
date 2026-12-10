@@ -1,7 +1,8 @@
 # Style agent contract (shared by ugc, broll, claymation, pixar, product-ad, drama)
 
 ## What you receive (in the dispatch prompt)
-- `mode`: `storyboard` | `prompts` | `edit-plan`
+- `mode`: `storyboard` | `prompts` | `edit-plan` (drama also `direction`: the treatment at step 3, its output in `drama.md`)
+- `genre`, `ad_format`, `direction` (drama only): the genre id and optional commercial ad format from `director/genres.json`, and the approved `direction.json` path
 - `pack`: the context pack for this job and style (`{tmp}/reports/<job>/pack_<style>.md`, written by `context_pack.py`): the rules from `preferences.md` and `my-preferences.md` you need, plus the client file
 - `client` (a file in `{root}/.claude/edit-mo-to/clients/`, if one exists) and `product`
 - `video_folder`: the per-video folder (clips, VO, music)
@@ -153,6 +154,6 @@ Rules for the plan's content:
 - text: `text`, `at`, `duration`, `style` (`badge` | `word` | `cta`), plus its opts (`bg`, `font`) and `block`. Never a caption (`check` errors on a text with `role: caption`).
 
 ## Hand-back (all style agents)
-- `prompts` and `edit-plan` modes: final message ≤ 20 lines: the paths (`prompts2.json` + `prompts.txt`, or `plan2.json` + `plan.json` + `plan_table.txt`), the last `check` / `check-prompts` output, decisions for the user, brief rules that could not be met (with the exact fix). No tables and no prompts in the message: the main session shows the tables from `prompts.txt` and `plan_table.txt` and puts every prompt on the prompt sheet (`prompt_sheet.py`), never in chat.
+- `prompts` and `edit-plan` modes: final message ≤ 20 lines: the paths (`prompts2.json` + `prompts.txt`, or `plan2.json` + `plan.json` + `plan_table.txt`), the last `check` / `check-prompts` output, decisions for the user, brief rules that could not be met (with the exact fix). No tables and no prompts in the message: the main session shows the tables from `prompts.txt` and `plan_table.txt` and puts every prompt on the prompt sheet (`prompt_sheet.py`), never in chat, or in chat code blocks when the editor's `my-preferences.md` says so (SKILL.md Rules).
 - `storyboard` mode: as above in that section (prompts only in `storyboard.json`, never in the message).
 - **Re-runs for a fix:** edit the existing `plan2.json` / `prompts2.json` rows by `#` (clip number in the table, or prompt `id`), re-run the tools, and report only the changed `#`s with one line on what changed in each.

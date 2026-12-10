@@ -1,0 +1,229 @@
+{
+ "_doc": "Example treatment for the drama agent's mode: direction (director/engines/*.md). Fictional brand 'Wanderlink'; the shape follows a Dec 2026 sitcom trial. Run: director_check.py direction <this file>.",
+ "brief": {
+  "product": "Wanderlink: collectible country charms that clip onto one keychain",
+  "features": [
+   {
+    "text": "one charm per country, clipped onto a keychain",
+    "source": "brief"
+   },
+   {
+    "text": "real product footage of the charm clipping on",
+    "source": "client file"
+   }
+  ],
+  "audience": "travel-loving families and young adults, 18-40, who collect souvenirs",
+  "objective": "awareness for a trial ad",
+  "usp": "every trip you take, carried as one small charm instead of a bag of souvenirs",
+  "emotion": "amused recognition, then a warm smile",
+  "action": "remember the brand name and look it up",
+  "brand_personality": "playful, nostalgic, travel-proud (brief tone and reference ads)",
+  "unknowns": [
+   "logo file and URL for the end card"
+  ]
+ },
+ "genre": "sitcom-90s",
+ "ad_format": "comedy-ad",
+ "look": "realistic",
+ "duration_s": 11.5,
+ "lang": "en",
+ "story": {
+  "premise": "An over-packed dad meets a deadpan customs officer.",
+  "logline": "A dad who hauls every souvenir he ever bought learns from his teen that one keychain of charms carries all his trips.",
+  "conflict": "The officer asks what he is declaring; he is buried in souvenirs.",
+  "stakes": "Public embarrassment in front of his daughter and the queue.",
+  "turn": "The teen cuts through it: just get the charms.",
+  "climax": "The officer's deadpan 'All of them?' over the mountain of souvenirs.",
+  "resolution": "Dad turns the moment into a proud tag line; the charm clips on.",
+  "product_role": "solution and punchline",
+  "cta": "Brand name said and shown on the end card."
+ },
+ "acts": [
+  {
+   "name": "setup",
+   "start_s": 0,
+   "end_s": 3.8,
+   "purpose": "the absurd situation visible in the first shot; the officer's question"
+  },
+  {
+   "name": "escalation",
+   "start_s": 3.8,
+   "end_s": 7.4,
+   "purpose": "the deadpan follow-up raises the embarrassment"
+  },
+  {
+   "name": "turn",
+   "start_s": 7.4,
+   "end_s": 10.0,
+   "purpose": "the teen's put-down introduces the product; dad's proud tag"
+  },
+  {
+   "name": "brand",
+   "start_s": 10.0,
+   "end_s": 11.5,
+   "purpose": "real charm insert and brand"
+  }
+ ],
+ "characters": [
+  {
+   "id": "CHAR-1",
+   "name": "Dad",
+   "role": "the over-packer",
+   "age": "late 40s",
+   "personality": "proud, enthusiastic, oblivious to how he looks",
+   "background": "has visited 20 countries and bought something everywhere",
+   "motivation": "get through customs without admitting it is too much",
+   "want": "keep every souvenir",
+   "relationships": {
+    "CHAR-2": "wants the officer to wave him through",
+    "CHAR-3": "wants to look cool to his daughter"
+   },
+   "speech": "breezy, upbeat, a bit too loud, American 90s dad",
+   "body": "hugs his bags, puffs his chest, big open gestures",
+   "face": "broad grin that freezes when caught",
+   "wardrobe": "mustard sweater over a collared shirt, khakis, an Eiffel Tower hat in his right hand",
+   "hair": "short, side-parted brown",
+   "accessories": "camera strap across the chest"
+  },
+  {
+   "id": "CHAR-2",
+   "name": "Officer",
+   "role": "the straight man",
+   "age": "40s",
+   "personality": "deadpan, unhurried, secretly amused",
+   "background": "has seen everything at this desk",
+   "motivation": "finish the shift",
+   "want": "a simple answer",
+   "relationships": {
+    "CHAR-1": "unimpressed by him",
+    "CHAR-3": "quietly on her side"
+   },
+   "speech": "flat, slow, dry",
+   "body": "still, hands folded on the counter",
+   "face": "one raised eyebrow",
+   "wardrobe": "navy uniform shirt with a plain badge, no insignia",
+   "hair": "short grey",
+   "accessories": "reading glasses on a cord"
+  },
+  {
+   "id": "CHAR-3",
+   "name": "Teen",
+   "role": "the voice of reason",
+   "age": "16",
+   "personality": "dry, embarrassed, smarter than everyone",
+   "background": "travels with dad every summer",
+   "motivation": "end the embarrassment",
+   "want": "to leave",
+   "relationships": {
+    "CHAR-1": "loves him, cannot stand this",
+    "CHAR-2": "apologetic look"
+   },
+   "speech": "quick, flat teenage put-down",
+   "body": "arms crossed, weight on one hip",
+   "face": "eye-roll, then a pointed look",
+   "wardrobe": "oversized denim jacket, striped tee",
+   "hair": "high ponytail",
+   "accessories": "a small backpack"
+  }
+ ],
+ "sets": [
+  {
+   "id": "SET-1",
+   "name": "Customs desk",
+   "description": "three-walled 90s sitcom set of an airport customs desk, no ceiling",
+   "time_of_day": "day",
+   "lighting": "bright high-key studio light from above-front, soft shadows, warm rim on hair",
+   "geometry": "camera-left: beige wall and blue chairs behind the travellers; camera-right: beige counter, mint tiles and a two-pane window behind the officer",
+   "props": [
+    "overstuffed suitcase on the counter",
+    "Eiffel Tower hat in Dad's right hand",
+    "rubber stamp on the counter",
+    "charm keychain"
+   ],
+   "plates": {
+    "CHAR-1": "PLATE-DAD",
+    "CHAR-3": "PLATE-DAD",
+    "CHAR-2": "PLATE-OFFICER"
+   },
+   "stage_map": "Dad stands camera-left facing camera-right, Teen just behind him on his left; Officer stands camera-right behind the counter facing them; suitcase on the counter between them. Nobody swaps sides."
+  }
+ ],
+ "script": [
+  {
+   "n": 1,
+   "label": "hook",
+   "character": "CHAR-2",
+   "text": "Anything to declare?",
+   "delivery": "flat, bored"
+  },
+  {
+   "n": 2,
+   "label": "body",
+   "character": "CHAR-1",
+   "text": "Just my travels.",
+   "delivery": "breezy, grinning"
+  },
+  {
+   "n": 3,
+   "label": "body",
+   "character": "CHAR-2",
+   "text": "All of them?",
+   "delivery": "deadpan, a beat before 'All'"
+  },
+  {
+   "n": 4,
+   "label": "body",
+   "character": "CHAR-3",
+   "text": "Dad. Just get the charms.",
+   "delivery": "quick, mortified"
+  },
+  {
+   "n": 5,
+   "label": "cta",
+   "character": "CHAR-1",
+   "text": "Wanderlink! Every trip on one keychain!",
+   "delivery": "proud announcer energy"
+  }
+ ],
+ "decisions": {
+  "made": [
+   "sitcom-90s with a comedy-ad ending, from the brief's sitcom reference",
+   "laughs as an edit premix, not in clips"
+  ],
+  "alternatives": [
+   {
+    "option": "announcer says the tag instead of Dad",
+    "why": "keeps Dad in character; costs an ElevenLabs line"
+   }
+  ],
+  "questions": [
+   "logo and URL for the end card?"
+  ]
+ },
+ "critique": {
+  "story": {
+   "pass": true,
+   "notes": "one situation, rule-of-three escalation, the turn follows from the conflict, payoff by 10 s"
+  },
+  "genre": {
+   "pass": true,
+   "notes": "three-walled set, high-key light, static multi-cam singles, held reactions and laughs match the profile"
+  },
+  "directing": {
+   "pass": true,
+   "notes": "each line has a reaction; deadpan vs breezy contrast; sizes progress wide to singles"
+  },
+  "advertising": {
+   "pass": true,
+   "notes": "remove the charms and the joke has no punchline; brand said and shown"
+  },
+  "production": {
+   "pass": true,
+   "notes": "20 words in 11.5 s; one speaker per clip; plates per side; insert is real client footage"
+  },
+  "revisions": [
+   "cut Dad's second boast (\"And this one's from Rome!\") to fit 11.5 s"
+  ],
+  "footage": "none"
+ }
+}

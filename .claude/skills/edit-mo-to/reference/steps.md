@@ -17,13 +17,15 @@
 - Clay / stop-motion → `claymation`
 - 3D animated story → `pixar`
 - Music-only product or TikTok → `product-ad`
-- Drama acted by characters speaking their own lines → `drama`, with `look: realistic` (live-action AI) or `look: cartoon` (2D cartoon / anime from avatar sheets, letterbox title layout)
+- Drama acted by characters speaking their own lines → `drama`, with `look: realistic` (live-action AI) or `look: cartoon` (2D cartoon / anime from avatar sheets, letterbox title layout), and a `genre` (`director_check.py genres` lists the 27: drama, comedy, thriller and commercial profiles such as `sitcom-90s`, `emotional-drama`, `suspense`) plus an optional commercial `ad_format` (`comedy-ad`, `story-product`, …). Take them from the brief or reference ("like a 90s sitcom" = `sitcom-90s`); unnamed, the drama agent proposes them in `mode: direction`.
 
 If the style is mixed (e.g. UGC host + heavy B-roll), pick the main one and pass the secondary rules in the dispatch. If unsure, ⛔ ask.
 
 ## Dispatch template (style agents)
 ```
-mode: storyboard (phase: prompts | board) | prompts | edit-plan
+mode: direction (drama only) | storyboard (phase: prompts | board) | prompts | edit-plan
+genre: <genre id>   ad_format: <commercial genre id or none>   look: realistic | cartoon   (drama only; genre "choose" before it is set)
+direction: <video_folder>/storyboard/direction.json   (drama: storyboard, prompts and edit-plan read the approved treatment)
 client: <client file stem or "new">   product: <Product>   job: <Product, no spaces>
 pack: {tmp}/reports/<job>/pack_<style>.md
 video_folder: <path>
@@ -60,10 +62,12 @@ client: <client>   video: <video name>   (for the hand-edit log)
 
 ## Dispatch template (qa)
 ```
-gate: script | prompts | build | captions
+gate: script | storyboard (drama) | prompts | build | captions
 style: <style>   client: <client>   job: <Product, no spaces>
 pack / brief_checklist / script / script_file / timings_compact / timings / limits: <as above>
 prompts: <prompts2.json + prompts.txt paths>          (prompts gate)
+direction: <video_folder>/storyboard/direction.json   (drama: script, storyboard and prompts gates)
+storyboard: <video_folder>/storyboard/storyboard.json   (drama: storyboard and prompts gates)
 plan: <plan.json path; a revise-new-timeline timeline: its built plan copy <base>/.edit-mo-to/built/<new name>.plan.json>   project: {capcut_drafts}/<Product>   timelines: <names>   client_folder: <path>   (build and captions gates)
 script_file: <that timeline's VO script lines>   timings: <that VO's media_timing vo JSON>   (captions gate; the same pair the editor's add-captions used)
 qa_check: {tmp}/reports/<job>/qa_check.json   (build gate, when the skill ran qa_check.py; captions gate: the editor's qa_captions_<timeline>.json)
@@ -140,7 +144,7 @@ Working ahead, e.g. the editor picked the music source early: `{"id": "source_ok
 |---|---|---|
 | Brief | `brief` | `brief` (text). The page's own inputs answer it too: `brief:link`, `brief:paste`, `brief:instructions`, uploads into `refs/` |
 | Checklist | `brief` | `checklist` (confirm). The brief questions come back as one `answer` with target `questions` (value `{"<question id>": "<answer>"}`), sent with the gate's Proceed, so don't list them as gate questions. The gate text needs no "anything missing?": the app's note box (`notes`) asks that |
-| Script approval | `script` | `approve` (confirm), `changes` (text) |
+| Script approval | `script` | `approve` (confirm), `changes` (text); drama: the same questions approve the treatment (`direction.json`) and the script together |
 | Storyboard first? | `script` | `storyboard_first` (confirm); when yes, then `broll_source`, `generator` and `generator_model` (as step 6) |
 | Character sheet | `storyboard` | `character_sheet` (confirm; `true` = every `CHAR-n` is saved as `storyboard/CHAR-n.png`, dropped on its card or saved from outside the app; the gate bar shows it as "It's saved". Check the files are there before going on) |
 | Keyframes | `storyboard` | `keyframes` (confirm; the editor drops `SB-n` images on the cards) |

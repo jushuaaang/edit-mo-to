@@ -1,0 +1,553 @@
+{
+ "title": "Wanderlink · Customs sitcom (example)",
+ "direction": "90s multi-cam sitcom at a customs desk; rule-of-three escalation, held reactions for laughs; the charm keychain is the punchline.",
+ "genre": "sitcom-90s",
+ "ad_format": "comedy-ad",
+ "look": "realistic",
+ "duration_s": 11.5,
+ "characters": [],
+ "beats": [
+  {
+   "id": "SB-1",
+   "line": "Anything to declare?",
+   "est": "0:00–2:00",
+   "shot": {
+    "type": "ai",
+    "framing": "establishing",
+    "subject": "wide master: Dad buried in souvenirs at the customs desk",
+    "action": "wide master: Dad buried in souvenirs at the customs desk",
+    "camera": "static, eye-level"
+   },
+   "visual": "wide master: Dad buried in souvenirs at the customs desk",
+   "prompt": null,
+   "status": null,
+   "transition": "hard cut",
+   "direction": {
+    "n": 1,
+    "duration_s": 2.0,
+    "scene": "SET-1",
+    "characters": [
+     "CHAR-1",
+     "CHAR-2",
+     "CHAR-3"
+    ],
+    "description": "wide master: Dad buried in souvenirs at the customs desk",
+    "shot": "establishing",
+    "angle": "eye-level",
+    "position": "audience side of the set",
+    "movement": "static",
+    "framing": "full set, no ceiling",
+    "composition": "subject on its side third, other person's sliver at the edge",
+    "lens": "50-85 mm feel, natural compression",
+    "lighting": "bright high-key studio light from above-front, warm rim on hair",
+    "background": "the character's fixed plate",
+    "focus": "deep, everything readable",
+    "blocking": "people on their marks at the counter",
+    "screen_direction": {
+     "CHAR-1": "left, facing right",
+     "CHAR-2": "right, facing left",
+     "CHAR-3": "left, behind Dad"
+    },
+    "purpose": "hook: the absurd amount of souvenirs is visible as the question lands",
+    "dialogue": [
+     {
+      "char": "CHAR-2",
+      "text": "Anything to declare?"
+     }
+    ],
+    "performance": [
+     {
+      "char": "CHAR-2",
+      "doing": "stamps a form",
+      "feeling": "bored",
+      "intent": "get a simple answer",
+      "face": "flat look over the glasses",
+      "body": "leans on the counter",
+      "delivery": "flat, bored",
+      "before": "sighs",
+      "after": "looks up at the suitcase"
+     },
+     {
+      "char": "CHAR-1",
+      "doing": "heaves the suitcase onto the counter",
+      "feeling": "proud",
+      "intent": "look casual",
+      "face": "big grin",
+      "body": "chest puffed"
+     },
+     {
+      "char": "CHAR-3",
+      "doing": "stands behind Dad",
+      "feeling": "embarrassed",
+      "intent": "stay invisible",
+      "face": "eyes down",
+      "body": "arms crossed"
+     }
+    ],
+    "sound": {
+     "dialogue": "officer, clear and dry",
+     "ambience": "studio room tone",
+     "foley": "suitcase thud",
+     "sfx": "none",
+     "music": "none",
+     "silence": "none",
+     "laugh": "none"
+    },
+    "continuity": {
+     "in": "hat in Dad's right hand",
+     "out": "hat in Dad's right hand"
+    },
+    "axis_change": null,
+    "props": {
+     "Eiffel Tower hat": "CHAR-1 right hand"
+    }
+   }
+  },
+  {
+   "id": "SB-2",
+   "line": "Just my travels.",
+   "est": "2:00–3:24",
+   "shot": {
+    "type": "ai",
+    "framing": "medium",
+    "subject": "Dad single, hugging his bags",
+    "action": "Dad single, hugging his bags",
+    "camera": "static, eye-level"
+   },
+   "visual": "Dad single, hugging his bags",
+   "prompt": null,
+   "status": null,
+   "transition": "hard cut",
+   "direction": {
+    "n": 2,
+    "duration_s": 1.8,
+    "scene": "SET-1",
+    "characters": [
+     "CHAR-1"
+    ],
+    "description": "Dad single, hugging his bags",
+    "shot": "medium",
+    "angle": "eye-level",
+    "position": "audience side of the set",
+    "movement": "static",
+    "framing": "hips up, almost no headroom, sliver of the officer's shoulder at frame right",
+    "composition": "subject on its side third, other person's sliver at the edge",
+    "lens": "50-85 mm feel, natural compression",
+    "lighting": "bright high-key studio light from above-front, warm rim on hair",
+    "background": "the character's fixed plate",
+    "focus": "deep, everything readable",
+    "blocking": "people on their marks at the counter",
+    "screen_direction": {
+     "CHAR-1": "left, facing right"
+    },
+    "purpose": "set-up of the joke: his denial",
+    "dialogue": [
+     {
+      "char": "CHAR-1",
+      "text": "Just my travels."
+     }
+    ],
+    "performance": [
+     {
+      "char": "CHAR-1",
+      "doing": "pats the suitcase",
+      "feeling": "smug",
+      "intent": "wave it off",
+      "face": "wide grin, eyebrows up",
+      "body": "shrugs one shoulder",
+      "delivery": "breezy",
+      "before": "quick breath",
+      "after": "holds the grin"
+     }
+    ],
+    "sound": {
+     "dialogue": "Dad, bright",
+     "ambience": "studio room tone",
+     "foley": "none",
+     "sfx": "none",
+     "music": "none",
+     "silence": "none",
+     "laugh": "small"
+    },
+    "continuity": {
+     "in": "hat in Dad's right hand",
+     "out": "hat in Dad's right hand"
+    },
+    "axis_change": null,
+    "props": {
+     "Eiffel Tower hat": "CHAR-1 right hand"
+    }
+   }
+  },
+  {
+   "id": "SB-3",
+   "line": "All of them?",
+   "est": "3:24–5:12",
+   "shot": {
+    "type": "ai",
+    "framing": "medium",
+    "subject": "Officer single, one eyebrow up",
+    "action": "Officer single, one eyebrow up",
+    "camera": "static, eye-level"
+   },
+   "visual": "Officer single, one eyebrow up",
+   "prompt": null,
+   "status": null,
+   "transition": "hard cut",
+   "direction": {
+    "n": 3,
+    "duration_s": 1.6,
+    "scene": "SET-1",
+    "characters": [
+     "CHAR-2"
+    ],
+    "description": "Officer single, one eyebrow up",
+    "shot": "medium",
+    "angle": "eye-level",
+    "position": "audience side of the set",
+    "movement": "static",
+    "framing": "hips up, sliver of Dad's hat at frame left",
+    "composition": "subject on its side third, other person's sliver at the edge",
+    "lens": "50-85 mm feel, natural compression",
+    "lighting": "bright high-key studio light from above-front, warm rim on hair",
+    "background": "the character's fixed plate",
+    "focus": "deep, everything readable",
+    "blocking": "people on their marks at the counter",
+    "screen_direction": {
+     "CHAR-2": "right, facing left"
+    },
+    "purpose": "punchline 1: the deadpan follow-up",
+    "dialogue": [
+     {
+      "char": "CHAR-2",
+      "text": "All of them?"
+     }
+    ],
+    "performance": [
+     {
+      "char": "CHAR-2",
+      "doing": "stares at the pile",
+      "feeling": "dry amusement",
+      "intent": "call the bluff",
+      "face": "one eyebrow rises slowly",
+      "body": "perfectly still",
+      "delivery": "deadpan, beat before 'All'",
+      "before": "0.4 s stare",
+      "after": "holds the stare for the laugh"
+     }
+    ],
+    "sound": {
+     "dialogue": "CHAR-2 line, dry and close, room tone only",
+     "ambience": "studio room tone",
+     "foley": "none",
+     "sfx": "none",
+     "music": "none",
+     "silence": "0.4 s before 'All'",
+     "laugh": "big"
+    },
+    "continuity": {
+     "in": "hat in Dad's right hand",
+     "out": "hat in Dad's right hand"
+    },
+    "axis_change": null,
+    "hold_s": 0.4
+   }
+  },
+  {
+   "id": "SB-3R",
+   "line": "",
+   "est": "4:12–5:12",
+   "shot": {
+    "type": "ai",
+    "framing": "reaction",
+    "subject": "Dad",
+    "action": "grin freezes",
+    "camera": "static, eye-level"
+   },
+   "visual": "Dad's grin freezes",
+   "prompt": null,
+   "status": null,
+   "transition": "overlay over the end of SB-3's line, muted",
+   "direction": {
+    "n": 3.5,
+    "duration_s": 1.0,
+    "scene": "SET-1",
+    "characters": [
+     "CHAR-1"
+    ],
+    "description": "Dad's grin freezes, mouth closed",
+    "shot": "reaction",
+    "angle": "eye-level",
+    "position": "audience side of the set",
+    "movement": "static",
+    "framing": "hips up, almost no headroom, sliver of the officer's shoulder at frame right",
+    "composition": "subject on its side third, other person's sliver at the edge",
+    "lens": "50-85 mm feel, natural compression",
+    "lighting": "bright high-key studio light from above-front, warm rim on hair",
+    "background": "the character's fixed plate",
+    "focus": "deep, everything readable",
+    "blocking": "people on their marks at the counter",
+    "screen_direction": {
+     "CHAR-1": "left, facing right"
+    },
+    "purpose": "the laugh: his reaction to 'All of them?'",
+    "dialogue": [],
+    "performance": [
+     {
+      "char": "CHAR-1",
+      "doing": "listening",
+      "feeling": "caught",
+      "intent": "hide it",
+      "face": "grin freezes, eyes dart to the pile",
+      "body": "tightens his grip on the hat"
+     }
+    ],
+    "sound": {
+     "dialogue": "none (SB-3's line continues under it)",
+     "ambience": "studio room tone",
+     "foley": "none",
+     "sfx": "none",
+     "music": "none",
+     "silence": "none",
+     "laugh": "big"
+    },
+    "continuity": {
+     "in": "hat in Dad's right hand",
+     "out": "hat in Dad's right hand"
+    },
+    "axis_change": null,
+    "overlay": true
+   },
+   "role": "reaction"
+  },
+  {
+   "id": "SB-4",
+   "line": "Dad. Just get the charms.",
+   "est": "5:12–7:12",
+   "shot": {
+    "type": "ai",
+    "framing": "medium",
+    "subject": "Teen single, eye-roll",
+    "action": "Teen single, eye-roll",
+    "camera": "static, eye-level"
+   },
+   "visual": "Teen single, eye-roll",
+   "prompt": null,
+   "status": null,
+   "transition": "hard cut",
+   "direction": {
+    "n": 4,
+    "duration_s": 2.0,
+    "scene": "SET-1",
+    "characters": [
+     "CHAR-3"
+    ],
+    "description": "Teen single, eye-roll",
+    "shot": "medium",
+    "angle": "eye-level",
+    "position": "audience side of the set",
+    "movement": "static",
+    "framing": "hips up, Dad's sleeve at frame left",
+    "composition": "subject on its side third, other person's sliver at the edge",
+    "lens": "50-85 mm feel, natural compression",
+    "lighting": "bright high-key studio light from above-front, warm rim on hair",
+    "background": "the character's fixed plate",
+    "focus": "deep, everything readable",
+    "blocking": "people on their marks at the counter",
+    "screen_direction": {
+     "CHAR-3": "left, behind Dad"
+    },
+    "purpose": "turn: the product as the sane answer",
+    "dialogue": [
+     {
+      "char": "CHAR-3",
+      "text": "Dad. Just get the charms."
+     }
+    ],
+    "performance": [
+     {
+      "char": "CHAR-3",
+      "doing": "steps forward",
+      "feeling": "mortified",
+      "intent": "end this now",
+      "face": "eye-roll, then a pointed look at Dad",
+      "body": "uncrosses arms, palm out",
+      "delivery": "quick, flat",
+      "before": "eye-roll",
+      "after": "looks at the officer, apologetic"
+     }
+    ],
+    "sound": {
+     "dialogue": "CHAR-3 line, dry and close, room tone only",
+     "ambience": "studio room tone",
+     "foley": "none",
+     "sfx": "none",
+     "music": "none",
+     "silence": "none",
+     "laugh": "small"
+    },
+    "continuity": {
+     "in": "hat in Dad's right hand",
+     "out": "hat in Dad's right hand"
+    },
+    "axis_change": null
+   }
+  },
+  {
+   "id": "SB-5",
+   "line": "Wanderlink! Every trip on one keychain!",
+   "est": "7:12–10:00",
+   "shot": {
+    "type": "ai",
+    "framing": "medium",
+    "subject": "Dad single, proud reveal",
+    "action": "Dad single, proud reveal",
+    "camera": "static, eye-level"
+   },
+   "visual": "Dad single, proud reveal",
+   "prompt": null,
+   "status": null,
+   "transition": "hard cut",
+   "direction": {
+    "n": 5,
+    "duration_s": 2.6,
+    "scene": "SET-1",
+    "characters": [
+     "CHAR-1"
+    ],
+    "description": "Dad single, proud reveal",
+    "shot": "medium",
+    "angle": "eye-level",
+    "position": "audience side of the set",
+    "movement": "static",
+    "framing": "hips up, the teen's hand at frame right",
+    "composition": "subject on its side third, other person's sliver at the edge",
+    "lens": "50-85 mm feel, natural compression",
+    "lighting": "bright high-key studio light from above-front, warm rim on hair",
+    "background": "the character's fixed plate",
+    "focus": "deep, everything readable",
+    "blocking": "people on their marks at the counter",
+    "screen_direction": {
+     "CHAR-1": "left, facing right"
+    },
+    "purpose": "the button: Dad turns the embarrassment into the brand tag",
+    "dialogue": [
+     {
+      "char": "CHAR-1",
+      "text": "Wanderlink! Every trip on one keychain!"
+     }
+    ],
+    "performance": [
+     {
+      "char": "CHAR-1",
+      "doing": "holds up the keychain",
+      "feeling": "proud again",
+      "intent": "win the moment back",
+      "face": "grin returns, eyes to the officer",
+      "body": "lifts the keychain to shoulder height with his left hand",
+      "delivery": "announcer energy",
+      "before": "beat of realisation",
+      "after": "holds the pose",
+      "prop_action": "lifts the charm keychain to shoulder height"
+     }
+    ],
+    "sound": {
+     "dialogue": "CHAR-1 line, dry and close, room tone only",
+     "ambience": "studio room tone",
+     "foley": "none",
+     "sfx": "slap-bass sting at the end",
+     "music": "none",
+     "silence": "none",
+     "laugh": "big, applause"
+    },
+    "continuity": {
+     "in": "hat in Dad's right hand",
+     "out": "hat in Dad's right hand"
+    },
+    "axis_change": null,
+    "product": true,
+    "props": {
+     "Eiffel Tower hat": "CHAR-1 right hand",
+     "charm keychain": "CHAR-1 left hand"
+    }
+   }
+  },
+  {
+   "id": "SB-6",
+   "line": "",
+   "est": "10:00–11:15",
+   "shot": {
+    "type": "client",
+    "file": "clips/charm_insert.mp4",
+    "t": 1.0
+   },
+   "visual": "real footage: the charm clips onto the keychain",
+   "prompt": null,
+   "status": null,
+   "transition": "hard cut",
+   "direction": {
+    "n": 6,
+    "duration_s": 1.5,
+    "scene": "SET-1",
+    "characters": [],
+    "description": "real footage: the charm clips onto the keychain",
+    "shot": "insert",
+    "angle": "eye-level",
+    "position": "audience side of the set",
+    "movement": "static",
+    "framing": "macro, client footage clips/charm_insert.mp4 at 1.0 s",
+    "composition": "subject on its side third, other person's sliver at the edge",
+    "lens": "50-85 mm feel, natural compression",
+    "lighting": "bright high-key studio light from above-front, warm rim on hair",
+    "background": "the character's fixed plate",
+    "focus": "deep, everything readable",
+    "blocking": "people on their marks at the counter",
+    "screen_direction": {},
+    "purpose": "the product shown working, on a calm frame before the brand",
+    "dialogue": [],
+    "performance": [],
+    "sound": {
+     "dialogue": "none",
+     "ambience": "studio room tone",
+     "foley": "charm click",
+     "sfx": "none",
+     "music": "none",
+     "silence": "none",
+     "laugh": "none"
+    },
+    "continuity": {
+     "in": "hat in Dad's right hand",
+     "out": "hat in Dad's right hand"
+    },
+    "axis_change": null,
+    "product": true
+   }
+  }
+ ],
+ "critique": {
+  "story": {
+   "pass": true,
+   "notes": "one situation, rule-of-three escalation, the turn follows from the conflict, payoff by 10 s"
+  },
+  "genre": {
+   "pass": true,
+   "notes": "three-walled set, high-key light, static multi-cam singles, held reactions and laughs match the profile"
+  },
+  "directing": {
+   "pass": true,
+   "notes": "each line has a reaction; deadpan vs breezy contrast; sizes progress wide to singles"
+  },
+  "advertising": {
+   "pass": true,
+   "notes": "remove the charms and the joke has no punchline; brand said and shown"
+  },
+  "production": {
+   "pass": true,
+   "notes": "21 words in 11.5 s; one speaker per clip; plates per side; insert is real client footage"
+  },
+  "revisions": [
+   "cut Dad's second boast (\"And this one's from Rome!\") to fit 11.5 s"
+  ]
+ },
+ "_doc": "Example directed storyboard (director/engines/storyboard.md). SB-3R is a reaction overlay (role reaction): it sits over SB-3's line and does not add screen time. Run: director_check.py storyboard <this file>."
+}

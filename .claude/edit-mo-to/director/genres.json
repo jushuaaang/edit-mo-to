@@ -1,0 +1,742 @@
+{
+ "_doc": "Genre registry for the drama agent's director modules. Each id has a profile section `### <id>` in director/genres/<family>.md. Numbers are planning limits that director_check.py enforces: shot_s = usual shot length range in seconds (warning outside it), wps = max spoken words per second a shot may carry (error above it), pause_s = longest held silence this genre may keep in the edit (exception to the Drama pacing rule's ~0.15 s; a beat's hold_s is checked against it), hook_s = the conflict, joke set-up or strongest image lands by this second, never later than 2 s (editor, Dec 2026; warning only), laughs = audience laughter allowed (edit-plan SFX only, never in a generated clip), moves = camera moves this genre may use (each non-static move needs a move_intent); dialogue_moves = the moves allowed on a shot with dialogue (lip-sync is safest static); slow-push is a generated optical dolly-in, allowed only where listed; banned_moves (zoom, crash zoom, punch-in, digital zoom, crop) are never allowed in any genre. family_checks and a genre's checks = static genre-authenticity checks (lighting words, first shot, reaction ratio, laughs).",
+ "families": {
+  "drama": {
+   "name": "Drama",
+   "file": "genres/drama.md"
+  },
+  "comedy": {
+   "name": "Comedy",
+   "file": "genres/comedy.md"
+  },
+  "thriller": {
+   "name": "Suspense and thriller",
+   "file": "genres/thriller.md"
+  },
+  "commercial": {
+   "name": "Commercial storytelling",
+   "file": "genres/commercial.md"
+  }
+ },
+ "genres": {
+  "family-drama": {
+   "family": "drama",
+   "name": "Family drama",
+   "shot_s": [
+    2.0,
+    4.5
+   ],
+   "wps": 2.6,
+   "pause_s": 1.0,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "pan"
+   ],
+   "dialogue_moves": [
+    "static"
+   ],
+   "checks": {
+    "first_shot": [
+     "establishing",
+     "wide",
+     "medium",
+     "two-shot"
+    ]
+   }
+  },
+  "romantic-drama": {
+   "family": "drama",
+   "name": "Romantic drama",
+   "shot_s": [
+    2.0,
+    5.0
+   ],
+   "wps": 2.4,
+   "pause_s": 1.2,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "handheld-soft",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static",
+    "slow-push"
+   ]
+  },
+  "emotional-drama": {
+   "family": "drama",
+   "name": "Emotional drama",
+   "shot_s": [
+    2.5,
+    5.5
+   ],
+   "wps": 2.3,
+   "pause_s": 1.5,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static",
+    "slow-push"
+   ]
+  },
+  "inspirational-drama": {
+   "family": "drama",
+   "name": "Inspirational drama",
+   "shot_s": [
+    1.5,
+    4.0
+   ],
+   "wps": 2.6,
+   "pause_s": 1.0,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "tracking",
+    "crane-up",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static"
+   ]
+  },
+  "social-drama": {
+   "family": "drama",
+   "name": "Social drama",
+   "shot_s": [
+    2.0,
+    5.0
+   ],
+   "wps": 2.5,
+   "pause_s": 1.2,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "handheld-soft"
+   ],
+   "dialogue_moves": [
+    "static",
+    "handheld-soft"
+   ]
+  },
+  "tragedy": {
+   "family": "drama",
+   "name": "Tragedy",
+   "shot_s": [
+    2.5,
+    6.0
+   ],
+   "wps": 2.2,
+   "pause_s": 1.8,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static",
+    "slow-push"
+   ],
+   "checks": {
+    "first_shot": [
+     "establishing",
+     "wide"
+    ]
+   }
+  },
+  "melodrama": {
+   "family": "drama",
+   "name": "Melodrama",
+   "shot_s": [
+    1.5,
+    4.0
+   ],
+   "wps": 2.6,
+   "pause_s": 1.0,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "pan",
+    "slow-track",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static"
+   ]
+  },
+  "sitcom-90s": {
+   "family": "comedy",
+   "name": "1990s multi-camera sitcom",
+   "shot_s": [
+    1.2,
+    3.5
+   ],
+   "wps": 3.0,
+   "pause_s": 0.7,
+   "hook_s": 2.0,
+   "laughs": true,
+   "moves": [
+    "static"
+   ],
+   "dialogue_moves": [
+    "static"
+   ],
+   "checks": {
+    "first_shot": [
+     "establishing",
+     "wide"
+    ],
+    "needs_laughs": true,
+    "lighting_any": [
+     "high-key",
+     "bright",
+     "even",
+     "studio",
+     "daylight"
+    ]
+   }
+  },
+  "sitcom-modern": {
+   "family": "comedy",
+   "name": "Modern single-camera sitcom",
+   "shot_s": [
+    0.8,
+    3.0
+   ],
+   "wps": 3.2,
+   "pause_s": 0.6,
+   "hook_s": 1.5,
+   "laughs": false,
+   "moves": [
+    "static",
+    "handheld-soft",
+    "whip-pan"
+   ],
+   "dialogue_moves": [
+    "static",
+    "handheld-soft"
+   ]
+  },
+  "romcom": {
+   "family": "comedy",
+   "name": "Romantic comedy",
+   "shot_s": [
+    1.2,
+    3.5
+   ],
+   "wps": 3.0,
+   "pause_s": 0.7,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "pan"
+   ],
+   "dialogue_moves": [
+    "static"
+   ]
+  },
+  "situational-comedy": {
+   "family": "comedy",
+   "name": "Situational comedy",
+   "shot_s": [
+    1.0,
+    3.0
+   ],
+   "wps": 3.0,
+   "pause_s": 0.6,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "pan"
+   ],
+   "dialogue_moves": [
+    "static"
+   ]
+  },
+  "slapstick": {
+   "family": "comedy",
+   "name": "Slapstick comedy",
+   "shot_s": [
+    0.8,
+    2.5
+   ],
+   "wps": 3.0,
+   "pause_s": 0.5,
+   "hook_s": 1.5,
+   "laughs": false,
+   "moves": [
+    "static",
+    "whip-pan"
+   ],
+   "dialogue_moves": [
+    "static"
+   ],
+   "checks": {
+    "first_shot": [
+     "wide",
+     "establishing",
+     "medium"
+    ]
+   }
+  },
+  "dark-comedy": {
+   "family": "comedy",
+   "name": "Dark comedy",
+   "shot_s": [
+    1.5,
+    4.0
+   ],
+   "wps": 2.7,
+   "pause_s": 1.0,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static"
+   ],
+   "dialogue_moves": [
+    "static"
+   ]
+  },
+  "workplace-comedy": {
+   "family": "comedy",
+   "name": "Workplace comedy (mockumentary)",
+   "shot_s": [
+    0.8,
+    3.0
+   ],
+   "wps": 3.2,
+   "pause_s": 0.8,
+   "hook_s": 1.5,
+   "laughs": false,
+   "moves": [
+    "static",
+    "handheld-soft",
+    "snap-pan"
+   ],
+   "dialogue_moves": [
+    "static",
+    "handheld-soft"
+   ],
+   "checks": {
+    "min_reactions": 0.5
+   }
+  },
+  "physical-comedy": {
+   "family": "comedy",
+   "name": "Physical comedy",
+   "shot_s": [
+    1.0,
+    3.0
+   ],
+   "wps": 2.8,
+   "pause_s": 0.6,
+   "hook_s": 1.5,
+   "laughs": false,
+   "moves": [
+    "static"
+   ],
+   "dialogue_moves": [
+    "static"
+   ],
+   "checks": {
+    "first_shot": [
+     "wide",
+     "establishing",
+     "medium"
+    ]
+   }
+  },
+  "psychological-thriller": {
+   "family": "thriller",
+   "name": "Psychological thriller",
+   "shot_s": [
+    1.5,
+    5.0
+   ],
+   "wps": 2.3,
+   "pause_s": 1.5,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "slow-pan",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static",
+    "slow-push"
+   ]
+  },
+  "mystery": {
+   "family": "thriller",
+   "name": "Mystery",
+   "shot_s": [
+    1.5,
+    4.5
+   ],
+   "wps": 2.5,
+   "pause_s": 1.2,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-pan",
+    "slow-track",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static"
+   ]
+  },
+  "suspense": {
+   "family": "thriller",
+   "name": "Suspense",
+   "shot_s": [
+    1.0,
+    5.0
+   ],
+   "wps": 2.4,
+   "pause_s": 1.5,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "slow-pan",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static",
+    "slow-push"
+   ]
+  },
+  "crime-drama": {
+   "family": "thriller",
+   "name": "Crime drama",
+   "shot_s": [
+    1.5,
+    4.0
+   ],
+   "wps": 2.6,
+   "pause_s": 1.0,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "handheld-soft",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static",
+    "handheld-soft"
+   ]
+  },
+  "horror": {
+   "family": "thriller",
+   "name": "Horror (brand-safe)",
+   "shot_s": [
+    1.0,
+    6.0
+   ],
+   "wps": 2.2,
+   "pause_s": 2.0,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "slow-pan",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static"
+   ],
+   "checks": {
+    "first_shot": [
+     "establishing",
+     "wide",
+     "pov"
+    ]
+   }
+  },
+  "survival-thriller": {
+   "family": "thriller",
+   "name": "Survival thriller",
+   "shot_s": [
+    0.8,
+    3.5
+   ],
+   "wps": 2.6,
+   "pause_s": 1.0,
+   "hook_s": 1.5,
+   "laughs": false,
+   "moves": [
+    "static",
+    "handheld",
+    "tracking"
+   ],
+   "dialogue_moves": [
+    "static",
+    "handheld"
+   ]
+  },
+  "cinematic-product": {
+   "family": "commercial",
+   "name": "Cinematic product advertisement",
+   "shot_s": [
+    1.0,
+    3.5
+   ],
+   "wps": 2.4,
+   "pause_s": 1.0,
+   "hook_s": 1.5,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "orbit-slow",
+    "slider",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static"
+   ],
+   "checks": {
+    "product_first_ok": true
+   }
+  },
+  "emotional-brand": {
+   "family": "commercial",
+   "name": "Emotional brand commercial",
+   "shot_s": [
+    1.5,
+    4.5
+   ],
+   "wps": 2.3,
+   "pause_s": 1.5,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "handheld-soft",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static"
+   ]
+  },
+  "comedy-ad": {
+   "family": "commercial",
+   "name": "Comedy advertisement",
+   "shot_s": [
+    1.0,
+    3.0
+   ],
+   "wps": 3.0,
+   "pause_s": 0.7,
+   "hook_s": 1.5,
+   "laughs": false,
+   "moves": [
+    "static",
+    "whip-pan"
+   ],
+   "dialogue_moves": [
+    "static"
+   ],
+   "checks": {
+    "min_reactions": 0.4
+   }
+  },
+  "lifestyle": {
+   "family": "commercial",
+   "name": "Lifestyle commercial",
+   "shot_s": [
+    1.0,
+    3.0
+   ],
+   "wps": 2.6,
+   "pause_s": 0.6,
+   "hook_s": 1.5,
+   "laughs": false,
+   "moves": [
+    "static",
+    "handheld-soft",
+    "tracking",
+    "slider"
+   ],
+   "dialogue_moves": [
+    "static",
+    "handheld-soft"
+   ],
+   "checks": {
+    "product_first_ok": true
+   }
+  },
+  "documentary-ad": {
+   "family": "commercial",
+   "name": "Documentary-style advertisement",
+   "shot_s": [
+    1.5,
+    5.0
+   ],
+   "wps": 2.6,
+   "pause_s": 1.2,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "handheld",
+    "handheld-soft"
+   ],
+   "dialogue_moves": [
+    "static",
+    "handheld-soft",
+    "handheld"
+   ]
+  },
+  "story-product": {
+   "family": "commercial",
+   "name": "Story-driven product commercial",
+   "shot_s": [
+    1.2,
+    4.0
+   ],
+   "wps": 2.6,
+   "pause_s": 1.0,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "slow-track",
+    "pan"
+   ],
+   "dialogue_moves": [
+    "static"
+   ]
+  }
+ },
+ "banned_moves": [
+  "zoom",
+  "zoom-in",
+  "zoom in",
+  "crash zoom",
+  "punch-in",
+  "punch in",
+  "digital zoom",
+  "crop in",
+  "scale up"
+ ],
+ "vague_phrases": [
+  "make it cinematic",
+  "cinematic feel",
+  "cinematic vibe",
+  "cinematic look",
+  "movie-like",
+  "film look",
+  "hollywood",
+  "sitcom vibe",
+  "sitcom feel",
+  "90s vibe",
+  "90s feel",
+  "retro filter",
+  "epic",
+  "high quality",
+  "professional look",
+  "looks professional",
+  "beautiful lighting",
+  "nice lighting",
+  "good lighting",
+  "dramatic lighting",
+  "emotional vibe",
+  "make it emotional",
+  "make it funny",
+  "funny vibe",
+  "thriller vibe",
+  "suspenseful vibe",
+  "aesthetic",
+  "vibes"
+ ],
+ "push_words": [
+  "push-in",
+  "push in",
+  "dolly-in",
+  "dolly in",
+  "slow-push",
+  "slow push"
+ ],
+ "family_checks": {
+  "drama": {
+   "lighting_any": [
+    "window",
+    "lamp",
+    "practical",
+    "daylight",
+    "side light",
+    "single source",
+    "motivated",
+    "golden",
+    "dawn",
+    "dusk",
+    "overcast",
+    "fluorescent",
+    "sun"
+   ],
+   "min_reactions": 0.25
+  },
+  "comedy": {
+   "lighting_any": [
+    "high-key",
+    "bright",
+    "even",
+    "daylight",
+    "fluorescent",
+    "flat",
+    "natural"
+   ],
+   "min_reactions": 0.4
+  },
+  "thriller": {
+   "lighting_any": [
+    "low-key",
+    "single",
+    "practical",
+    "shadow",
+    "torch",
+    "phone",
+    "moon",
+    "street light",
+    "sodium",
+    "storm",
+    "lamp",
+    "neon"
+   ],
+   "min_reactions": 0.25
+  },
+  "commercial": {
+   "lighting_any": [],
+   "min_reactions": 0
+  }
+ }
+}

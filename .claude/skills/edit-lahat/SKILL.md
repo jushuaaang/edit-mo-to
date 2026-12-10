@@ -23,11 +23,12 @@ Every `/edit-mo-to` rule, agent, tool and table applies (`.claude/skills/edit-mo
 - **Review:** the hand-over (below), then the revision loop.
 
 ## Overrides of edit-mo-to
+- **Drama:** the director path stays whole: `mode: direction` (you pick the genre from the brief and references and note it for the hand-over), then the directed storyboard (always, with `direction` on every beat) and its keyframes, each passing `director_check.py` and its self-critique before any clip is queued. The drama agent writes the script (never the main session); the script stop, only when the brief has none, shows the treatment summary with it. No other stop is added.
 - No ⛔ gates except the stops above. Where edit-mo-to asks, you decide and note the call for the hand-over: style, graphics (from `motion/CATALOGUE.md`, as a "Pick the graphics" table in chat, no wait), storyboard yes/no, B-roll source, captions, music.
 - Captions move from step 10 into the build. The "no captions before step 10" rule doesn't apply here.
 - "Approve before generating" is replaced by the start answer. Every other generation rule stays: x1 outputs, shortest length, reuse takes first, no slow-mo fixes, no repeated shots.
 - Name the session as `/edit-mo-to` does (CLAUDE.md): `<Client> <Product> · <date>` after the brief, plus the angle once the script is set.
-- Prompts still go on the prompt sheet (`prompt_sheet.py`, published), never in chat.
+- Prompts follow edit-mo-to's placement rule: in chat code blocks when the editor's `my-preferences.md` says so (this editor's does), otherwise on the prompt sheet (`prompt_sheet.py`, published).
 - **Review loop** (edit-mo-to step 9): one timeline, revised in place with a backup; never a new timeline per revision. Ask to quit CapCut once per round. The hand-edit diff (`edit_diff.py diff --last`) runs before any write. Change only what the editor flagged; your extras are suggestions. Regenerated clips follow the same QC and take limit.
 
 ## Read the brief

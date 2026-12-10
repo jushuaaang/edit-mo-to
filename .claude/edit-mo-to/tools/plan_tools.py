@@ -665,6 +665,8 @@ def check_prompts(spec: dict, script_lines: list[str], timings: dict | None) -> 
     for p in video:
         if p.get("optional") or not isinstance(p.get("line"), int) or p.get("vo_in_f") is None or p.get("vo_out_f") is None:
             continue
+        if p.get("role") == "reaction":   # a drama reaction overlay sits on top of the speaker's clip, muted
+            continue
         prev = last.get(p["line"])
         if prev and p["vo_in_f"] < prev["vo_out_f"] - 2:
             errs.append(f"prompts {prev['id']} and {p['id']} share line {p['line']} without a cut point between words")

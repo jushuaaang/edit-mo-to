@@ -105,6 +105,9 @@ Style rules to seed them with:
 
   edit-mo-to doesn't show the user a build until QA passes, or until QA's remaining issues are listed for the user.
 
+### Drama agent as commercial director (Dec 2026)
+The `drama` style agent plans like a director before anything is generated. Its knowledge is modular, in `.claude/edit-mo-to/director/`: 27 genre profiles in four families (drama, comedy, thriller, commercial), each with 12 dimensions (visual identity, camera, lighting, grade, performance, behaviour, dialogue, structure, editing, sound, emotion, ending) and its own rules; nine engines (brand, story, dialogue, performance, cinematography, continuity, sound-edit, storyboard, critique); and `genres.json`, whose numbers (shot length, words per second, held pause, hook second, camera moves, laughs) `tools/director_check.py` enforces. `context_pack.py drama --genre <id>` loads only the chosen profile. The flow keeps the 12 steps and gates: a new `mode: direction` writes `direction.json` (the treatment) for the step-3 script gate, the storyboard is mandatory for drama and carries a `direction` object per shot, and every mode ends with a five-category self-critique. Standing field rules stay; the README lists the few scoped exceptions per genre.
+
 ## Learning ("work just like me")
 
 - `preferences.md` is seeded at build time from the 10 past sessions reviewed. Highlights:
