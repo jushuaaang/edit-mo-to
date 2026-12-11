@@ -62,7 +62,8 @@ Proven defaults that every editor starts with. Agents read **General** plus thei
 
 ## Pixar
 - **Hook, body, CTA,** told like a short story; offer several story options.
-- **Style bible at the end of every prompt.** No faces or eyes on objects; only characters get "big expressive eyes".
+- **One fixed Pixar look** (`director/looks/pixar.md`): its style bible first in every prompt (with "never photoreal"), no realism words, realistic inputs turned into 3D sheets / a product render before use, a style master keyframe and a look gate before any clip. No faces or eyes on objects; only characters get "big expressive eyes".
+- **Directed like drama:** a treatment and a directed storyboard from `director/` (`mode: direction`, then `storyboard`), checked by `director_check.py`; every shot picks up from the one before and every cut has a reason (`director/engines/continuity.md`, Flow between shots).
 - **Music:** duck it 6–8 dB under the VO; mark SFX hit points.
 
 ## Product ad
@@ -71,7 +72,7 @@ Proven defaults that every editor starts with. Agents read **General** plus thei
 - **Congruency:** clips from the same batch (lighting, setting, outfit).
 
 ## Drama
-Characters act a scripted scene and speak their own lines (each clip's own voice, no separate VO). One agent, `drama`, with a **look**: `realistic` (live-action AI) or `cartoon` (2D cartoon / anime).
+Characters act a scripted scene and speak their own lines (each clip's own voice, no separate VO). One agent, `drama`, with a **look**: `realistic` (live-action AI), `cartoon` (2D cartoon / anime) or `pixar` (Pixar-style 3D, the shared look in `director/looks/pixar.md`).
 
 **Story and pacing (both looks)**
 - **Script is law:** every line word for word, in order, by its character, names as the script has them. The reference gives pacing, layout and energy, never its shots: design your own staging.

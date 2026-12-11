@@ -3,7 +3,7 @@
 usage: python context_pack.py <style> [--client name] [--generator higgsfield|google-flow [--model <id>]]
                               [--genre <id> [--genre <ad format id>]] --out pack.md
 prints {"pack", "chars", "sections"}. Style: ugc | broll | claymation | pixar | product-ad | drama.
-Drama packs also carry the director modules (director/engines/*.md); with --genre the chosen genre profile(s)
+Drama and pixar packs also carry the director modules (director/engines/*.md); with --genre the chosen genre profile(s)
 (the family base plus that `### <id>` section only), without it a one-line index of every genre to choose from.
 Sections come from preferences.md by `## ` heading; the editor's my-preferences.md follows
 under its own header (wins on conflict), then the client file. With a generator, the pack also carries that
@@ -105,8 +105,17 @@ def _director(root: Path, genres: list[str]) -> tuple[list[str], list[str]]:
     return parts, names
 
 
+def _look(root: Path, look: str) -> tuple[list[str], list[str]]:
+    """A shared look module (director/looks/<look>.md), e.g. the Pixar look for the pixar and drama agents."""
+    f = root / ".claude" / "edit-mo-to" / "director" / "looks" / f"{look}.md"
+    if not f.exists():
+        return [], []
+    return [f.read_text(encoding="utf-8").strip()], [f"look:{look}"]
+
+
 def _build(style: str, client: str | None, generator: str | None, root: Path,
-           model: str | None = None, genres: list[str] | None = None) -> tuple[str, list[str]]:
+           model: str | None = None, genres: list[str] | None = None,
+           look: str | None = None) -> tuple[str, list[str]]:
     base = root / ".claude" / "edit-mo-to"
     wanted = ["General", "Prompts (all generators)"]
     rule = gens.rules(generator, model) if generator else None
@@ -129,15 +138,22 @@ def _build(style: str, client: str | None, generator: str | None, root: Path,
         if own:
             parts.append("# Editor's own rules (win on conflict)\n\n" + "\n\n".join(b for _, b in own))
             names += [f"mine:{n}" for n, _ in own]
-    if STYLES[style.lower()] == "Drama":
+    kind = STYLES[style.lower()]
+    if look and kind != "Drama":
+        raise SystemExit("--look is for the drama style only (the pixar style always gets the Pixar look)")
+    if kind in ("Drama", "Pixar"):
+        lparts, lnames = _look(root, "pixar" if kind == "Pixar" else (look or ""))
+        if lparts:
+            parts.append("# Look\n\n" + "\n\n".join(lparts))
+            names += lnames
         dparts, dnames = _director(root, list(genres or []))
         if dparts:
-            parts.append("# Director modules (drama agent)\n\nHow to direct. The rules above (Drama, the editor's own, "
-                         "the client) still win on conflict, except the scoped exceptions listed here.\n\n"
+            parts.append(f"# Director modules ({kind.lower()} agent)\n\nHow to direct. The rules above ({kind}, the "
+                         "editor's own, the client) still win on conflict, except the scoped exceptions listed here.\n\n"
                          + "\n\n".join(dparts))
         names += dnames
     elif genres:
-        raise SystemExit("--genre is for the drama style only")
+        raise SystemExit("--genre is for the drama and pixar styles only")
     if client:
         cf = base / "clients" / f"{client}.md"
         if cf.exists():
@@ -147,8 +163,8 @@ def _build(style: str, client: str | None, generator: str | None, root: Path,
 
 
 def build_pack(style: str, client: str | None = None, generator: str | None = None, root: Path = ROOT,
-               model: str | None = None, genres: list[str] | None = None) -> str:
-    return _build(style, client, generator, Path(root), model, genres)[0]
+               model: str | None = None, genres: list[str] | None = None, look: str | None = None) -> str:
+    return _build(style, client, generator, Path(root), model, genres, look)[0]
 
 
 def main(argv: list[str]) -> None:
@@ -160,10 +176,12 @@ def main(argv: list[str]) -> None:
     ap.add_argument("--generator", choices=gens.names())
     ap.add_argument("--model", help="the model id from generators.json (e.g. kling-3.0, veo-3.1-fast)")
     ap.add_argument("--genre", action="append", default=[],
-                    help="drama only: the genre id, then optionally a commercial ad-format id (director/genres.json)")
+                    help="drama and pixar: the genre id, then optionally a commercial ad-format id (director/genres.json)")
+    ap.add_argument("--look", choices=["realistic", "cartoon", "pixar"],
+                    help="drama only: the look; pixar adds the shared Pixar look (director/looks/pixar.md)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    pack, names = _build(a.style, a.client, a.generator, ROOT, a.model, a.genre)
+    pack, names = _build(a.style, a.client, a.generator, ROOT, a.model, a.genre, a.look)
     Path(a.out).write_text(pack, encoding="utf-8")
     print(json.dumps({"pack": a.out, "chars": len(pack), "sections": names}))
 

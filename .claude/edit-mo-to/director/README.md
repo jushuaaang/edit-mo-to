@@ -1,6 +1,6 @@
-# Director modules (drama agent)
+# Director modules (drama and pixar agents)
 
-The drama agent's creative brain: genre profiles, directing engines and a checker. The agent stays the same agent with the same modes, tools and approval gates; these modules make it plan like a commercial director (story, genre, performance, camera, continuity, sound, critique) before anything is generated.
+The drama and pixar agents' creative brain: genre profiles, directing engines and a checker. The agent stays the same agent with the same modes, tools and approval gates; these modules make it plan like a commercial director (story, genre, performance, camera, continuity, sound, critique) before anything is generated.
 
 ## Files
 | file | what it decides |
@@ -16,8 +16,9 @@ The drama agent's creative brain: genre profiles, directing engines and a checke
 | `engines/sound-edit.md` | per-shot sound plan and genre editing rhythm |
 | `engines/storyboard.md` | the storyboard beat's `direction` object and the timing check |
 | `engines/critique.md` | the five-category self-critique and the revise loop |
+| `looks/pixar.md` | the shared Pixar 3D look: the fixed style bible, realism words to avoid, converting realistic inputs, the keyframe look gate (pixar agent always; drama with `look: pixar`) |
 
-`context_pack.py drama --genre <id> [--genre <ad_format id>]` puts the engines and the chosen profile(s) (family base + that `###` section only) into the job's pack. Without `--genre` the pack carries the engines and the genre index (one line per genre) so the agent can choose.
+`context_pack.py drama|pixar --genre <id> [--genre <ad_format id>]` (drama: `--look pixar` adds `looks/pixar.md`; the pixar style always gets it) puts the engines and the chosen profile(s) (family base + that `###` section only) into the job's pack. Without `--genre` the pack carries the engines and the genre index (one line per genre) so the agent can choose.
 
 ## The 13 director steps on the 12 edit-mo-to steps
 | director step | where it happens |
@@ -58,3 +59,6 @@ The drama agent's creative brain: genre profiles, directing engines and a checke
 Worked examples: `tools/examples/drama_director/direction.json`, `storyboard.json` and `prompts2.json` (a fictional brand in the sitcom-90s profile with a comedy-ad ending; `director_check.py all tools/examples/drama_director` passes).
 
 What the checks cannot see: they read the plan, not the footage. Lip-sync, faces, artefacts, softness of a slow-push, and whether a moving dialogue shot holds the voice are judged on real clips (Clip QC, the build gate). The genre light words, reaction ratio and chained-action heuristics are keyword rules: a warning or error there is a prompt to look, and the agent explains a false one in the hand-back.
+
+## Pixar agent
+The pixar agent uses the same modules, modes (`direction`, `storyboard`, `prompts`, `edit-plan`) and checks, with `look: pixar` and the Pixar look module. Animation is not live action: the genre profile gives story, emotion, rhythm and sound; for camera and light the Pixar look wins (stylised, high-key family-film light unless the story needs night or tension). A voice-over narrator is the speaker `VO` in the script and the board (no character sheet, never on screen, laid in the edit); on-screen talking characters speak their own lines like drama's talking clips.

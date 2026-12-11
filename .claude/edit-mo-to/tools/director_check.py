@@ -1,4 +1,4 @@
-"""Director checks for the drama agent: the treatment (direction.json) and the directed storyboard.
+"""Director checks for the drama and pixar agents: the treatment (direction.json) and the directed storyboard.
 
 usage:
     director_check.py genres                          list the genre ids (and check every profile is complete)
@@ -35,6 +35,8 @@ SOUND_KEYS = ("dialogue", "ambience", "foley", "sfx", "music", "silence")
 PERF_KEYS = ("doing", "feeling", "intent", "face", "body")
 SPEAKER_KEYS = ("delivery", "before", "after")
 DURATION_TOL = 0.10       # the shots' total may differ from the target length by 10 %
+LOOKS = ("realistic", "cartoon", "pixar")   # drama looks; the pixar agent's treatment is always "pixar"
+NARRATOR = "VO"          # script and board speaker id of a voice-over narrator (no sheet, never on screen)
 AVG_WPS = 2.5             # the contract's average speaking rate
 WORD = re.compile(r"[\w']+", re.UNICODE)
 
@@ -153,8 +155,8 @@ def check_direction(d: dict, reg: dict | None = None) -> dict:
         af = _genre(reg, d["ad_format"], errors, "ad_format")
         if af and af["family"] != "commercial":
             errors.append(f"ad_format {d['ad_format']!r} must be a commercial-family genre")
-    if d.get("look", "realistic") not in ("realistic", "cartoon"):
-        errors.append(f"look {d.get('look')!r}: realistic or cartoon")
+    if d.get("look", "realistic") not in LOOKS:
+        errors.append(f"look {d.get('look')!r}: one of {', '.join(LOOKS)}")
     dur = d.get("duration_s")
     if not isinstance(dur, (int, float)) or dur <= 0:
         errors.append("duration_s missing (the target length in seconds)")
@@ -215,8 +217,9 @@ def check_direction(d: dict, reg: dict | None = None) -> dict:
     spoken = 0
     for row in script:
         ch = row.get("character")
-        if ch is not None and ch not in ids:
-            errors.append(f"script line {row.get('n')}: character {ch!r} is not in characters")
+        if ch is not None and ch != NARRATOR and ch not in ids:
+            errors.append(f"script line {row.get('n')}: character {ch!r} is not in characters "
+                          f"(a voice-over narrator is {NARRATOR!r})")
         if _empty(row.get("text")):
             errors.append(f"script line {row.get('n')}: no text")
         if ch is not None:
@@ -305,7 +308,8 @@ def check_storyboard(sb: dict, direction: dict | None = None, reg: dict | None =
         if dr.get("shot") == "ots" and (sb.get("look") or direction.get("look", "realistic")) == "realistic":
             warnings.append(f"{bid}: ots on the realistic look: only as a dirty single (a sliver of shoulder), never a back in the foreground")
         mv = str(dr.get("movement") or "").strip().lower()
-        dialogue = dr.get("dialogue") or []
+        spoken_all = dr.get("dialogue") or []
+        dialogue = [x for x in spoken_all if x.get("char") != NARRATOR]   # on-screen speech; a VO line is laid in the edit
         speakers = {x.get("char") for x in dialogue}
         if len(speakers) > 1:
             errors.append(f"{bid}: {len(speakers)} speakers in one shot: one speaker per clip, split it")
@@ -323,9 +327,9 @@ def check_storyboard(sb: dict, direction: dict | None = None, reg: dict | None =
                 warnings.append(f"{bid}: {mv!r} while speaking: lip-sync and continuity risk (field runs used static); check the clip by eye")
             if mv == "slow-push":
                 warnings.append(f"{bid}: slow-push: generate the dolly-in natively, never a crop; earlier field push-ins came out soft (drama.md Field rules)")
-        n = sum(len(words(x.get("text"))) for x in dialogue)
+        n = sum(len(words(x.get("text"))) for x in spoken_all)
         spoken += n
-        for x in dialogue:
+        for x in spoken_all:
             board_tokens += [(x.get("char"), w) for w in words(x.get("text"))]
         if g and dur:
             if n > g["wps"] * dur + 1e-9:
@@ -340,13 +344,13 @@ def check_storyboard(sb: dict, direction: dict | None = None, reg: dict | None =
             if not lo <= dur <= hi and dr.get("shot") not in ("insert", "reaction"):
                 warnings.append(f"{bid}: {dur} s is outside the usual {lo}–{hi} s shot length ({gid}"
                                 f"{' + ' + str(sb.get('ad_format') or direction.get('ad_format')) if af else ''})")
-        if dialogue and b.get("line") and words(b["line"]) != words(" ".join(x.get("text", "") for x in dialogue)):
+        if spoken_all and b.get("line") and words(b["line"]) != words(" ".join(x.get("text", "") for x in spoken_all)):
             warnings.append(f"{bid}: line and direction.dialogue differ")
         in_frame = dr.get("characters") or []
         for ch in in_frame:
             if char_ids is not None and ch not in char_ids:
                 errors.append(f"{bid}: character {ch!r} is not in direction.json characters")
-        for sp in {x.get("char") for x in dialogue if not x.get("offscreen")}:
+        for sp in {x.get("char") for x in dialogue if not x.get("offscreen") and x.get("char") != NARRATOR}:
             if sp not in in_frame:
                 errors.append(f"{bid}: speaker {sp!r} is not in the shot's characters")
         if set_ids is not None and dr.get("scene") and dr["scene"] not in set_ids:
@@ -497,6 +501,7 @@ def _extra_storyboard_checks(beats, sb, direction, reg, g, gid, errors, warnings
     af = reg["genres"].get(sb.get("ad_format") or direction.get("ad_format") or "") or {}
     t = 0.0
     prev = {}            # scene -> (beat id, props state, prop actions)
+    flow_prev = None     # the last on-screen (non-overlay) beat, for the flow check
     product_at, dialogue_beats, reactions, laughs = None, 0, 0, 0
     product_words = _key_words(str((direction.get("brief") or {}).get("product") or "")) - {"collectible", "country"}
     real = [b for b in beats if isinstance(b.get("direction"), dict)]
@@ -573,6 +578,21 @@ def _extra_storyboard_checks(beats, sb, direction, reg, g, gid, errors, warnings
         # transitions
         if i < len(real) - 1 and _empty(b.get("transition")):
             errors.append(f"{bid}: transition into the next shot missing (hard cut, match cut, J/L cut, overlay, sting…)")
+        # flow between shots (continuity.md): each shot picks up from the one before; scene changes are signposted
+        if not overlay:
+            last = flow_prev
+            flow_prev = b
+            if last is not None:
+                cont = dr.get("continuity") if isinstance(dr.get("continuity"), dict) else {}
+                same_scene = (last.get("direction") or {}).get("scene") == dr.get("scene")
+                if _empty(cont.get("in")):
+                    (errors if same_scene else warnings).append(
+                        f"{bid}: continuity.in missing: what it picks up from {last.get('id')} (pose, prop, emotion, "
+                        "movement); without it the cut feels like a jump (continuity.md Flow)")
+                if not same_scene and dr.get("shot") not in ("establishing", "wide") \
+                        and str(last.get("transition") or "").strip().lower() in ("hard cut", "cut", "hard-cut"):
+                    warnings.append(f"{last.get('id')}→{bid}: scene change on a plain hard cut: signpost it (establishing "
+                                    "shot, match cut, transition shot or a whoosh / sound bridge)")
         # product integration
         said = set(words(" ".join(x.get("text", "") for x in dr.get("dialogue") or [])))
         named = bool(product_words & said)
@@ -677,7 +697,7 @@ def check_prompts(spec: dict, sb: dict, direction: dict | None = None, reg: dict
         if kind == "video" and MULTI_ACTION.search(str(p.get("action") or "").split(" says")[0]):
             warnings.append(f"{pid}: action may chain several actions: one prop action per clip")
         if kind == "video":
-            dlg = dr.get("dialogue") or []
+            dlg = [x for x in dr.get("dialogue") or [] if x.get("char") != NARRATOR]   # the VO is laid in the edit
             if dlg:
                 want = " ".join(x.get("text", "") for x in dlg)
                 said = p.get("dialogue") or " ".join(re.findall(r'"([^"]+)"', str(p.get("action") or "")))
@@ -733,8 +753,8 @@ def check_prompts(spec: dict, sb: dict, direction: dict | None = None, reg: dict
     for bid, b in beats.items():
         if (b.get("shot") or {}).get("type") == "ai" and bid not in covered:
             warnings.append(f"{bid}: AI shot with no clip prompt (prompts need 'beat': '{bid}')")
-    if spec.get("style") not in (None, "drama"):
-        warnings.append(f"style {spec.get('style')!r}: these checks are written for drama")
+    if spec.get("style") not in (None, "drama", "pixar"):
+        warnings.append(f"style {spec.get('style')!r}: these checks are written for drama and pixar")
     return {"ok": not errors, "errors": errors, "warnings": warnings,
             "stats": {"prompts": len(spec.get("prompts") or []), "beats_covered": len(covered), "beats": len(beats)}}
 

@@ -480,8 +480,37 @@ REQUIRED_LOCKS = {
     "product-ad": ["product", "notext"],
     "drama:realistic": ["realism", "notext", "voice", "look", "pacing"],
     "drama:cartoon": ["style_bible", "notext", "voice", "look", "pacing"],
+    "drama:pixar": ["style_bible", "notext", "voice", "look", "pacing"],
 }
-DRAMA_LOOKS = ("realistic", "cartoon")
+DRAMA_LOOKS = ("realistic", "cartoon", "pixar")
+PIXAR_LOOKS = ("pixar", "drama:pixar")   # the shared 3D look (director/looks/pixar.md)
+# words that pull a Pixar frame toward a photo; allowed only after "never" / "no" / "not" (director/looks/pixar.md)
+REALISM_WORDS = re.compile(
+    r"\b(photo-?real(istic)?|hyper-?realistic|realistic|live[- ]action|real person|photographic|dslr|35 ?mm|"
+    r"50 ?mm|85 ?mm|film grain|skin pores|skin texture|natural skin|cinematic still|documentary|raw photo|8k)\b",
+    re.I)
+NEGATED = re.compile(r"\b(never|no|not|without|avoid)\b[^.;:]*", re.I)   # a clause that forbids what it names
+
+
+def realism_hits(text: str) -> list[str]:
+    """Realism words in text, outside any "never …" / "no …" clause."""
+    return sorted({m.group(0).lower() for m in REALISM_WORDS.finditer(NEGATED.sub(" ", str(text or "")))})
+
+
+def pixar_look_errors(spec: dict, p: dict, where: str) -> list[str]:
+    """A Pixar-look prompt: the style bible forbids the photo look, and nothing asks for it."""
+    errs = []
+    bible = _lock_text(spec, p, "style_bible")
+    if bible and not re.search(r"\b(never|no|not)\b[^.]*photo", bible, re.I):
+        errs.append(f"{where}: style_bible needs the \"Never photoreal, never live-action, never a photograph\" "
+                    "line (director/looks/pixar.md)")
+    fields = " ".join(str(p.get(k) or "") for k in WORDING_FIELDS)
+    locks = " ".join(_lock_text(spec, p, k) for k in p.get("locks", []))
+    hits = realism_hits(fields + " . " + locks)
+    if hits:
+        errs.append(f"{where}: realism words pull the Pixar look to a photo: {', '.join(hits)} "
+                    "(say them only after never/no; director/looks/pixar.md)")
+    return errs
 STYLE_ALIASES = {"cartoon-drama": "drama:cartoon"}   # the old cartoon agent's specs still check
 
 
@@ -630,6 +659,8 @@ def check_prompts(spec: dict, script_lines: list[str], timings: dict | None) -> 
         for a in p.get("attach", []):
             if a not in keys:
                 errs.append(f"{w}: attach {a} is not defined in the spec's attach")
+        if style in PIXAR_LOOKS and spec.get("look", "pixar") == "pixar":   # pixar + another look (felt, 2D…): skip
+            errs += pixar_look_errors(spec, p, w)
         if _kind(p) in IMAGE_KINDS:
             continue
         gl = p.get("gen_len_s")
@@ -723,13 +754,18 @@ def _block(spec: dict, p: dict) -> str:
     if start == GENERIC_START and not p.get("attach"):  # "the attached image" only when something is attached
         start = None
     parts = [start] if start and _kind(p) == "video" else []
+    locks = list(p.get("locks", []))
+    if "style_bible" in locks and lock_style(spec) in PIXAR_LOOKS and spec.get("look", "pixar") == "pixar":
+        # the Pixar look leads the prompt (director/looks/pixar.md); other styles keep their order
+        locks.remove("style_bible")
+        parts.append(_lock_text(spec, p, "style_bible"))
     for label, key in (("Subject", "subject"), ("Setting", "setting"), ("Action", "action"),
                        ("Camera", "camera"), ("Look", "look")):
         if p.get(key):
             parts.append(f"{label}: {p[key]}")
     if p.get("dialogue") and not _quoted_in(p["dialogue"], p.get("action", "")):   # the words once per prompt
         parts.append(f"Dialogue: {p['dialogue']}")
-    parts += [_lock_text(spec, p, k) for k in p.get("locks", [])]
+    parts += [_lock_text(spec, p, k) for k in locks]
     if p.get("attach"):
         att = spec.get("attach", {})
         parts.append("Attach: " + ", ".join(f"{a} = {att[a]}" if a in att else a for a in p["attach"]))
