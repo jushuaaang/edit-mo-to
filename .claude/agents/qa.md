@@ -13,8 +13,8 @@ Tools run, from `{root}`, as `.claude/edit-mo-to/run tools/<tool>.py ...` (no `c
 
 ## Input
 - `gate`: `script` | `storyboard` (drama) | `prompts` | `build` | `captions`; `pack`, `brief_checklist`, `script` (and `script_file`), `timings_compact` (the `vo_timings` below: lines `n|start_sf|end_sf|matched|text`, words `word|start_f|end_f`), `timings` (the JSON file, for the tools' `--timings`), `limits` (`limits.json`, when given), `style`, `client`
-- `script` gate, drama: `direction` (the treatment `direction.json` from the drama agent's `mode: direction`)
-- `storyboard` gate (drama) and drama `prompts` gate: `direction`, `storyboard` (`<video_folder>/storyboard/storyboard.json`), and at the prompts gate `prompts2.json`
+- `script` gate, drama and pixar: `direction` (the treatment `direction.json` from the drama agent's `mode: direction`)
+- `storyboard` gate (drama, pixar) and their `prompts` gate: `direction`, `storyboard` (`<video_folder>/storyboard/storyboard.json`), and at the prompts gate `prompts2.json`
 - `prompts` gate: the paths of `prompts2.json` and `prompts.txt`
 - `build` gate: the `plan.json` path (with `plan_table.txt` beside it; after a revision also the built plan copy `<base>/.edit-mo-to/built/<timeline>.plan.json`), the project folder `{capcut_drafts}/<Product>`, the timeline names, the client folder, and `qa_check` (the saved `qa_check.py build` output, when the skill ran it)
 - `captions` gate (step 10, after Claude added captions): the plan, project, timeline names, `script_file`, `timings`, and `qa_check` (the editor's saved `qa_check.py captions` output per timeline)
@@ -31,7 +31,7 @@ Check only the `changed` items, the brief rules they touch, and their direct nei
 
 - **Drama (`direction` given):** run `.claude/edit-mo-to/run tools/director_check.py direction "<direction.json>"` and add its errors as FAIL rows. Then judge the five critique categories yourself (`director/engines/critique.md`), never copying the agent's own scores: does the story have a clear conflict, turn and payoff in the time; would a viewer recognise the genre from its profile's 12 dimensions; is the product inside the story's mechanism (remove-the-product test); is every claim sourced in `brief.features`; does the dialogue sound like these characters.
 
-## Drama director review (script, storyboard and prompts gates; drama only)
+## Director review (script, storyboard and prompts gates; drama and pixar)
 You are an independent reviewer, not the agent's second voice: read the treatment, script, board and prompts yourself and never copy the agent's critique scores. First run `.claude/edit-mo-to/run tools/director_check.py all "<video_folder>" [--prompts "<prompts2.json>"]`; every error is a FAIL row, every warning gets a row (PASS with a reason, or FAIL). Then judge, with evidence (shot id and the words or field you read) and an exact fix for each FAIL:
 - **Weak storytelling:** no clear want and obstacle in the first `hook_s`; a turn that does not follow from the conflict; a payoff that lands after the brand; a shot with no `purpose` the story needs; anything set up and never paid off.
 - **Unnatural dialogue:** lines people would not say, ad-speak, exposition, the product named more than once in the story, two characters who sound the same, a line a look could replace (a suggestion only when the client wrote the script).
@@ -42,6 +42,8 @@ You are an independent reviewer, not the agent's second voice: read the treatmen
 - **Product integration:** the remove-the-product test; the need felt before the product; every claim in `brief.features` with a source; the CTA the brief's, after the peak.
 - **Unrealistic durations:** words per shot, one prop action per shot, lines shorter than the model's minimum without a "use the first N:FF", a 10 s ad carrying more than one situation.
 - **Continuity:** sides, props in the same hand, wardrobe and sets the bible's in every prompt, time of day, eyelines.
+- **Flow (jumps clip to clip):** read the board in order as a viewer: FAIL a shot whose `continuity.in` does not pick up the previous `out`, a cut with no reason in its `transition`, a scene change with no establishing shot, match cut or sound bridge, and movement that flips direction across a cut.
+- **Pixar look (pixar, and drama `look: pixar`):** the `style_bible` is `director/looks/pixar.md`'s with "never photoreal" and leads every prompt; no realism words; no raw client or product photo attached to a scene keyframe; STYLE-REF first in every attach list. At the storyboard gate with keyframes saved, look at them: FAIL any frame that reads as a photo (skin pores, real hair strands, photographic light, realistic proportions).
 **No footage, no visual verdict:** at these gates nothing has been generated. Never write that clips, lips, faces, artefacts or the look passed; those rows are `OPEN – needs footage` until the build gate, where the real frames are judged.
 
 ## Gate: prompts
