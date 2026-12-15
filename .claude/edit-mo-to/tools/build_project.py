@@ -52,7 +52,7 @@ import clip_clean  # noqa: E402  (clips go on the timeline as clean copies, so C
 import motion_render as mr  # noqa: E402
 from machine import BUILD, PATHS, TMP  # noqa: E402
 from media_timing import to_sf, transcribe  # noqa: E402
-from plan_common import US, clip_len_f, clip_volume, sfx_cues  # noqa: E402,F401  (SFX_TRACKS are the cue tracks sfx_cues assigns)
+from plan_common import US, clip_len_f, clip_volume, media_len_us, sfx_cues  # noqa: E402,F401  (SFX_TRACKS are the cue tracks sfx_cues assigns)
 
 API = "http://localhost:9001"
 TRACK_INDEX = {"video_main": 0, "video_top": 1, "video_bottom": 2, "video_overlay": 1}
@@ -83,6 +83,12 @@ def _f(seconds: float) -> int:
 
 def _s(us: int) -> float:
     return us / 1e6
+
+
+def cap_end_us(path: str, start_us: int, end_us: int) -> int:
+    """end_us, but never past the file's usable length (media_len_us)."""
+    n = media_len_us(path)
+    return end_us if n is None else max(start_us, min(end_us, n))
 
 
 def _slug(name: str) -> str:
@@ -271,6 +277,7 @@ def vo_body(draft_id: str, timeline: dict, end_frame: int) -> dict:
     partial frame up and leaves a black tail), and never past vo_out."""
     s_us = round(timeline["vo_in"] * 1e6)
     e_us = min(s_us + US(end_frame), round(timeline.get("vo_out", 1e9) * 1e6))
+    e_us = cap_end_us(timeline["vo"], s_us, e_us)   # never past the file's shortest stream (CapCut's length)
     return {"draft_id": draft_id, "audio_url": timeline["vo"], "start": _s(s_us), "end": _s(e_us),
             "target_start": 0, "volume": timeline.get("vo_volume", 1.0), "track_name": "vo"}
 
@@ -415,12 +422,14 @@ def build_timeline(plan: dict, timeline: dict, post=post, render=True) -> dict:
         post("add_audio", vo_body(did, timeline, end_f))
         counts["vo"] = 1
     if timeline.get("music"):
-        post("add_audio", {"draft_id": did, "audio_url": timeline["music"], "start": 0, "end": _s(US(end_f)),
+        post("add_audio", {"draft_id": did, "audio_url": timeline["music"], "start": 0,
+                           "end": _s(cap_end_us(timeline["music"], 0, US(end_f))),
                            "target_start": 0, "volume": timeline.get("music_volume", 0.1), "track_name": "music"})
         counts["music"] = 1
     # no clips: nothing to cut the cues at (an overlay-only draft merged into a built timeline keeps every cue)
     for cue in sfx_cues(frames, US(end_f) if timeline.get("clips") else None):
-        post("add_audio", {"draft_id": did, "audio_url": cue["file"], "start": 0, "end": _s(cue["len_us"]),
+        post("add_audio", {"draft_id": did, "audio_url": cue["file"], "start": 0,
+                           "end": _s(cap_end_us(cue["file"], 0, cue["len_us"])),
                            "target_start": _s(cue["at_us"]), "volume": cue["volume"], "track_name": cue["track"]})
         counts["sfx"] += 1
     _save(did, post, hint=KEYFRAME_HINT if counts["keyframes"] else "")
@@ -643,7 +652,8 @@ def raise_temp_en(project: Path, name: str) -> dict:
 def music_draft(end_frame: int, music: str, volume: float, post=post, canvas=(1080, 1920)) -> str:
     """A draft holding only the music bed, end_frame long, for add-tracks ... audio."""
     did = post("create_draft", {"width": canvas[0], "height": canvas[1]})["output"]["draft_id"]
-    post("add_audio", {"draft_id": did, "audio_url": music, "start": 0, "end": _s(US(end_frame)), "target_start": 0,
+    post("add_audio", {"draft_id": did, "audio_url": music, "start": 0, "end": _s(cap_end_us(music, 0, US(end_frame))),
+                       "target_start": 0,
                        "volume": volume, "track_name": "music"})
     _save(did, post)
     return str(cp.wait_for_draft(Path(BUILD) / did))

@@ -134,3 +134,34 @@ def check_plan(plan: dict) -> list[str]:
             errs.append(f"segs {x[2]}-{x[3]} and {y[2]}-{y[3]} {'overlap' if y[2] < x[3] else 'leave a gap'}")
     return errs
 
+
+_MEDIA_LEN: dict[str, int | None] = {}
+
+
+def media_len_us(path: str) -> int | None:
+    """Usable length of a media file in µs: its SHORTEST stream (or the container if no stream says), floored to
+    a whole 30 fps frame. CapCut sizes an audio material from the file's first stream (for a VO taken from a video file: the
+    video stream, often shorter than the AAC audio after encoder padding); an audio segment whose source runs
+    past that is clamped to one frame when CapCut opens it, so the VO plays silent. None when ffprobe can't read
+    the file (no cap then)."""
+    if path in _MEDIA_LEN:
+        return _MEDIA_LEN[path]
+    import subprocess
+
+    out = None
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=duration:format=duration",
+                            "-of", "json", path], capture_output=True, text=True, timeout=60)
+        if r.returncode == 0:
+            j = json.loads(r.stdout or "{}")
+            lens = [float(s["duration"]) for s in j.get("streams", []) if s.get("duration") not in (None, "N/A")]
+            if not lens and (j.get("format") or {}).get("duration") not in (None, "N/A"):
+                lens = [float(j["format"]["duration"])]
+            lens = [x for x in lens if x > 0]
+            # floored to a whole 30 fps frame and then to the µs (ffprobe prints 6 decimals, so 1097 frames reads
+            # 36.566667 s while CapCut's material is 36566666 µs: a cap rounded to the µs would still overshoot)
+            out = int(int(min(lens) * 30 + 1e-6) * 1e6 / 30) if lens else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        out = None
+    _MEDIA_LEN[path] = out
+    return out

@@ -34,7 +34,7 @@ sys.path.insert(0, str(TOOLS))
 import capcut_project as cp  # noqa: E402
 import plan_tools as pt  # noqa: E402
 from media_timing import to_sf  # noqa: E402
-from plan_common import clip_volume  # noqa: E402
+from plan_common import clip_volume, media_len_us  # noqa: E402
 
 F = 1 / 30
 TOL = 2 * F + 1e-6            # clip time and length tolerance: 2 frames
@@ -42,10 +42,10 @@ CUT_TOL = F + 1e-6            # overlay start on a cut: 1 frame
 DEAD_S = 2.2
 HEAD_S = 5.0
 MUSIC_RANGE = (0.05, 0.2)
-DELTA_CHECKS = {"present", "extras", "overlay_on_cut", "reuse", "vo_span"}
+DELTA_CHECKS = {"present", "extras", "overlay_on_cut", "reuse", "vo_span", "audio_length"}
 ALL_CHECKS = ["present", "extras", "tracks_volumes", "vo_span", "rotation", "layout", "overlay_on_cut", "reuse",
               "dead_stretch", "talking_head_5s", "sfx_repeat", "music_level", "duration", "canvas", "captions",
-              "unknown_source"]
+              "unknown_source", "audio_length"]
 OPEN_CHECKS = {"rotation", "dead_stretch", "music_level", "temp_en", "caption_gaps", "generator_limits",
                "safe_wording"}   # advisory: the user looks, the verdict ignores them
 TEMP_EN_TRACK = "TEMP_EN_delete_me"   # build_project's temporary English review track
@@ -376,8 +376,25 @@ def check_build(plan: dict, project: Path, timelines: list[str] | None = None, c
                     if s.get("volume") is not None and abs(s["volume"] - want) > 0.01:
                         add("tracks_volumes", f"{key} volume {s['volume']:g}, planned {want:g}", f"set it to {want:g}")
 
+        if "audio_length" in ran:
+            # CapCut clamps an audio segment whose source runs past its material (or whose source and target
+            # lengths disagree at its speed) to one frame on open: the VO/music then plays silent
+            for s in by_kind["audio"]:
+                sd, md, sp = s.get("src_duration"), s.get("material_duration"), s.get("speed") or 1.0
+                if sd is None:
+                    continue
+                if abs(sd / sp - s["duration"]) > 1 / 30:
+                    add("audio_length", f"{s['track']} plays {sd:.3f} s of its file over {s['duration']:.3f} s "
+                        f"(speed {sp:g})", "set the segment's source length to its target length x speed")
+                if md and (s.get("src_in") or 0.0) + sd > md + 0.002:
+                    add("audio_length", f"{s['track']} source ends at {(s.get('src_in') or 0.0) + sd:.3f} s, past "
+                        f"its audio material's {md:.3f} s", "cap the segment at the material length and rebuild")
+
         if "vo_span" in ran and tl.get("vo"):
             want = tl["vo_out"] - tl["vo_in"]
+            n_us = media_len_us(tl["vo"])   # the build caps the VO at the file's shortest stream
+            if n_us is not None:
+                want = min(want, n_us / 1e6 - tl["vo_in"])
             vo = [s for s in by_kind["audio"] if s["track"] == "vo"]
             if not vo:
                 add("vo_span", f"no 'vo' track for {tl['vo']}", "add the voice-over")

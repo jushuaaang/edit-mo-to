@@ -807,3 +807,22 @@ def test_body_broll_on_timelines_2_and_3_sits_on_its_own_plan_times(monkeypatch)
         assert placed == want
         assert ("broll_a.mp4", hook + 20) in placed and ("broll_b.mp4", hook + 100) in placed
         assert [round(b["start"] * 30, 3) for e, b in calls if e == "add_text"] == [hook + 15]
+
+
+def _av_file(tmp_path, v_s, a_s):
+    f = tmp_path / "vo.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=black:s=64x64:r=30:d={v_s}",
+                    "-f", "lavfi", "-i", f"sine=frequency=440:duration={a_s}", "-c:v", "libx264", "-c:a", "aac",
+                    str(f)], check=True)
+    return str(f)
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="needs ffmpeg")
+def test_vo_body_is_capped_at_the_files_shortest_stream(tmp_path):
+    vo = _av_file(tmp_path, 1.0, 1.5)   # video 1.0 s, audio ~1.5 s: CapCut sizes the material from the video
+    n = bp.media_len_us(vo)
+    assert n is not None and abs(n - 1_000_000) < 40_000
+    body = bp.vo_body("d", {"vo": vo, "vo_in": 0.0, "vo_out": 1.5}, 90)   # plan asks 1.5 s, timeline 3 s
+    assert body["end"] * 1e6 <= n
+    assert bp.media_len_us("/nope/missing.mp4") is None
+    assert bp.cap_end_us("/nope/missing.mp4", 0, 5_000_000) == 5_000_000   # unreadable: no cap

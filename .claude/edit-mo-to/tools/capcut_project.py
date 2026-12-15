@@ -1349,6 +1349,8 @@ def segments(project: Path, name: str, search_dirs=()) -> dict:
                 "text_style": _text_style(m, (clip.get("transform") or {}).get("y")) if kind == "texts" else None,
                 "at": tr.get("start", 0) / 1e6, "duration": tr.get("duration", 0) / 1e6,
                 "src_in": sr.get("start", 0) / 1e6 if sr else None, "speed": s.get("speed"),
+                "src_duration": sr["duration"] / 1e6 if sr and sr.get("duration") is not None else None,
+                "material_duration": m["duration"] / 1e6 if kind == "audios" and m.get("duration") else None,
                 "volume": s.get("volume"),
                 "transform": clip.get("transform"), "scale": clip.get("scale"), "rotation": clip.get("rotation"),
                 "crop": crop if crop and crop != FULL_FRAME_CROP else None,

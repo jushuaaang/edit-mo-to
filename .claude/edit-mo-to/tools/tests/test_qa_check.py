@@ -585,3 +585,15 @@ def test_timelines_matching_captions_tracks_pass():
     assert r["rows"] == [] and r["verdict"] == "PASS"
     # check_build's default is unchanged: a caption track is still a finding there
     assert any(x["check"] == "captions" for x in _run(plan=_plan(), dumps={"A": {**_dumps2()["A"], "segments": _dumps2()["A"]["segments"] + [_cap(0.0)]}})["rows"])
+
+
+def test_audio_length_flags_a_clamped_or_overlong_audio_segment():
+    assert "audio_length" not in _checks(_run())   # fields absent (old dumps): no finding
+    d = _dump()
+    d["segments"][4].update(src_duration=4.0, material_duration=6.0)
+    assert "audio_length" not in _checks(_run(dumps={"A": d}))
+    d["segments"][4].update(src_duration=1 / 30)   # CapCut clamped the VO to one frame: silent
+    assert any(x["check"] == "audio_length" and x["status"] == "FAIL" for x in _run(dumps={"A": d})["rows"])
+    d["segments"][4].update(src_duration=4.0, material_duration=4.9)   # src 1.0 + 4.0 runs past 4.9
+    ev = [x["evidence"] for x in _run(dumps={"A": d})["rows"] if x["check"] == "audio_length"]
+    assert ev and "past its audio material" in ev[0]
