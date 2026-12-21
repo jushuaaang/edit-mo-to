@@ -1,0 +1,177 @@
+<!--defaults {"chunks_file": "[[0.0, 0.8, \"THIS IS YOUR\"], [0.8, 0.9, \"LAST CHANCE TO\"], [1.7, 1.4, \"GET YOUR FAVOURITE ORDER TODAY.\"]]", "words_file": "{\"words\": [{\"word\": \"This\", \"start\": 0.0, \"end\": 0.22}, {\"word\": \"is\", \"start\": 0.22, \"end\": 0.36}, {\"word\": \"your\", \"start\": 0.36, \"end\": 0.78}, {\"word\": \"last\", \"start\": 0.8, \"end\": 1.05}, {\"word\": \"chance\", \"start\": 1.05, \"end\": 1.4}, {\"word\": \"to\", \"start\": 1.4, \"end\": 1.65}, {\"word\": \"get\", \"start\": 1.7, \"end\": 1.9}, {\"word\": \"your\", \"start\": 1.9, \"end\": 2.05}, {\"word\": \"favourite\", \"start\": 2.05, \"end\": 2.45}, {\"word\": \"order\", \"start\": 2.45, \"end\": 2.75}, {\"word\": \"today.\", \"start\": 2.75, \"end\": 3.05}]}", "t_from": 0, "font": "Inter", "weight": 900, "size": 58, "line_height": 1.09, "letter_spacing": -0.045, "case": "upper", "fg": "#ffffff", "edge": 5, "edge_color": "#0b0b0b", "shadow": "none", "box": "#0070F0", "box_fg": "#ffffff", "box_edge": "transparent", "box_radius": 10, "box_pad_x": 15, "box_pad_y": 18, "box_pop": 0.9, "box_pop_dur": 0.1, "word_gap": 0.04, "y": 1546, "max_width": 760, "max_lines": 2, "safe_width": 980, "fps": 30, "duration": 3.1} -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family={{font}}:wght@{{weight}}&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
+  #root { position: relative; width: 1080px; height: 1920px; }
+  #wrap { position: absolute; inset: 0; }
+  .data { display: none; }
+  .cap { position: absolute; left: 540px; top: {{y}}px; width: max-content; max-width: {{max_width}}px; text-align: center;
+         font-family: "{{font}}", "Arial Black", -apple-system, sans-serif; font-weight: {{weight}};
+         font-size: {{size}}px; line-height: {{line_height}}; letter-spacing: {{letter_spacing}}em; color: {{fg}};
+         word-spacing: 0; visibility: hidden; opacity: 0; white-space: normal; }
+  .w { display: inline-block; position: relative; white-space: nowrap; }
+  .w + .sp { display: inline; }
+  .bx { position: absolute; left: -{{box_pad_x}}px; right: -{{box_pad_x}}px; top: 0; height: 10px;
+        background: {{box}}; border-radius: {{box_radius}}px; visibility: hidden; opacity: 0; z-index: 0; }
+  .t { position: relative; z-index: 1; -webkit-text-stroke: {{edge}}px {{edge_color}}; paint-order: stroke fill;
+       text-shadow: {{shadow}}; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="wrap" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0"></div>
+  <div id="cf" class="data">{{chunks_file}}</div>
+  <div id="wf" class="data">{{words_file}}</div>
+</div>
+<script>
+  // Karaoke caption track: chunks (fixed text + on/off times) with a solid rounded box that CUTS from word to word
+  // on the voice (tiny scale pop), white text stays white on it. Chunk words take word timings by char alignment.
+  window.__timelines = window.__timelines || {};
+  const D = Number("{{duration}}");
+  const T0 = Number("{{t_from}}") || 0;
+  const PX = Number("{{box_pad_x}}"), PY = Number("{{box_pad_y}}");
+  const POP = Number("{{box_pop}}"), POPD = Math.max(0.01, Number("{{box_pop_dur}}") || 0.1);
+  const MAXL = Math.max(1, Number("{{max_lines}}") || 2), SAFE = Number("{{safe_width}}") || 980, MAXW = Number("{{max_width}}") || 760;
+  const BEDGE = "{{box_edge}}", EDGEC = "{{edge_color}}";   // the word on the box drops its dark edge (clean white on blue, like the reference)
+  const BASE = Number("{{size}}") || 58, RAD = Number("{{box_radius}}"), EDGE = Number("{{edge}}");
+  const FPS = Number("{{fps}}") || 30, snap = t => Math.round(t * FPS) / FPS;
+  const CASE = "{{case}}", FG = "{{fg}}", BFG = "{{box_fg}}", GAP = Number("{{word_gap}}");
+
+  // ---------- inputs ----------
+  let chunks = [], timing = [];
+  try {
+    const j = JSON.parse(document.getElementById("cf").textContent);
+    chunks = (j.chunks || j).map(c => Array.isArray(c)
+      ? { start: Number(c[0]), end: Number(c[0]) + Number(c[1]), text: String(c[2]) }
+      : { start: Number(c.start ?? c.at), end: c.end != null ? Number(c.end) : Number(c.at ?? c.start) + Number(c.duration), text: String(c.text) });
+  } catch (e) { chunks = []; }
+  try {
+    const j = JSON.parse(document.getElementById("wf").textContent);
+    timing = (j.words || j).filter(w => w && w.word != null)
+      .map(w => ({ word: String(w.word).trim(), start: Number(w.start), end: Number(w.end) })).filter(w => w.word);
+  } catch (e) { timing = []; }
+  const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // ---------- chunk words take the timings (char-level alignment, so "check out" = "CHECKOUT") ----------
+  const cw = [];
+  chunks.forEach((c, ci) => c.text.trim().split(/\s+/).filter(Boolean).forEach(t => cw.push({ text: t, ci, start: Infinity })));
+  const A = [], aTok = [], B = [], bTok = [];
+  cw.forEach((t, i) => { for (const ch of norm(t.text)) { A.push(ch); aTok.push(i); } });
+  timing.forEach((t, i) => { for (const ch of norm(t.word)) { B.push(ch); bTok.push(i); } });
+  const n = A.length, m = B.length, W = m + 1;
+  if (n && m) {
+    const dir = new Uint8Array((n + 1) * W); let prev = new Int32Array(W), cur = new Int32Array(W);
+    for (let j = 0; j <= m; j++) { prev[j] = j; dir[j] = 2; }
+    for (let i = 1; i <= n; i++) {
+      cur[0] = i; dir[i * W] = 1;
+      for (let j = 1; j <= m; j++) {
+        const d = prev[j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1), u = prev[j] + 1, l = cur[j - 1] + 1;
+        if (d <= u && d <= l) { cur[j] = d; dir[i * W + j] = 0; } else if (u <= l) { cur[j] = u; dir[i * W + j] = 1; } else { cur[j] = l; dir[i * W + j] = 2; }
+      }
+      [prev, cur] = [cur, prev];
+    }
+    for (let i = n, j = m; i > 0 || j > 0;) {
+      const d = dir[i * W + j];
+      if (i > 0 && j > 0 && d === 0) { if (A[i - 1] === B[j - 1]) { const t = cw[aTok[i - 1]]; t.start = Math.min(t.start, timing[bTok[j - 1]].start); } i--; j--; }
+      else if (i > 0 && (j === 0 || d === 1)) i--; else j--;
+    }
+  }
+  // words with no timing: spread evenly inside their chunk between their timed neighbours
+  cw.forEach((w, i) => {
+    if (isFinite(w.start)) return;
+    const c = chunks[w.ci];
+    let p = i - 1; while (p >= 0 && cw[p].ci === w.ci && !isFinite(cw[p].start)) p--;
+    let q = i + 1; while (q < cw.length && cw[q].ci === w.ci && !isFinite(cw[q].start)) q++;
+    const pIn = p >= 0 && cw[p].ci === w.ci, qIn = q < cw.length && cw[q].ci === w.ci;
+    const a = pIn ? cw[p].start : c.start, b = qIn ? cw[q].start : c.end;
+    w.start = a + (b - a) * (i - p) / (q - p);
+  });
+
+  // ---------- build ----------
+  const wrap = document.getElementById("wrap");
+  const tl = gsap.timeline({ paused: true });
+  const els = [];
+  window.__captions = [];
+  chunks.forEach((c, ci) => {
+    const ws = cw.filter(w => w.ci === ci);
+    const el = document.createElement("div"); el.className = "cap";
+    el.setAttribute("data-layout-allow-safe-zone", "");   // caption band sits where the reference puts it (below the app safe area)
+    el.style.wordSpacing = GAP + "em";
+    ws.forEach((w, k) => {
+      const s = document.createElement("span"); s.className = "w";
+      const bx = document.createElement("span"); bx.className = "bx";
+      const t = document.createElement("span"); t.className = "t";
+      t.textContent = CASE === "upper" ? w.text.toUpperCase() : w.text;
+      s.appendChild(bx); s.appendChild(t); el.appendChild(s);
+      if (k < ws.length - 1) el.appendChild(document.createTextNode(" "));
+      w.el = s; w.bx = bx; w.t = t;
+    });
+    wrap.appendChild(el); els.push(el);
+    gsap.set(el, { xPercent: -50, yPercent: -50 });
+    // snap to the frame grid; a chunk that runs into the next one ends where the next begins (never two on screen)
+    const nx = chunks[ci + 1];
+    let tin = Math.max(0, snap(c.start - T0)), tout = Math.min(D, snap(c.end - T0));
+    if (nx && snap(nx.start - T0) < tout + 0.5 / FPS) tout = Math.min(tout, snap(nx.start - T0));
+    if (tout <= tin) return;
+    tl.set(el, { autoAlpha: 1 }, tin);
+    tl.set(el, { autoAlpha: 0 }, tout);
+    const rows = [];
+    ws.forEach((w, k) => {
+      const on = k === 0 ? tin : Math.min(tout, Math.max(tin, snap(w.start - T0)));
+      const off = k < ws.length - 1 ? Math.min(tout, Math.max(tin, snap(ws[k + 1].start - T0))) : tout;
+      rows.push({ word: w.text, on: +on.toFixed(3), off: +off.toFixed(3) });
+      if (off - on < 1e-3) return;
+      tl.set(w.bx, { autoAlpha: 1 }, on);
+      if (POP > 0 && POP < 1) tl.fromTo(w.bx, { scale: POP }, { scale: 1, duration: Math.min(POPD, off - on), ease: "power2.out", immediateRender: false }, on);
+      if (BFG !== FG) { tl.set(w.t, { color: BFG }, on); tl.set(w.t, { color: FG }, off); }
+      if (BEDGE !== EDGEC) { tl.set(w.t, { webkitTextStrokeColor: BEDGE }, on); tl.set(w.t, { webkitTextStrokeColor: EDGEC }, off); }
+      tl.set(w.bx, { autoAlpha: 0 }, off);
+    });
+    window.__captions.push({ text: c.text, in: +tin.toFixed(3), out: +tout.toFixed(3), words: rows });
+  });
+
+  // ---------- fit + box geometry (measured with the real font) ----------
+  const cv = document.createElement("canvas").getContext("2d");
+  function layout(el) {
+    el.style.fontSize = ""; el.style.maxWidth = "";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    const lh = () => parseFloat(getComputedStyle(el).lineHeight) || fs;
+    // one word wider than the safe width, or more than max_lines lines: shrink
+    for (let guard = 0; guard < 40; guard++) {
+      const sw = Math.max(...Array.from(el.querySelectorAll(".w")).map(s => s.getBoundingClientRect().width), 0) / (gsap.getProperty(el, "scaleX") || 1);
+      el.style.maxWidth = Math.max(MAXW, Math.min(SAFE, Math.ceil(sw) + 2)) + "px";   // a long word widens the line up to the safe width
+      const lines = Math.round(el.getBoundingClientRect().height / lh());
+      if (sw <= SAFE && lines <= MAXL) break;
+      fs *= 0.96; el.style.fontSize = fs + "px";
+    }
+    const cs = getComputedStyle(el);
+    cv.font = cs.fontWeight + " " + fs + "px " + cs.fontFamily;
+    const mt = cv.measureText("HXEO");
+    const cap = mt.actualBoundingBoxAscent, fa = mt.fontBoundingBoxAscent, fd = mt.fontBoundingBoxDescent;
+    const k = fs / BASE, py = PY * k, px = PX * k;   // a shrunk chunk keeps the same box/edge proportions
+    el.querySelectorAll(".w").forEach(s => {
+      const h = s.getBoundingClientRect().height;
+      const base = (h - (fa + fd)) / 2 + fa;          // baseline inside the inline-block
+      const bx = s.querySelector(".bx");
+      bx.style.top = (base - cap - py) + "px";
+      bx.style.height = (cap + 2 * py) + "px";
+      bx.style.left = bx.style.right = (-px) + "px";
+      bx.style.borderRadius = (RAD * k) + "px";
+      if (k < 1) s.querySelector(".t").style.webkitTextStrokeWidth = (EDGE * k) + "px";
+    });
+  }
+  function fitAll() { els.forEach(layout); }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  if (tl.duration() < D) tl.set({}, {}, D);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

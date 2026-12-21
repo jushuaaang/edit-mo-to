@@ -1,0 +1,244 @@
+<!--defaults {"width": "2160", "height": "1080", "font": "Anton", "label_font": "Inter", "ink": "#f4f4f2", "muted": "#b9b9b4", "box_color": "#2f5bff", "top_text": "IS NVIDIA ONE", "bottom_text": "MASSIVE BUBBLE?", "times": "0.15,0.35,0.55,0.9,1.2", "key": "BUBBLE?", "accent": "#e63a2e", "ticker": "NVDA", "t_ticker": "0.5", "max_size": "170", "bubble_r": "290", "start_scale": "0.25", "tint": "1", "bg": "#0b0b0c", "texture": "1", "seed": "23", "intro": "fade", "exit": "0", "duration": 2.8} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width={{width}}, height={{height}}" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}&family={{label_font}}:wght@600;700;800&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{width}}px; height: {{height}}px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #scene { position: absolute; inset: 0; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; transform-origin: 0 0; color: {{ink}}; }
+  .disp { font-family: "{{font}}", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.04; letter-spacing: 0.012em; white-space: nowrap; }
+  .glow { text-shadow: 0 0 16px rgba(255,255,255,0.42), 0 0 48px rgba(255,255,255,0.16); }
+  .lab { font-family: "{{label_font}}", sans-serif; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+  .line { display: block; width: max-content; }
+  .w { display: inline-block; white-space: nowrap; }
+  .ch { display: inline-block; }
+  .key { color: var(--accent); text-shadow: 0 0 3px rgba(0,0,0,0.45), 0 0 40px color-mix(in srgb, var(--accent) 36%, transparent), 0 0 96px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .key.metal { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 60%, transparent)) drop-shadow(0 0 40px color-mix(in srgb, var(--accent) 30%, transparent)); }
+  .key.metal .ch { background: linear-gradient(180deg, #fff7da 0%, #ffe39a 22%, var(--accent) 44%, #8f5d14 60%, #f6d27a 78%, #b07f26 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .kick { display: flex; align-items: center; gap: 22px; font-size: 42px; color: {{ink}}; }
+  .kick .rule { width: 64px; height: 8px; background: var(--kaccent); flex: none; box-shadow: 0 0 14px color-mix(in srgb, var(--kaccent) 60%, transparent); }
+  .cell.d { display: inline-block; width: var(--dw, 0.56em); text-align: center; }
+  .bgrp { position: relative; display: inline-block; }
+  .bbox { position: absolute; left: -0.03em; right: -0.03em; top: 0.03em; bottom: -0.07em; border: 0.05em solid {{box_color}}; opacity: 0; box-shadow: 0 0 22px color-mix(in srgb, {{box_color}} 55%, transparent); }
+  #src { display: none; }
+
+  #paper { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; will-change: transform; }
+
+  #cam { position: absolute; inset: 0; transform-origin: 1080px 540px; }
+  #top, #bot { position: absolute; left: 0; width: 2160px; display: flex; flex-direction: column; align-items: center; --accent: {{accent}}; }
+  #top { top: 60px; } #bot { bottom: 50px; }
+  #bub-grow { position: absolute; left: 1080px; top: 545px; width: 0; height: 0; }
+  #bub-wob { position: absolute; left: 0; top: 0; }
+  #bsvg { position: absolute; left: -400px; top: -400px; width: 800px; height: 800px; overflow: visible; }
+  #ticker { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font-size: 150px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="{{width}}" data-height="{{height}}">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="stage">
+      <div id="paper" data-layout-ignore><svg width="2160" height="1080" viewBox="0 0 2160 1080"><defs>
+  <filter id="crumple" x="0" y="0" width="2160" height="1080" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.0028 0.0042" numOctaves="4" seed="{{seed}}" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="9" diffuseConstant="1" lighting-color="#ffffff" result="lit"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0 0 0 0" result="gg"/>
+    <feComposite in="gg" in2="lit" operator="arithmetic" k1="0" k2="0.12" k3="1" k4="-0.06" result="mix"/>
+    <feColorMatrix in="mix" type="matrix" values="0.15 0 0 0 -0.045  0.15 0 0 0 -0.045  0.155 0 0 0 -0.043  0 0 0 0 1"/>
+  </filter>
+  <radialGradient id="vig" cx="50%" cy="48%" r="72%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.78"/></radialGradient>
+</defs><rect width="2160" height="1080" fill="{{bg}}"/><rect width="2160" height="1080" filter="url(#crumple)" opacity="{{texture}}"/><rect width="2160" height="1080" fill="url(#vig)"/></svg></div>
+      <div id="cam">
+        <div id="bub-grow" data-layout-ignore>
+          <div id="bub-wob">
+            <svg id="bsvg" viewBox="-400 -400 800 800" data-layout-ignore>
+              <defs>
+                <radialGradient id="bfill" cx="0" cy="0" r="1" gradientUnits="objectBoundingBox" fx="0.42" fy="0.38">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity="0.015"/><stop offset="0.72" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.93" stop-color="#cfe6ff" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.42"/>
+                </radialGradient>
+                <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+                <filter id="soft2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+              </defs>
+              <circle id="bbody" cx="0" cy="0" r="{{bubble_r}}" fill="url(#bfill)"/>
+              <g id="irid" filter="url(#soft)" opacity="0.85"></g>
+              <circle id="brim" cx="0" cy="0" r="{{bubble_r}}" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3"/>
+              <g id="spec" filter="url(#soft2)"></g>
+            </svg>
+            <div id="ticker" class="disp glow">{{ticker}}</div>
+          </div>
+        </div>
+        <div id="top"></div>
+        <div id="bot"></div>
+      </div>
+    </div>
+  </div>
+  <div id="src"><span id="s_top">{{top_text}}</span><span id="s_bot">{{bottom_text}}</span></div>
+</div>
+<script>
+
+  const D = Number("{{duration}}");
+  const W = Number("{{width}}") || 2160, H = Number("{{height}}") || 1080, S = Math.min(W / 2160, H / 1080);
+  gsap.set("#stage", { scale: S, x: (W - 2160 * S) / 2, y: (H - 1080 * S) / 2 });
+  const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+  const list = (v) => String(v).split(",").map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => isFinite(n));
+  const src = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() : ""; };
+  const norm = (s) => String(s).toUpperCase().replace(/[^A-Z0-9%$×]/g, "");
+  const keySet = (k) => new Set(String(k).split(/[\s|]+/).map(norm).filter(Boolean));
+  function splitChars(el) {
+    const t = el.textContent; el.textContent = ""; const out = [];
+    for (const c of Array.from(t)) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c; el.appendChild(s); out.push(s); }
+    return out;
+  }
+  // "a b|c d" -> one .line per "|", one .w per word (chars split), key words get .key
+  function buildStack(host, text, keys, extra) {
+    const words = [], lines = [];
+    text.split("|").map(s => s.trim()).filter(Boolean).forEach(lt => {
+      const ln = document.createElement("div"); ln.className = "line disp glow " + (extra || ""); host.appendChild(ln);
+      let hasKey = false;
+      lt.split(/\s+/).filter(Boolean).forEach((w, i) => {
+        if (i > 0) ln.appendChild(document.createTextNode(" "));
+        const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w;
+        if (keys.has(norm(w))) { sp.classList.add("key"); hasKey = true; }
+        ln.appendChild(sp); splitChars(sp); words.push(sp);
+      });
+      ln.dataset.key = hasKey ? "1" : ""; lines.push(ln);
+    });
+    return { words, lines };
+  }
+  function fitLine(ln, maxW, maxF) {
+    ln.style.fontSize = maxF + "px";
+    const w = ln.offsetWidth;
+    if (w > maxW) ln.style.fontSize = (maxF * maxW / w) + "px";
+  }
+  function fitLab(el, maxW, size) {
+    el.style.whiteSpace = ""; el.style.width = ""; el.style.maxWidth = "";
+    fitLine(el, maxW, size);
+    if (parseFloat(el.style.fontSize) < 40) { el.style.fontSize = "40px"; el.style.whiteSpace = "normal"; el.style.textWrap = "balance"; el.style.maxWidth = maxW + "px"; el.style.width = maxW + "px"; }
+  }
+  function wordTimes(n, given, first, gap) {
+    const out = []; let last = first - gap;
+    for (let i = 0; i < n; i++) { const t = i < given.length ? given[i] : last + gap; out.push(t); last = t; }
+    return out;
+  }
+  function land(tl, w, t, big) {
+    const chs = w.querySelectorAll(".ch"); const n = chs.length; const t0 = Math.max(0, t - 0.05);
+    tl.fromTo(chs, { opacity: 0, y: 30, filter: "blur(12px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power3.out", stagger: Math.min(0.03, 0.16 / Math.max(1, n)) }, t0);
+    if (big) tl.fromTo(w, { scale: 1.16 }, { scale: 1, duration: 0.45, ease: "back.out(1.4)" }, t0);
+  }
+  function typeKicker(tl, el, t) {
+    const chs = el.querySelectorAll(".ch"); const rule = el.querySelector(".rule");
+    if (rule) tl.fromTo(rule, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.25, ease: "power3.out" }, t);
+    tl.fromTo(chs, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.12, stagger: Math.min(0.022, 0.5 / Math.max(1, chs.length)), ease: "none" }, t + 0.05);
+  }
+  // counters: display string "+1,300%" / "$26.4B" parsed into prefix, number, suffix
+  function parseDisp(s) {
+    const m = String(s).match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/); if (!m) return null;
+    return { pre: m[1], num: parseFloat(m[2].replace(/,/g, "")), dec: (m[2].split(".")[1] || "").length, commas: m[2].includes(","), suf: m[3] };
+  }
+  function fmt(p, v) {
+    let s = Math.max(0, v).toFixed(p.dec);
+    if (p.commas) { const parts = s.split("."); s = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts[1] ? "." + parts[1] : ""); }
+    return p.pre + s + p.suf;
+  }
+  function makeCounter(el, disp, boxText) {
+    const p = parseDisp(disp);
+    if (!p) { el.textContent = disp; return null; }
+    const fin = fmt(p, p.num), N = fin.length;
+    const bi = boxText ? fin.indexOf(boxText) : -1, bl = boxText ? boxText.length : 0;
+    el.innerHTML = ""; const cells = []; let grp = null, bbox = null;
+    for (let i = 0; i < N; i++) {
+      let parent = el;
+      if (bi >= 0 && i >= bi && i < bi + bl) {
+        if (!grp) { grp = document.createElement("span"); grp.className = "bgrp"; el.appendChild(grp); bbox = document.createElement("i"); bbox.className = "bbox"; bbox.setAttribute("data-layout-ignore", ""); grp.appendChild(bbox); }
+        parent = grp;
+      }
+      const c = document.createElement("span"); c.className = "cell"; parent.appendChild(c); cells.push(c);
+    }
+    const state = { v: 0 };
+    function show(v) {
+      const s = fmt(p, v); const pad = N - s.length;
+      for (let i = 0; i < N; i++) {
+        const ch = i < pad ? "" : (s[i - pad] || ""); const c = cells[i];
+        if (c.textContent !== ch) c.textContent = ch;
+        c.className = /\d/.test(ch) ? "cell d" : "cell"; c.style.display = ch === "" ? "none" : "";
+      }
+    }
+    show(p.num);
+    return { p, state, show, bbox };
+  }
+  function countTo(tl, ctr, fromV, t0, t1) {
+    if (!ctr) return;
+    ctr.state.v = fromV; ctr.show(fromV);
+    tl.fromTo(ctr.state, { v: fromV }, { v: ctr.p.num, duration: Math.max(0.05, t1 - t0), ease: "power2.out", onUpdate: () => ctr.show(ctr.state.v) }, t0);
+  }
+  function snapBox(tl, ctr, t) {
+    if (!ctr || !ctr.bbox || !(t >= 0)) return;
+    tl.fromTo(ctr.bbox, { opacity: 0, scale: 1.45 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(1.5)" }, t);
+  }
+  function digitWidth(sample) {
+    const probe = document.createElement("span"); probe.className = "disp"; probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px;";
+    document.body.appendChild(probe); let mx = 0;
+    for (const d of "0123456789") { probe.textContent = d; mx = Math.max(mx, probe.getBoundingClientRect().width); }
+    probe.remove(); document.documentElement.style.setProperty("--dw", (mx / 100).toFixed(3) + "em");
+  }
+
+  const R = num("{{bubble_r}}", 270);
+  const ns = "http://www.w3.org/2000/svg";
+  const arc = (r, a0, a1) => { const p = (a) => [(r * Math.cos(a * Math.PI / 180)).toFixed(1), (r * Math.sin(a * Math.PI / 180)).toFixed(1)]; const s = p(a0), e = p(a1); return "M" + s[0] + " " + s[1] + " A" + r + " " + r + " 0 0 1 " + e[0] + " " + e[1]; };
+  const irid = document.getElementById("irid");
+  [["#7fd4ff", 0.55, 200, 280, 16], ["#ff7ad9", 0.4, 290, 350, 12], ["#ffe48a", 0.38, 20, 85, 12], ["#8cffc7", 0.32, 110, 170, 10], ["#b18cff", 0.35, 150, 205, 12]].forEach(([c, o, a0, a1, w]) => {
+    const p = document.createElementNS(ns, "path"); p.setAttribute("d", arc(R - 10, a0, a1)); p.setAttribute("fill", "none"); p.setAttribute("stroke", c); p.setAttribute("stroke-opacity", o); p.setAttribute("stroke-width", w); p.setAttribute("stroke-linecap", "round"); irid.appendChild(p);
+  });
+  const spec = document.getElementById("spec");
+  const e1 = document.createElementNS(ns, "ellipse"); e1.setAttribute("cx", -R * 0.45); e1.setAttribute("cy", -R * 0.52); e1.setAttribute("rx", R * 0.25); e1.setAttribute("ry", R * 0.1); e1.setAttribute("transform", "rotate(-38 " + (-R * 0.45) + " " + (-R * 0.52) + ")"); e1.setAttribute("fill", "#ffffff"); e1.setAttribute("fill-opacity", "0.85"); spec.appendChild(e1);
+  const e2 = document.createElementNS(ns, "circle"); e2.setAttribute("cx", -R * 0.2); e2.setAttribute("cy", -R * 0.7); e2.setAttribute("r", R * 0.035); e2.setAttribute("fill", "#ffffff"); e2.setAttribute("fill-opacity", "0.9"); spec.appendChild(e2);
+  const a2 = document.createElementNS(ns, "path"); a2.setAttribute("d", arc(R * 0.86, 20, 70)); a2.setAttribute("fill", "none"); a2.setAttribute("stroke", "#ffffff"); a2.setAttribute("stroke-opacity", "0.45"); a2.setAttribute("stroke-width", "6"); a2.setAttribute("stroke-linecap", "round"); spec.appendChild(a2);
+  const keys = keySet("{{key}}");
+  const topS = buildStack(document.getElementById("top"), src("s_top"), keys);
+  const botS = buildStack(document.getElementById("bot"), src("s_bot"), keys);
+  const tick = document.getElementById("ticker"); const hasTick = tick.textContent.trim() !== "";
+  if (!hasTick) tick.style.display = "none"; else splitChars(tick);
+  const maxF = num("{{max_size}}", 170);
+  function fitAll() { topS.lines.concat(botS.lines).forEach(ln => fitLine(ln, 1860, maxF)); fitLine(tick, R * 1.5, 150); }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  const tl = gsap.timeline({ paused: true });
+  if ("{{intro}}" === "wipe") {
+    tl.fromTo("#stage", { clipPath: "inset(0px 0px 0px 2160px)" }, { clipPath: "inset(0px 0px 0px 0px)", duration: 0.3, ease: "power3.inOut" }, 0);
+  } else {
+    tl.fromTo("#cam", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0);
+  }
+  const s0 = num("{{start_scale}}", 0.25);
+  tl.fromTo("#bub-grow", { scale: s0 }, { scale: 1, duration: Math.max(0.5, D - 0.1), ease: "power1.out" }, 0);
+  tl.fromTo("#bub-wob", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out" }, 0.02);
+  const wob = { t: 0 }; const wobEl = document.getElementById("bub-wob");
+  const doWob = () => { const t = wob.t; const a = 0.028 * Math.sin(t * Math.PI * 2 * 1.6); gsap.set(wobEl, { scaleX: 1 + a, scaleY: 1 - a * 0.9, rotation: 2.5 * Math.sin(t * Math.PI * 2 * 0.7) }); };
+  tl.fromTo(wob, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: doWob }, 0);
+  tl.fromTo("#irid", { rotation: 0, svgOrigin: "0 0" }, { rotation: 55, svgOrigin: "0 0", duration: D, ease: "none" }, 0);
+  if (hasTick) {
+    const tt = num("{{t_ticker}}", 0.5);
+    tl.fromTo(tick.querySelectorAll(".ch"), { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, stagger: 0.04 }, tt);
+  }
+  const words = topS.words.concat(botS.words);
+  const times = wordTimes(words.length, list("{{times}}"), 0.15, 0.2);
+  words.forEach((w, i) => {
+    const isKey = w.classList.contains("key"); land(tl, w, times[i], isKey);
+    if (isKey && "{{tint}}" === "1") {
+      tl.to("#brim", { attr: { stroke: "{{accent}}", "stroke-opacity": 0.95, "stroke-width": 6 }, duration: 0.15 }, times[i] - 0.03);
+      tl.fromTo("#cam", { x: 0 }, { x: 8, duration: 0.04, yoyo: true, repeat: 3, ease: "none", immediateRender: false }, times[i]);
+    }
+  });
+  if ("{{exit}}" === "1") tl.to("#cam", { opacity: 0, filter: "blur(12px)", duration: 0.2, ease: "power2.in" }, D - 0.22);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

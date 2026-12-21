@@ -1,0 +1,103 @@
+<!--defaults {"svg": "", "image": "", "invert": "0", "color": "#FFFFFF", "bg": "#0A0C0F", "width": 360, "y": 500, "tagline": "NEUROSTIMULATION FOR A PAIN-FREE TOMORROW", "tagline_color": "rgba(255,255,255,.5)", "tagline_size": 20, "tracking": 0.32, "font": "Inter", "t_mark": 0.15, "t_letters": 0.75, "letter_step": 0.07, "t_tag": 1.45, "fade_out": "0", "duration": 3} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@500&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* Documentary closing logo card (Neuralink-film style): small real logo centred on near-black. The mark
+     (every shape above the wordmark row, e.g. a curve or symbol) wipes on left to right like a line being
+     drawn, then the wordmark's letters fade up one by one in reading order, then an optional tracked tagline.
+     The background never animates; the logo holds to the last frame (fade_out "1" dims the logo only). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  #root { position: absolute; inset: 0; overflow: hidden; background: {{bg}}; font-family: "{{font}}", -apple-system, sans-serif;
+          -webkit-font-smoothing: antialiased; }
+  #lg { position: absolute; left: 0; top: 0; width: 1920px; display: flex; flex-direction: column; align-items: center; }
+  #mark { position: relative; width: {{width}}px; }
+  #mark svg, #mark img { display: block; width: 100%; height: auto; overflow: visible; }
+  #tag { margin-top: 44px; color: {{tagline_color}}; font-size: {{tagline_size}}px; font-weight: 500; letter-spacing: {{tracking}}em;
+         margin-right: -{{tracking}}em; text-transform: uppercase; white-space: nowrap; }
+  #tag:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1920" data-height="1080">
+  <div id="card" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="lg"><div id="mark"></div><div id="tag">{{tagline}}</div></div>
+  </div>
+</div>
+<script>
+  // svg = the logo's .svg file (motion_render inlines it; PNG-only logo: `motion_render.py trace logo.png logo.svg`
+  // first, never redraw a logo). image = PNG fallback (invert "1" turns black-on-clear white), revealed by a wipe.
+  const D = Number("{{duration}}"), Y = Number("{{y}}"), COLOR = "{{color}}".trim();
+  const TM = Number("{{t_mark}}"), TL = Number("{{t_letters}}"), STEP = Number("{{letter_step}}"), TT = Number("{{t_tag}}");
+  const dec = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+  const lg = document.getElementById("lg"), mark = document.getElementById("mark"), tag = document.getElementById("tag");
+  const tl = gsap.timeline({ paused: true });
+  const place = () => {
+    tag.style.fontSize = "";
+    const w = tag.scrollWidth; if (w > 1500) tag.style.fontSize = (parseFloat(getComputedStyle(tag).fontSize) * 1500 / w) + "px";
+    lg.style.top = Math.round(Y - mark.offsetHeight / 2) + "px";
+  };
+  const raw = dec("{{svg}}").trim();
+  let svg = null;
+  if (/^<svg[\s>]/i.test(raw)) {
+    const doc = new DOMParser().parseFromString(raw, "image/svg+xml");
+    if (doc.documentElement.nodeName.toLowerCase() === "svg") svg = document.importNode(doc.documentElement, true);
+  }
+  let lastIn = TM + 1;
+  if (svg) {
+    if (!svg.getAttribute("viewBox")) { const w = parseFloat(svg.getAttribute("width")) || 100, h = parseFloat(svg.getAttribute("height")) || 100; svg.setAttribute("viewBox", `0 0 ${w} ${h}`); }
+    svg.removeAttribute("width"); svg.removeAttribute("height");
+    mark.appendChild(svg);
+    const GEO = "path,circle,ellipse,rect,polygon,polyline,line";
+    let shapes = [...svg.querySelectorAll(GEO)].filter(e => !e.closest("defs,clipPath,mask"));
+    // split compound paths (absolute coords only) into one element per part; a hole stays with its outer shape
+    shapes.forEach(e => {
+      if (e.tagName.toLowerCase() !== "path") return;
+      const d = e.getAttribute("d") || "";
+      if (/m/.test(d.replace(/^\s*m/, "M"))) return;
+      const subs = d.split(/(?=M)/).filter(s => s.trim());
+      if (subs.length < 2) return;
+      const tmp = subs.map(sd => { const p = e.cloneNode(false); p.setAttribute("d", sd); e.parentNode.insertBefore(p, e); return p; });
+      const box = tmp.map(p => p.getBoundingClientRect());
+      const inside = (a, b) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5 && (a.width * a.height) < (b.width * b.height);
+      const parent = box.map((b, i) => { let best = -1; box.forEach((o, j) => { if (j !== i && inside(b, o) && (best < 0 || o.width * o.height < box[best].width * box[best].height)) best = j; }); return best; });
+      tmp.forEach((p, i) => { if (parent[i] >= 0) { const P = tmp[parent[i]]; P.setAttribute("d", P.getAttribute("d") + " " + p.getAttribute("d")); P.setAttribute("fill-rule", "evenodd"); p.remove(); } });
+      e.remove();
+    });
+    shapes = [...svg.querySelectorAll(GEO)].filter(e => !e.closest("defs,clipPath,mask"));
+    if (COLOR) shapes.forEach(e => { e.style.fill = COLOR; });
+    // wordmark row = shapes whose bottom sits on the lowest baseline; everything above it is the mark
+    const R = shapes.map(e => ({ e, r: e.getBoundingClientRect() }));
+    const top = Math.min(...R.map(o => o.r.top)), bot = Math.max(...R.map(o => o.r.bottom)), H = Math.max(1, bot - top);
+    const row = R.filter(o => o.r.bottom >= bot - 0.15 * H && o.r.height < 0.6 * H);
+    const markShapes = R.filter(o => !row.includes(o));
+    const letters = (row.length ? row : R).sort((a, b) => a.r.left - b.r.left).map(o => o.e);
+    const marks = (row.length ? markShapes : []).sort((a, b) => a.r.left - b.r.left).map(o => o.e);
+    marks.forEach(e => {
+      tl.fromTo(e, { clipPath: "inset(-5% 101% -5% -2%)" }, { clipPath: "inset(-5% -2% -5% -2%)", duration: 0.85, ease: "power2.inOut" }, TM);
+    });
+    const t0 = marks.length ? TL : TM;
+    letters.forEach((e, i) => {
+      tl.fromTo(e, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, t0 + i * STEP);
+    });
+    lastIn = t0 + Math.max(0, letters.length - 1) * STEP + 0.5;
+  } else if ("{{image}}") {
+    const img = document.createElement("img"); img.src = "{{image}}"; mark.appendChild(img);
+    if ("{{invert}}" === "1") img.style.filter = "invert(1)";
+    tl.fromTo(img, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "power2.inOut" }, TM);
+    img.addEventListener("load", place);
+  }
+  place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  tl.fromTo(tag, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, Math.min(TT, Math.max(0.2, D - 0.9)));
+  if ("{{fade_out}}" === "1") tl.to(lg, { opacity: 0, duration: 0.35, ease: "power1.in" }, D - 0.4);
+  else tl.set(lg, { opacity: 1 }, D);   // hold to the last frame
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

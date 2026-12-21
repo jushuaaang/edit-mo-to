@@ -1,0 +1,239 @@
+<!--defaults {"title": "LED HEADLIGHT EMISSION", "spike_label": "HARSH BLUE SPIKE", "band_label": "400–500 nm", "t_curve": "0.5", "t_spike": "1.0", "t_band": "2.3", "t_band_end": "3.3", "spike_nm": "450", "bg": "#0B0F1A", "card": "#111829", "fg": "#ffffff", "accent": "#F6C400", "accent_fg": "#0B0F1A", "glow": "#CFE4FF", "font": "Montserrat", "y": "0", "outro": "none", "duration": 5.6} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@600;700;800;900&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; font-family: "{{font}}", sans-serif; color: {{fg}}; -webkit-font-smoothing: antialiased; }
+  #bg { position: absolute; inset: 0; background: {{bg}}; }
+  #vig { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 42% at 50% 50%, rgba(255,255,255,.045), rgba(0,0,0,0) 70%); }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #card { position: absolute; left: 44px; top: 480px; width: 992px; height: 1010px; border-radius: 44px; background: {{card}};
+          box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.07), 0 30px 80px rgba(0,0,0,.45); }
+  #title { position: absolute; left: 540px; top: 574px; white-space: nowrap; font-weight: 900; font-size: 68px; letter-spacing: .01em;
+           line-height: 1; text-transform: uppercase; text-align: center; }
+  #rule { position: absolute; left: 500px; top: 628px; width: 80px; height: 6px; border-radius: 3px; background: {{accent}}; }
+  svg#s { position: absolute; left: 0; top: 0; overflow: visible; }
+  .tick { font-family: "{{font}}", sans-serif; font-weight: 700; font-size: 30px; letter-spacing: .04em; fill: {{fg}}; }
+  #spk { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 14px; white-space: nowrap; padding: 14px 24px 14px 18px;
+         border-radius: 999px; background: rgba(11,15,26,.88); box-shadow: inset 0 0 0 2px {{glow}}, 0 0 28px rgba(140,190,255,.35);
+         font-weight: 800; font-size: 30px; letter-spacing: .14em; text-transform: uppercase; }
+  #spk i { display: block; width: 16px; height: 16px; border-radius: 50%; background: {{glow}}; box-shadow: 0 0 14px {{glow}}; flex: none; }
+  #chip { position: absolute; top: 0; left: 0; white-space: nowrap; padding: 12px 30px 14px; border-radius: 18px; background: {{accent}};
+          color: {{accent_fg}}; font-weight: 900; font-size: 50px; letter-spacing: .01em; font-variant-numeric: tabular-nums; line-height: 1.05;
+          box-shadow: 0 14px 34px rgba(0,0,0,.4); }
+  #chip span { display: inline-block; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="bg" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0"><div id="vig"></div></div>
+  <div id="stagewrap" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="1">
+    <div id="stage">
+      <div id="card"></div>
+      <svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+        <defs>
+          <linearGradient id="spec" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="990" y2="0"></linearGradient>
+          <filter id="blurL" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="22" /></filter>
+          <filter id="blurS" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
+          <filter id="blurXL" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="34" /></filter>
+          <clipPath id="barClip"><rect id="barClipR" x="90" y="600" width="0" height="800" /></clipPath>
+          <linearGradient id="bandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{accent}}" stop-opacity="0" /><stop offset="1" stop-color="{{accent}}" stop-opacity=".16" /></linearGradient>
+          <clipPath id="curveClip"><rect id="curveClipR" x="60" y="600" width="0" height="700" /></clipPath>
+        </defs>
+        <g id="grid"></g>
+        <g id="band"></g>
+        <g clip-path="url(#barClip)">
+          <rect id="barGlow" x="90" y="1196" width="900" height="56" rx="16" fill="url(#spec)" filter="url(#blurL)" opacity=".55" />
+          <rect id="bar" x="90" y="1196" width="900" height="56" rx="16" fill="url(#spec)" />
+        </g>
+        <g id="ticks"></g>
+        <g clip-path="url(#curveClip)"><path id="area" fill="url(#spec)" opacity=".42" /></g>
+        <ellipse id="spkGlow" rx="48" ry="135" fill="{{glow}}" filter="url(#blurXL)" opacity="0" style="mix-blend-mode: screen" />
+        <path id="curve" clip-path="url(#curveClip)" fill="none" stroke="{{fg}}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+        <path id="spikeHot" fill="none" stroke="{{glow}}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="0" />
+        <circle id="spkDot" r="9" fill="{{glow}}" opacity="0" />
+        <circle id="pen" r="8" fill="{{fg}}" opacity="0" />
+        <line id="lead" stroke="{{glow}}" stroke-width="3" stroke-linecap="round" />
+        <g id="brk"></g>
+      </svg>
+      <div id="title">{{title}}</div>
+      <div id="rule"></div>
+      <div id="spk"><i></i><span id="spkT">{{spike_label}}</span></div>
+      <div id="chip"></div>
+    </div>
+  </div>
+</div>
+<script>
+  // LED emission spectrum explainer (full-frame, opaque). Bar 400-700 nm wipes in left to right with its ticks,
+  // a white-LED curve draws over it (narrow blue spike + wide phosphor hump), the spike lights up blue-white on
+  // t_spike with its label, then an accent band + bracket snaps over the band in band_label on t_band and the
+  // label's second number counts up to land on t_band_end. Everything sits in y 488-1460 (+ y offset).
+  const NS = "http://www.w3.org/2000/svg", D = Number("{{duration}}");
+  const T_CURVE = Number("{{t_curve}}"), T_SPIKE = Number("{{t_spike}}"), T_BAND = Number("{{t_band}}");
+  const T_BAND_END = Math.max(T_BAND + 0.3, Number("{{t_band_end}}"));
+  const PEAK = Math.min(690, Math.max(410, Number("{{spike_nm}}") || 450));
+  const OFFY = Number("{{y}}") || 0, OUTRO = "{{outro}}";
+  const X0 = 90, X1 = 990, BASE = 1180, TOP = 742;
+  const X = nm => X0 + (nm - 400) / 300 * (X1 - X0);
+  const svg = document.getElementById("s");
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; };
+  gsap.set("#stage", { y: OFFY });
+
+  // visible-spectrum gradient 400-700 nm
+  const STOPS = [[400,"#7a1fd6"],[420,"#5b2cff"],[440,"#2f4bff"],[460,"#1f8cff"],[480,"#16c8f0"],[500,"#1ee39a"],[520,"#4fe83a"],
+                 [545,"#a6ea1c"],[565,"#e8e81a"],[580,"#ffd21a"],[600,"#ff9a1a"],[625,"#ff5a1f"],[650,"#ef2a2a"],[700,"#a3141c"]];
+  const grad = document.getElementById("spec");
+  STOPS.forEach(([nm, c]) => mk("stop", { offset: ((nm - 400) / 300).toFixed(4), "stop-color": c }, grad));
+
+  // typical white-LED spectrum: narrow InGaN blue peak + broad phosphor hump (relative units)
+  const I = nm => Math.exp(-0.5 * ((nm - PEAK) / 10.5) ** 2)
+                + 0.4 * Math.exp(-0.5 * ((nm - (PEAK + 112)) / (nm < PEAK + 112 ? 42 : 62)) ** 2);
+  let mx = 0; for (let nm = 400; nm <= 700; nm += 1) mx = Math.max(mx, I(nm));
+  const Y = nm => BASE - (I(nm) / mx) * (BASE - TOP);
+  let d = ""; for (let nm = 400; nm <= 700; nm += 1) d += (nm === 400 ? "M" : "L") + X(nm).toFixed(1) + " " + Y(nm).toFixed(1) + " ";
+  document.getElementById("curve").setAttribute("d", d);
+  document.getElementById("area").setAttribute("d", d + `L${X1} ${BASE} L${X0} ${BASE} Z`);
+  let dh = ""; for (let nm = PEAK - 26; nm <= PEAK + 26; nm += 1) dh += (nm === PEAK - 26 ? "M" : "L") + X(nm).toFixed(1) + " " + Y(nm).toFixed(1) + " ";
+  document.getElementById("spikeHot").setAttribute("d", dh);
+  const SX = X(PEAK), SY = Y(PEAK);
+  const glowE = document.getElementById("spkGlow"); glowE.setAttribute("cx", SX); glowE.setAttribute("cy", SY + 110);
+  const dot = document.getElementById("spkDot"); dot.setAttribute("cx", SX); dot.setAttribute("cy", SY);
+
+  // faint baseline grid + baseline
+  const grid = document.getElementById("grid");
+  [0.25, 0.5, 0.75].forEach(f => mk("line", { x1: X0, x2: X1, y1: BASE - f * (BASE - TOP), y2: BASE - f * (BASE - TOP), stroke: "#ffffff", "stroke-opacity": .06, "stroke-width": 2, "stroke-dasharray": "4 10" }, grid));
+  const baseL = mk("line", { x1: X0, x2: X1, y1: BASE + 1, y2: BASE + 1, stroke: "#ffffff", "stroke-opacity": .22, "stroke-width": 2 }, grid);
+
+  // ticks: 400 / 500 / 700 labelled, 600 unlabelled
+  const ticksG = document.getElementById("ticks"), tickEls = [];
+  [[400,"400 nm","start"],[500,"500 nm","middle"],[600,"",""],[700,"700 nm","end"]].forEach(([nm, txt, anc]) => {
+    const g = mk("g", {}, ticksG);
+    mk("line", { x1: X(nm), x2: X(nm), y1: 1262, y2: 1278, stroke: "#ffffff", "stroke-opacity": .7, "stroke-width": 3, "stroke-linecap": "round" }, g);
+    if (txt) { const t = mk("text", { x: nm === 400 ? X(nm) - 2 : nm === 700 ? X(nm) + 2 : X(nm), y: 1316, "text-anchor": anc, class: "tick" }, g); t.textContent = txt; }
+    tickEls.push([nm, g]);
+  });
+
+  // band from band_label numbers (e.g. "400–500 nm"), else 400-500
+  const BL = "{{band_label}}";
+  const m = BL.match(/^(\D*?)(\d{3})(\s*[–\-—to]+\s*)(\d{3})(.*)$/);
+  let b0 = 400, b1 = 500; if (m) { b0 = Math.max(400, Math.min(700, +m[2])); b1 = Math.max(400, Math.min(700, +m[4])); if (b1 < b0) [b0, b1] = [b1, b0]; }
+  const BX0 = X(b0), BX1 = X(Math.max(b1, b0 + 5));
+  const bandG = document.getElementById("band");
+  const bandR = mk("rect", { x: BX0, y: 700, width: BX1 - BX0, height: 552, fill: "url(#bandG)" }, bandG);
+  const bandE0 = mk("line", { x1: BX0, x2: BX0, y1: 700, y2: 1252, stroke: "{{accent}}", "stroke-width": 3 }, bandG);
+  const bandE1 = mk("line", { x1: BX1, x2: BX1, y1: 700, y2: 1252, stroke: "{{accent}}", "stroke-width": 3 }, bandG);
+  const brk = mk("path", { d: `M${BX0} 1336 L${BX0} 1350 L${BX1} 1350 L${BX1} 1336`, fill: "none", stroke: "{{accent}}", "stroke-width": 5, "stroke-linejoin": "round", "stroke-linecap": "round" }, document.getElementById("brk"));
+  const brkStem = mk("line", { x1: (BX0 + BX1) / 2, x2: (BX0 + BX1) / 2, y1: 1350, y2: 1364, stroke: "{{accent}}", "stroke-width": 5, "stroke-linecap": "round" }, document.getElementById("brk"));
+
+  // label chip: numeric range counts, anything else types in
+  const chip = document.getElementById("chip"), parts = [];
+  let counter = null;
+  const span = (txt) => { const s = document.createElement("span"); s.textContent = txt; s.style.whiteSpace = "pre"; chip.appendChild(s); return s; };
+  if (m) {
+    if (m[1]) parts.push(span(m[1]));
+    const n1 = span(m[2]); const dash = span(m[3]); const n2 = span(m[4]); const suf = m[5] ? span(m[5]) : null;
+    counter = { el: n2, from: +m[2], to: +m[4] };
+    parts.push(n1, dash, n2); if (suf) parts.push(suf);
+  } else { for (const ch of BL) parts.push(span(ch)); }
+
+  // auto-fit text (real font)
+  function fitW(el, maxW) {
+    el.style.fontSize = "";
+    const w = el.getBoundingClientRect().width / (gsap.getProperty(el, "scaleX") || 1);
+    if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+  }
+  function layout() {
+    const t = document.getElementById("title"); fitW(t, 920);
+    const spk = document.getElementById("spk");
+    const sl = SX + 52, maxSpk = 975 - sl;
+    fitW(spk, maxSpk);
+    const sr = spk.getBoundingClientRect(), sh = sr.height / (gsap.getProperty(spk, "scaleY") || 1);
+    gsap.set(spk, { left: sl, top: SY - sh / 2 + 4 });
+    const lead = document.getElementById("lead");
+    lead.setAttribute("x1", SX + 14); lead.setAttribute("y1", SY + 4); lead.setAttribute("x2", sl); lead.setAttribute("y2", SY + 4);
+    fitW(chip, X1 - X0);
+    const cw = chip.getBoundingClientRect().width / (gsap.getProperty(chip, "scaleX") || 1);
+    const cx = Math.max(X0, Math.min(X1 - cw, (BX0 + BX1) / 2 - cw / 2));
+    gsap.set(chip, { left: cx, top: 1372 });
+  }
+  layout();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
+  const tl = gsap.timeline({ paused: true });
+  gsap.set("#title", { xPercent: -50, yPercent: -50 });
+  // 0.0 card settles, title blur-to-sharp, accent rule wipes from centre
+  tl.fromTo("#card", { scale: .965, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: .45, ease: "power3.out" }, 0);
+  tl.fromTo("#title", { y: 26, opacity: 0, filter: "blur(14px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .5, ease: "power3.out" }, .06);
+  tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: .4, ease: "power3.out" }, .3);
+  tl.fromTo("#grid", { opacity: 0 }, { opacity: 1, duration: .4, ease: "none" }, .1);
+  // bar wipes left to right; each tick lands as the wipe passes it
+  const WIPE0 = .08, WIPE = .62;
+  tl.fromTo("#barClipR", { attr: { width: 0 } }, { attr: { width: X1 - X0 }, duration: WIPE, ease: "power2.inOut" }, WIPE0);
+  tickEls.forEach(([nm, g]) => {
+    const p = (nm - 400) / 300;
+    tl.fromTo(g, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .25, ease: "power2.out" }, Math.max(WIPE0, Math.min(WIPE0 + WIPE, WIPE0 + WIPE * p * 0.92)));
+  });
+  // 0.5 emission curve draws over the bar, area fills behind the pen
+  // one clip edge reveals stroke + fill together; a pen dot rides the curve at that edge
+  const CD = 0.9, pen = document.getElementById("pen"), pv = { x: 60 }, clipR = document.getElementById("curveClipR");
+  const placePen = () => {
+    const px = Math.max(X0, Math.min(X1, pv.x)), nm = 400 + (px - X0) / (X1 - X0) * 300;
+    pen.setAttribute("cx", px.toFixed(1)); pen.setAttribute("cy", Y(nm).toFixed(1));
+    clipR.setAttribute("width", Math.max(0, pv.x - 60).toFixed(1));
+  };
+  placePen();
+  tl.fromTo(pv, { x: 60 }, { x: X1 + 30, duration: CD, ease: "power1.inOut", onUpdate: placePen }, T_CURVE);
+  tl.fromTo(pen, { opacity: 0 }, { opacity: 1, duration: .08 }, T_CURVE);
+  tl.to(pen, { opacity: 0, duration: .15 }, T_CURVE + CD - .05);
+  // t_spike: spike lights blue-white, glow blooms, label slides out of the spike
+  tl.fromTo("#spikeHot", { opacity: 0 }, { opacity: 1, duration: .14, ease: "power2.out" }, T_SPIKE);
+  tl.fromTo("#spkGlow", { opacity: 0, scale: .5, svgOrigin: `${SX} ${SY + 110}` }, { opacity: .95, scale: 1.25, duration: .22, ease: "power3.out" }, T_SPIKE);
+  tl.to("#spkGlow", { opacity: .6, scale: 1, duration: .45, ease: "power2.inOut" }, T_SPIKE + .22);
+  tl.fromTo("#spkDot", { opacity: 0, scale: 0, svgOrigin: `${SX} ${SY}` }, { opacity: 1, scale: 1, duration: .25, ease: "back.out(1.6)" }, T_SPIKE);
+  const lead = document.getElementById("lead");
+  lead.setAttribute("pathLength", 1); lead.style.strokeDasharray = 1; lead.style.strokeDashoffset = 1;
+  tl.to(lead, { strokeDashoffset: 0, duration: .2, ease: "power2.out" }, T_SPIKE + .06);
+  tl.fromTo("#spk", { opacity: 0, x: -26, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: .35, ease: "power3.out" }, T_SPIKE + .1);
+  // t_band: band + edges snap over the range, bracket draws, chip pops; second number counts to t_band_end
+  tl.fromTo(bandR, { scaleY: 0, svgOrigin: `${BX0} 1252` }, { scaleY: 1, duration: .28, ease: "expo.out" }, T_BAND);
+  tl.fromTo([bandE0, bandE1], { scaleY: 0, svgOrigin: `${BX0} 1252` }, { scaleY: 1, duration: .24, ease: "expo.out", stagger: .04 }, T_BAND);
+  brk.setAttribute("pathLength", 1); brk.style.strokeDasharray = 1; brk.style.strokeDashoffset = 1;
+  tl.to(brk, { strokeDashoffset: 0, duration: .3, ease: "power2.out" }, T_BAND + .05);
+  tl.fromTo(brkStem, { opacity: 0 }, { opacity: 1, duration: .12 }, T_BAND + .2);
+  tl.fromTo(chip, { opacity: 0, y: -14, scale: .9, transformOrigin: "50% 0%" }, { opacity: 1, y: 0, scale: 1, duration: .3, ease: "back.out(1.4)" }, T_BAND + .12);
+  if (counter) {
+    // first number shows on t_band; dash + second number appear and count; suffix lands on t_band_end
+    const idx = parts.indexOf(counter.el);
+    parts.forEach((p, i) => { if (i > (m[1] ? 1 : 0)) gsap.set(p, { opacity: 0 }); });
+    const dashEl = parts[idx - 1], sufEl = parts[idx + 1];
+    const C0 = T_BAND + .45;
+    tl.to(dashEl, { opacity: 1, duration: .12 }, C0 - .05);
+    tl.to(counter.el, { opacity: 1, duration: .12 }, C0);
+    const o = { v: counter.from }; counter.el.textContent = String(counter.from);
+    tl.to(o, { v: counter.to, duration: Math.max(.2, T_BAND_END - C0), ease: "power2.out",
+               onUpdate: () => { counter.el.textContent = String(Math.round(o.v)); } }, C0);
+    if (sufEl) tl.to(sufEl, { opacity: 1, duration: .15 }, T_BAND_END - .1);
+    tl.fromTo(chip, { scale: 1 }, { scale: 1.06, duration: .1, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, T_BAND_END - .02);
+  } else {
+    parts.forEach(p => gsap.set(p, { opacity: 0 }));
+    const step = Math.max(.02, (T_BAND_END - T_BAND - .15) / Math.max(1, parts.length));
+    parts.forEach((p, i) => tl.to(p, { opacity: 1, duration: .04 }, T_BAND + .15 + i * step));
+  }
+  // hold: slow glow breathe on the spike and the bar
+  const HB = T_SPIKE + .7, breathe = 1.1, reps = Math.max(0, Math.floor((D - HB) / breathe) - 1);
+  if (reps > 0) {
+    tl.to("#spkGlow", { opacity: .9, duration: breathe, ease: "sine.inOut", yoyo: true, repeat: reps }, HB);
+    tl.to("#barGlow", { opacity: .8, duration: breathe, ease: "sine.inOut", yoyo: true, repeat: reps }, HB);
+  }
+  tl.fromTo("#stage", { scale: 1, transformOrigin: "50% 50%" }, { scale: 1.025, duration: D, ease: "none" }, 0);
+  if (OUTRO === "fade") tl.to("#stage", { opacity: 0, duration: .2, ease: "power2.in" }, D - .2);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

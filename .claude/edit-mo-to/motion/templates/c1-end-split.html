@@ -1,0 +1,208 @@
+<!--defaults {"width": "2160", "height": "1080", "font": "Anton", "label_font": "Inter", "ink": "#f4f4f2", "left_color": "#76b900", "right_color": "#e63a2e", "left_kicker": "WILL NVIDIA'S GROWTH", "t_left_kicker": "0.1", "left_word": "EXPLODE?", "t_left_word": "1.9", "left_sub": "FOR YEARS TO COME", "left_sub_times": "2.26,2.52,2.7,2.9", "t_draw_end": "3.5", "t_split": "3.58", "right_word": "BUBBLE?", "right_kicker": "THE STOCK MARKET'S BIGGEST", "right_kicker_times": "4.58,4.68,4.92,5.48", "t_rim": "5.48", "t_end": "5.8", "world": "#160909", "title": "CAN NVIDIA|KEEP THIS UP?", "title_max": "250", "word_size": "250", "bg": "#0b0b0c", "texture": "1", "seed": "29", "duration": 6.4} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width={{width}}, height={{height}}" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}&family={{label_font}}:wght@600;700;800&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* FULL-FRAME (opaque) end card: glow allowed. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{width}}px; height: {{height}}px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #scene { position: absolute; inset: 0; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; transform-origin: 0 0; color: {{ink}}; background: {{bg}}; }
+  .disp { font-family: "{{font}}", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.04; letter-spacing: 0.012em; white-space: nowrap; }
+  .glow { text-shadow: 0 0 16px rgba(255,255,255,0.42), 0 0 48px rgba(255,255,255,0.16); }
+  .lab { font-family: "{{label_font}}", sans-serif; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+  .ch { display: inline-block; } .w { display: inline-block; white-space: nowrap; }
+  .paper { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; }
+  .panel { position: absolute; top: 0; width: 1080px; height: 1080px; overflow: hidden; }
+  #pL { left: 0; --accent: {{left_color}}; }
+  #pR { left: 1080px; --accent: {{right_color}}; background: {{bg}}; }
+  .tint { position: absolute; inset: 0; }
+  .kick { position: absolute; left: 90px; top: 120px; display: flex; align-items: center; gap: 22px; font-size: 42px; width: max-content; }
+  .kick .rule { width: 64px; height: 8px; background: var(--accent); flex: none; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .word { position: absolute; left: 90px; top: 190px; color: var(--accent); text-shadow: 0 0 3px rgba(0,0,0,0.45), 0 0 40px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 96px color-mix(in srgb, var(--accent) 22%, transparent); transform-origin: 0% 60%; }
+  .sub { position: absolute; left: 96px; top: 480px; font-size: 44px; }
+  #seam { position: absolute; left: 0; top: 0; width: 8px; height: 1080px; margin-left: -4px; background: {{ink}}; box-shadow: 0 0 24px rgba(255,255,255,0.5); }
+  #chart { position: absolute; left: 0; top: 0; overflow: visible; }
+  #bub { position: absolute; left: 730px; top: 700px; width: 0; height: 0; }
+  #bsvg { position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; overflow: visible; }
+  #title { position: absolute; left: 0; top: 520px; width: 2160px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; }
+  #tline { width: 720px; height: 16px; margin-top: 34px; display: flex; }
+  #tline i { flex: 1; } #tline i:first-child { background: {{left_color}}; } #tline i:last-child { background: {{right_color}}; }
+  .line { display: block; width: max-content; }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-motion-blur="on" data-motion-blur-events="on" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="{{width}}" data-height="{{height}}">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="stage">
+      <div class="paper" data-layout-ignore><svg width="2160" height="1080" viewBox="0 0 2160 1080"><defs>
+  <filter id="crumple" x="0" y="0" width="2160" height="1080" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.0028 0.0042" numOctaves="4" seed="{{seed}}" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="9" diffuseConstant="1" lighting-color="#ffffff" result="lit"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0 0 0 0" result="gg"/>
+    <feComposite in="gg" in2="lit" operator="arithmetic" k1="0" k2="0.12" k3="1" k4="-0.06" result="mix"/>
+    <feColorMatrix in="mix" type="matrix" values="0.15 0 0 0 -0.045  0.15 0 0 0 -0.045  0.155 0 0 0 -0.043  0 0 0 0 1"/>
+  </filter>
+  <radialGradient id="vig" cx="50%" cy="48%" r="72%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.78"/></radialGradient>
+</defs><rect width="2160" height="1080" fill="{{bg}}"/><rect width="2160" height="1080" filter="url(#crumple)" opacity="{{texture}}"/><rect width="2160" height="1080" fill="url(#vig)"/></svg></div>
+
+      <div id="pL" class="panel">
+        <div class="tint" data-layout-ignore style="background: radial-gradient(ellipse 560px 460px at 62% 45%, color-mix(in srgb, {{left_color}} 13%, transparent), transparent 72%);"></div>
+        <svg id="chart" width="1080" height="1080" viewBox="0 0 1080 1080" data-layout-ignore>
+          <defs>
+            <linearGradient id="afill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{left_color}}" stop-opacity="0.38"/><stop offset="1" stop-color="{{left_color}}" stop-opacity="0"/></linearGradient>
+            <linearGradient id="afade" x1="0" y1="0" x2="1" y2="0"><stop offset="0.7" stop-color="#fff"/><stop offset="0.93" stop-color="#000"/></linearGradient><mask id="amask" maskUnits="userSpaceOnUse" x="0" y="-400" width="1080" height="1600"><rect x="0" y="-400" width="1080" height="1600" fill="url(#afade)"/></mask>
+            <clipPath id="aclip"><rect id="arect" x="0" y="-400" width="0" height="1600"/></clipPath>
+            <filter id="hglow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="lglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g mask="url(#amask)"><path id="area" fill="url(#afill)" clip-path="url(#aclip)"/></g>
+          <path id="pline" fill="none" stroke="{{left_color}}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" filter="url(#lglow)"/>
+          <g id="head" filter="url(#hglow)"><circle r="16" fill="#ffffff"/><circle r="10" fill="{{left_color}}"/></g>
+        </svg>
+        <div id="kL" class="kick lab"><i class="rule" data-layout-ignore></i><span id="kLt">{{left_kicker}}</span></div>
+        <div id="wL" class="word disp">{{left_word}}</div>
+        <div id="sL" class="sub lab"></div>
+      </div>
+
+      <div id="pR" class="panel">
+        <div class="paper" data-layout-ignore style="left:-1080px"><svg width="2160" height="1080" viewBox="0 0 2160 1080"><rect width="2160" height="1080" fill="{{bg}}"/><rect width="2160" height="1080" filter="url(#crumple)" opacity="{{texture}}"/><rect width="2160" height="1080" fill="url(#vig)"/></svg></div>
+        <div class="tint" data-layout-ignore style="background: radial-gradient(ellipse 560px 460px at 62% 58%, color-mix(in srgb, {{right_color}} 15%, transparent), transparent 72%);"></div>
+        <div id="bub" data-layout-ignore><div id="bwob">
+          <svg id="bsvg" viewBox="-300 -300 600 600">
+            <defs>
+              <radialGradient id="bfill" cx="0.5" cy="0.5" r="0.5" fx="0.42" fy="0.38"><stop offset="0" stop-color="#ffffff" stop-opacity="0.015"/><stop offset="0.72" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.93" stop-color="#cfe6ff" stop-opacity="0.18"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.42"/></radialGradient>
+              <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+              <filter id="soft2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+            </defs>
+            <circle id="bworld" cx="0" cy="0" r="230" fill="{{world}}" opacity="0"/>
+            <circle cx="0" cy="0" r="230" fill="url(#bfill)"/>
+            <g id="irid" filter="url(#soft)" opacity="0.85"></g>
+            <circle id="brim" cx="0" cy="0" r="230" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3"/>
+            <g id="spec" filter="url(#soft2)"></g>
+            
+          </svg>
+        </div></div>
+        <div id="kR" class="kick lab"><i class="rule" data-layout-ignore></i><span id="kRt"></span></div>
+        <div id="wR" class="word disp">{{right_word}}</div>
+        <div id="seam" data-layout-ignore></div>
+      </div>
+      <div id="title" data-layout-allow-overlap>
+        <div id="tstack"></div>
+        <div id="tline" data-layout-ignore><i></i><i></i></div>
+      </div>
+
+    </div>
+  </div>
+  <div id="src"><span id="s_title">{{title}}</span><span id="s_sub">{{left_sub}}</span><span id="s_rk">{{right_kicker}}</span></div>
+</div>
+<script>
+  const D = Number("{{duration}}");
+  const W = Number("{{width}}") || 2160, H = Number("{{height}}") || 1080, S = Math.min(W / 2160, H / 1080);
+  gsap.set("#stage", { scale: S, x: (W - 2160 * S) / 2, y: (H - 1080 * S) / 2 });
+  const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+  const list = (v) => String(v).split(",").map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => isFinite(n));
+  const src = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() : ""; };
+  function splitChars(el) {
+    const t = el.textContent; el.textContent = ""; const out = [];
+    for (const c of Array.from(t)) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? " " : c; el.appendChild(s); out.push(s); }
+    return out;
+  }
+  function words(host, text) {
+    const out = [];
+    text.split(/\s+/).filter(Boolean).forEach((w, i) => { if (i > 0) host.appendChild(document.createTextNode(" ")); const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w; host.appendChild(sp); splitChars(sp); out.push(sp); });
+    return out;
+  }
+  function wordTimes(n, given, first, gap) { const out = []; let last = first - gap; for (let i = 0; i < n; i++) { const t = i < given.length ? given[i] : last + gap; out.push(t); last = t; } return out; }
+  function fitLine(ln, maxW, maxF) { ln.style.fontSize = maxF + "px"; const w = ln.offsetWidth; if (w > maxW) ln.style.fontSize = (maxF * maxW / w) + "px"; }
+  function land(tl, w, t, big) {
+    const chs = w.querySelectorAll(".ch"); const n = chs.length; const t0 = Math.max(0, t - 0.05);
+    tl.fromTo(chs, { opacity: 0, y: 30, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power3.out", stagger: Math.min(0.03, 0.16 / Math.max(1, n)) }, t0);
+    if (big) tl.fromTo(w, { scale: 1.16 }, { scale: 1, duration: 0.45, ease: "back.out(1.4)" }, t0);
+  }
+  function typeOn(tl, chs, t, total) { tl.fromTo(chs, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.12, stagger: Math.min(0.025, total / Math.max(1, chs.length)), ease: "none" }, t); }
+
+  // ---- left: rising line that keeps climbing out of the top ----
+  const N = 90, pts = [];
+  for (let i = 0; i <= N; i++) { const x = i / N; const y = 0.04 + 0.1 * x + 0.92 * (Math.exp(4.3 * x) - 1) / (Math.exp(4.3) - 1) + 0.004 * Math.sin(i * 0.35) * (1 - x); pts.push([70 + x * 930, 980 - y * 1110]); }
+  const dLine = "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+  const pline = document.getElementById("pline"); pline.setAttribute("d", dLine);
+  document.getElementById("area").setAttribute("d", dLine + " L1000 1080 L70 1080 Z");
+  const L = pline.getTotalLength(); pline.style.strokeDasharray = L + " " + (L + 10);
+  const head = document.getElementById("head"), arect = document.getElementById("arect");
+  const prog = { p: 0 };
+  function drawTo() { const p = Math.max(0, Math.min(1, prog.p)); pline.style.strokeDashoffset = (L * (1 - p)).toFixed(2); const pt = pline.getPointAtLength(L * p); head.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")"); head.style.opacity = p > 0.002 ? "1" : "0"; arect.setAttribute("width", pt.x.toFixed(1)); }
+  drawTo();
+  // ---- bubble ----
+  const ns = "http://www.w3.org/2000/svg", R = 230;
+  const arc = (r, a0, a1) => { const p = (a) => [(r * Math.cos(a * Math.PI / 180)).toFixed(1), (r * Math.sin(a * Math.PI / 180)).toFixed(1)]; const s = p(a0), e = p(a1); return "M" + s[0] + " " + s[1] + " A" + r + " " + r + " 0 0 1 " + e[0] + " " + e[1]; };
+  [["#7fd4ff", 0.55, 200, 280, 16], ["#ff7ad9", 0.4, 290, 350, 12], ["#ffe48a", 0.38, 20, 85, 12], ["#8cffc7", 0.32, 110, 170, 10], ["#b18cff", 0.35, 150, 205, 12]].forEach(([c, o, a0, a1, w]) => { const p = document.createElementNS(ns, "path"); p.setAttribute("d", arc(R - 10, a0, a1)); p.setAttribute("fill", "none"); p.setAttribute("stroke", c); p.setAttribute("stroke-opacity", o); p.setAttribute("stroke-width", w); p.setAttribute("stroke-linecap", "round"); document.getElementById("irid").appendChild(p); });
+  { const spec = document.getElementById("spec");
+    const e1 = document.createElementNS(ns, "ellipse"); e1.setAttribute("cx", -R * 0.45); e1.setAttribute("cy", -R * 0.52); e1.setAttribute("rx", R * 0.25); e1.setAttribute("ry", R * 0.1); e1.setAttribute("transform", "rotate(-38 " + (-R * 0.45) + " " + (-R * 0.52) + ")"); e1.setAttribute("fill", "#ffffff"); e1.setAttribute("fill-opacity", "0.85"); spec.appendChild(e1);
+    const a2 = document.createElementNS(ns, "path"); a2.setAttribute("d", arc(R * 0.86, 20, 70)); a2.setAttribute("fill", "none"); a2.setAttribute("stroke", "#ffffff"); a2.setAttribute("stroke-opacity", "0.45"); a2.setAttribute("stroke-width", "6"); a2.setAttribute("stroke-linecap", "round"); spec.appendChild(a2); }
+
+  // ---- text ----
+  const kLc = splitChars(document.getElementById("kLt"));
+  const kR = document.getElementById("kRt"); kR.textContent = ""; const kRw = words(kR, src("s_rk"));
+  const wL = document.getElementById("wL"), wR = document.getElementById("wR");
+  const wLc = splitChars(wL), wRc = splitChars(wR);
+  const sL = document.getElementById("sL"); const sLw = words(sL, src("s_sub"));
+  const tstack = document.getElementById("tstack"); const tLines = [];
+  src("s_title").split("|").map(s => s.trim()).filter(Boolean).forEach(t => { const ln = document.createElement("div"); ln.id = "tl" + tLines.length; ln.className = "line disp glow"; ln.textContent = t; tstack.appendChild(ln); splitChars(ln); tLines.push(ln); });
+  tstack.style.display = "flex"; tstack.style.flexDirection = "column"; tstack.style.alignItems = "center";
+  function fitAll() {
+    fitLine(wL, 900, num("{{word_size}}", 250)); fitLine(wR, 900, num("{{word_size}}", 250));
+    fitLine(document.getElementById("kL"), 900, 42); fitLine(document.getElementById("kR"), 900, 42); fitLine(sL, 890, 44);
+    tLines.forEach((ln, i) => fitLine(ln, 1800, num("{{title_max}}", 250) * (i === tLines.length - 1 ? 1 : 0.8)));
+  }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  const tl = gsap.timeline({ paused: true });
+  const tSplit = num("{{t_split}}", 3.58), tEnd = num("{{t_end}}", 5.8), tW = num("{{t_left_word}}", 1.9);
+  // act 1: the growth story fills the frame (left panel centred), the line climbs
+  gsap.set("#pL", { x: 540 }); gsap.set("#pR", { x: 1080 });
+  tl.fromTo("#pL .tint", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.inOut" }, 0);
+  tl.fromTo("#kL .rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.4, ease: "expo.out" }, num("{{t_left_kicker}}", 0.1));
+  typeOn(tl, kLc, num("{{t_left_kicker}}", 0.1) + 0.05, 0.6);
+  tl.fromTo(prog, { p: 0 }, { p: 0.82, duration: Math.max(0.2, tW - 0.15), ease: "power2.in", onUpdate: drawTo }, 0.15);
+  tl.fromTo(prog, { p: 0.82 }, { p: 1, duration: Math.max(0.2, num("{{t_draw_end}}", 3.5) - tW), ease: "power1.out", onUpdate: drawTo, immediateRender: false }, tW);
+  // EXPLODE?: whole word blurs in and lands on a long tail, then holds dead still
+  tl.fromTo(wL, { opacity: 0, filter: "blur(10px)", scale: 1.3 }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "none" }, tW - 0.08);
+  tl.to(wL, { scale: 1, duration: 0.55, ease: "expo.out" }, tW - 0.08);
+  tl.fromTo("#pL", { y: 0 }, { y: 9, duration: 0.04, yoyo: true, repeat: 3, ease: "none", immediateRender: false }, tW);
+  // sub line: per word grey -> ink, no movement
+  const subT = wordTimes(sLw.length, list("{{left_sub_times}}"), tW + 0.36, 0.2);
+  sLw.forEach((w, i) => { tl.set(w, { opacity: 0 }, 0); tl.fromTo(w, { opacity: 1, color: "#8d8d88" }, { color: "{{ink}}", duration: 0.12, ease: "none", immediateRender: false }, subT[i] - 0.03); });
+  // act 2: "or" splits the frame; BUBBLE? is carried in on its panel, the bubble inflates
+  tl.to("#pL", { x: 0, duration: 0.5, ease: "power2.inOut" }, tSplit);
+  tl.to("#pR", { x: 0, duration: 0.5, ease: "power2.inOut" }, tSplit);
+  tl.set(wR, { opacity: 0 }, 0); tl.set(wR, { opacity: 1 }, Math.max(0, tSplit - 0.12));
+  tl.fromTo("#kR .rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.4, ease: "expo.out" }, tSplit + 0.3);
+  wordTimes(kRw.length, list("{{right_kicker_times}}"), tSplit + 0.6, 0.2).forEach((t, i) => typeOn(tl, kRw[i].querySelectorAll(".ch"), t - 0.03, 0.12));
+  const tGrow = Math.max(tSplit + 0.6, tEnd - 0.42);
+  tl.fromTo("#bub", { scale: 0.2 }, { scale: 1, duration: Math.max(0.3, tGrow - tSplit - 0.2), ease: "power1.in" }, tSplit + 0.2);
+  const wob = { t: 0 }, bw = document.getElementById("bwob");
+  tl.fromTo(wob, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => { const t = wob.t; const amp = (t > tGrow ? 0 : 0.025 + (t > num("{{t_rim}}", 5.48) ? 0.035 : 0)); const a = amp * Math.sin(t * Math.PI * 2 * 1.8); gsap.set(bw, { scaleX: 1 + a, scaleY: 1 - a * 0.9, rotation: t > tGrow ? 0 : 3 * Math.sin(t * Math.PI * 2 * 0.7) }); } }, 0);
+  tl.fromTo("#irid", { rotation: 0, svgOrigin: "0 0" }, { rotation: 60, svgOrigin: "0 0", duration: D, ease: "none" }, 0);
+  tl.to("#brim", { attr: { stroke: "{{right_color}}", "stroke-opacity": 1, "stroke-width": 7 }, duration: 0.15, ease: "power2.inOut" }, num("{{t_rim}}", 5.48));
+  // act 3, "object becomes the world": the bubble inflates past the frame on "bubble?", everything around it
+  // blurs out, and its inside is the end card. The title blurs in while the bubble is still growing.
+  tl.set(["#pR"], { overflow: "visible" }, tGrow);
+  tl.to("#bworld", { attr: { opacity: 1 }, duration: 0.2, ease: "power2.inOut" }, tGrow);
+  tl.to("#bub", { scale: 10, duration: tEnd - tGrow, ease: "power2.in" }, tGrow);
+  tl.to(["#pL", "#pR > .paper", "#pR > .tint", "#kR", "#wR", "#seam"], { filter: "blur(15px)", opacity: 0, duration: 0.3, ease: "power3.in" }, tGrow);
+  tLines.forEach((ln, i) => tl.fromTo(ln, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "none" }, tEnd - 0.16 + i * 0.08));
+  tl.fromTo("#tline", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "expo.out" }, tEnd);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

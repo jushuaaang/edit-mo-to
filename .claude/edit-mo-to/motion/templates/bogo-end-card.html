@@ -1,0 +1,278 @@
+<!--defaults {"logo": "", "logo_text": "HEADLIGHT GLARE", "logo_text2": "GLASSES", "logo_mode": "auto-white", "tag_line1": "CHRISTMAS", "tag_line2": "SALE", "headline1": "BUY 1,", "headline2": "GET 1 FREE", "sub_bar": "GLARESHIELD TECHNOLOGY", "feat1": "FITS OVER GLASSES", "feat2": "BLOCKS LED GLARE", "cta": "SHOP NOW", "image": "", "pair_count": "2", "pair_badge": "2 PAIRS INCLUDED", "mirror_second": "1", "bg": "#080B11", "bg2": "#121722", "accent": "#F5C518", "accent2": "#FFD94A", "fg": "#FFFFFF", "ink": "#0A0C10", "tag_bg": "#0E121B", "font": "Barlow Condensed", "font_ui": "Montserrat", "outro": "none", "duration": 3.2} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,700;0,800;0,900;1,800;1,900&family={{font_ui}}:wght@700;800;900&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: {{bg}}; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: {{bg}}; font-family: "{{font}}", sans-serif; color: {{fg}}; }
+  #backdrop { position: absolute; inset: 0; overflow: hidden; background:
+    radial-gradient(ellipse 920px 620px at 50% 66%, rgba(245,197,24,0.22) 0%, rgba(245,197,24,0.06) 46%, rgba(8,11,17,0) 76%),
+    radial-gradient(ellipse 680px 440px at 50% 18%, rgba(245,197,24,0.12) 0%, rgba(8,11,17,0) 72%),
+    linear-gradient(180deg, {{bg}} 0%, {{bg2}} 56%, {{bg}} 100%); }
+  #bgSvg, #stage { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #logoWrap { position: absolute; left: 50%; top: 68px; width: 640px; height: 144px; display: flex; align-items: center; justify-content: center; }
+  #logoPlate { display: inline-flex; align-items: center; justify-content: center; border-radius: 26px; max-width: 620px; max-height: 140px; }
+  #logoPlate.pill { background: #FFFFFF; padding: 14px 32px; border: 3px solid {{accent}}; }
+  #logoImg, #logoCanvas { display: block; max-width: 560px; max-height: 128px; width: auto; height: auto; object-fit: contain; }
+  #logoFallback { display: none; text-align: center; line-height: 0.96; font-family: "{{font_ui}}", sans-serif; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+  #logoFallback .t1 { display: block; font-size: 46px; color: {{accent}}; }
+  #logoFallback .t2 { display: block; font-size: 52px; color: {{fg}}; }
+  #tagWrap { position: absolute; left: 50%; top: 238px; width: 640px; height: 204px; display: flex; align-items: center; justify-content: center; }
+  #tagInner { position: relative; width: 600px; height: 194px; display: flex; align-items: center; justify-content: center; }
+  #tagSvg { position: absolute; inset: 0; width: 600px; height: 194px; overflow: visible; }
+  #tagText { position: relative; z-index: 2; padding-right: 46px; text-align: center; line-height: 0.88; text-transform: uppercase; font-style: italic; font-weight: 900; }
+  #tag1 { display: block; font-size: 74px; color: {{fg}}; letter-spacing: 0.02em; white-space: nowrap; }
+  #tag2 { display: block; font-size: 86px; color: {{accent}}; letter-spacing: 0.04em; white-space: nowrap; }
+  #headWrap { position: absolute; left: 0; top: 472px; width: 1080px; text-align: center; }
+  #headline { display: inline-flex; align-items: baseline; justify-content: center; gap: 22px; font-size: 132px; font-weight: 900; line-height: 0.95; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; }
+  #h1 { color: {{fg}}; } #h2 { color: {{accent}}; }
+  #subWrap { position: absolute; left: 0; top: 626px; width: 1080px; height: 92px; display: flex; align-items: center; justify-content: center; }
+  #subRow { display: inline-flex; align-items: center; justify-content: center; gap: 14px; }
+  .slashes { display: inline-flex; gap: 9px; height: 82px; align-items: center; }
+  .slash { width: 10px; height: 76px; background: {{accent}}; transform: skewX(-18deg); }
+  #subPill { height: 82px; padding: 0 46px; background: linear-gradient(90deg, {{accent}} 0%, {{accent2}} 50%, {{accent}} 100%); clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%); display: inline-flex; align-items: center; justify-content: center; max-width: 870px; }
+  #subTxt { font-family: "{{font_ui}}", sans-serif; font-size: 42px; font-weight: 900; color: {{ink}}; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
+  #featWrap { position: absolute; left: 54px; top: 752px; width: 972px; height: 112px; display: flex; align-items: center; justify-content: center; }
+  #featRow { display: flex; align-items: center; justify-content: center; width: 100%; gap: 28px; }
+  .feat { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 18px; min-width: 0; }
+  .featIcon { flex: 0 0 auto; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; }
+  .featTxt { font-family: "{{font_ui}}", sans-serif; font-size: 31px; font-weight: 800; color: {{fg}}; text-transform: uppercase; line-height: 1.15; letter-spacing: 0.02em; text-align: left; }
+  #featDiv { flex: 0 0 2px; width: 2px; height: 72px; background: rgba(245,197,24,0.48); }
+  #heroWrap { position: absolute; left: 0; top: 892px; width: 1080px; height: 688px; }
+  #heroInner { position: relative; width: 100%; height: 100%; }
+  #podiumSvg { position: absolute; left: 0; top: 0; width: 1080px; height: 688px; }
+  #pair2Box { position: absolute; left: 310px; top: 24px; width: 670px; height: 332px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+  #pair1Box { position: absolute; left: 84px; top: 204px; width: 790px; height: 372px; display: flex; align-items: center; justify-content: center; z-index: 3; }
+  #pair1Box.single { left: 100px; top: 130px; width: 880px; height: 430px; }
+  .prodImg { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .prodBgp { width: 100%; height: 100%; background: center / contain no-repeat; }
+  #bogoBadge { position: absolute; left: 50%; top: 586px; z-index: 4; height: 68px; padding: 0 34px; border-radius: 999px; background: {{accent}}; border: 4px solid {{bg}}; display: flex; align-items: center; justify-content: center; }
+  #bogoBadgeTxt { font-family: "{{font_ui}}", sans-serif; font-size: 32px; font-weight: 900; color: {{ink}}; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
+  #ctaWrap { position: absolute; left: 0; top: 1624px; width: 1080px; height: 156px; display: flex; align-items: center; justify-content: center; }
+  #ctaBtn { position: relative; min-width: 650px; max-width: 920px; height: 142px; padding: 0 72px; border-radius: 999px; overflow: hidden; background: linear-gradient(180deg, {{accent2}} 0%, {{accent}} 100%); border: 3px solid rgba(255,255,255,0.35); display: inline-flex; align-items: center; justify-content: center; }
+  #ctaShine { position: absolute; top: -20%; left: 0; width: 30%; height: 140%; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%); pointer-events: none; }
+  #ctaTxt { position: relative; z-index: 2; font-family: "{{font}}", sans-serif; font-size: 86px; font-weight: 900; color: {{ink}}; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="bgClip" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="backdrop">
+      <svg id="bgSvg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+        <defs>
+          <radialGradient id="gGlow" cx="50%" cy="66%" r="48%"><stop offset="0%" stop-color="{{accent}}" stop-opacity="0.32" /><stop offset="48%" stop-color="{{accent}}" stop-opacity="0.10" /><stop offset="100%" stop-color="{{bg}}" stop-opacity="0" /></radialGradient>
+          <linearGradient id="gBeam" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09" /><stop offset="50%" stop-color="{{accent}}" stop-opacity="0.12" /><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" /></linearGradient>
+          <linearGradient id="gArc" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="{{accent}}" stop-opacity="0" /><stop offset="50%" stop-color="{{accent}}" stop-opacity="0.72" /><stop offset="100%" stop-color="{{accent}}" stop-opacity="0" /></linearGradient>
+          <radialGradient id="bkGold"><stop offset="0%" stop-color="{{accent}}" stop-opacity="0.55" /><stop offset="55%" stop-color="{{accent}}" stop-opacity="0.22" /><stop offset="100%" stop-color="{{accent}}" stop-opacity="0" /></radialGradient>
+          <radialGradient id="bkWht"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52" /><stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.16" /><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" /></radialGradient>
+        </defs>
+        <path d="M-80 280 L340 -60 L480 -60 L-80 430 Z" fill="url(#gBeam)" />
+        <path d="M740 -40 L1140 420 L1140 580 L620 -40 Z" fill="url(#gBeam)" />
+        <path d="M-60 1240 Q540 1090 1140 1240 L1140 1920 L-60 1920 Z" fill="#06080D" opacity="0.78" />
+        <path d="M-40 1242 Q540 1092 1120 1242" fill="none" stroke="url(#gArc)" stroke-width="4" />
+        <ellipse cx="540" cy="1290" rx="460" ry="260" fill="url(#gGlow)" id="heroAura" />
+        <g id="bokehLayer">
+          <circle class="bk" cx="122" cy="180" r="34" fill="url(#bkGold)" /><circle class="bk" cx="954" cy="148" r="44" fill="url(#bkGold)" />
+          <circle class="bk" cx="86" cy="410" r="18" fill="url(#bkWht)" /><circle class="bk" cx="988" cy="392" r="22" fill="url(#bkWht)" />
+          <circle class="bk" cx="152" cy="960" r="56" fill="url(#bkGold)" /><circle class="bk" cx="932" cy="1010" r="68" fill="url(#bkGold)" />
+          <circle class="bk" cx="190" cy="1120" r="26" fill="url(#bkWht)" /><circle class="bk" cx="892" cy="1160" r="28" fill="url(#bkWht)" />
+          <circle class="bk" cx="110" cy="1460" r="46" fill="url(#bkGold)" /><circle class="bk" cx="964" cy="1490" r="40" fill="url(#bkGold)" />
+          <circle class="bk" cx="264" cy="1540" r="20" fill="url(#bkWht)" /><circle class="bk" cx="814" cy="1555" r="22" fill="url(#bkWht)" />
+          <circle cx="72" cy="92" r="4" fill="#FFFFFF" opacity="0.34" /><circle cx="144" cy="128" r="3" fill="#FFFFFF" opacity="0.28" />
+          <circle cx="64" cy="240" r="5" fill="#FFFFFF" opacity="0.26" /><circle cx="188" cy="296" r="3.5" fill="#FFFFFF" opacity="0.24" />
+          <circle cx="942" cy="86" r="4.5" fill="#FFFFFF" opacity="0.32" /><circle cx="1012" cy="214" r="3.5" fill="#FFFFFF" opacity="0.28" />
+          <circle cx="916" cy="288" r="3" fill="#FFFFFF" opacity="0.22" /><circle cx="84" cy="1310" r="4.5" fill="#FFFFFF" opacity="0.30" />
+          <circle cx="136" cy="1390" r="3" fill="#FFFFFF" opacity="0.25" /><circle cx="984" cy="1340" r="5" fill="#FFFFFF" opacity="0.28" />
+          <circle cx="928" cy="1410" r="3.5" fill="#FFFFFF" opacity="0.24" /><circle cx="98" cy="1660" r="4" fill="#FFFFFF" opacity="0.22" />
+          <circle cx="982" cy="1685" r="4.5" fill="#FFFFFF" opacity="0.22" />
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div id="fgClip" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="1">
+    <div id="stage">
+      <div id="logoWrap"><div id="logoPlate"><img id="logoImg" src="{{logo}}" alt="" /><canvas id="logoCanvas" style="display:none;"></canvas><div id="logoFallback"><span class="t1">{{logo_text}}</span><span class="t2">{{logo_text2}}</span></div></div></div>
+      <div id="tagWrap"><div id="tagInner">
+        <svg id="tagSvg" viewBox="0 0 600 194" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <path d="M538 82 Q608 32 652 -24" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="4" stroke-linecap="round" />
+          <path d="M36 10 L474 10 Q494 10 510 24 L574 80 Q588 92 574 106 L510 170 Q494 184 474 184 L36 184 Q14 184 14 162 L14 32 Q14 10 36 10 Z" fill="{{tag_bg}}" stroke="{{accent}}" stroke-width="6" />
+          <path d="M40 20 L470 20 Q487 20 500 32 L560 84 Q570 93 560 102 L500 162 Q487 174 470 174 L40 174 Q24 174 24 158 L24 36 Q24 20 40 20 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+          <circle cx="526" cy="95" r="14" fill="{{bg}}" stroke="{{accent}}" stroke-width="5" />
+        </svg>
+        <div id="tagText"><span id="tag1">{{tag_line1}}</span><span id="tag2">{{tag_line2}}</span></div>
+      </div></div>
+      <div id="headWrap"><div id="headline"><span id="h1">{{headline1}}</span><span id="h2">{{headline2}}</span></div></div>
+      <div id="subWrap"><div id="subRow">
+        <div class="slashes" data-layout-ignore><i class="slash"></i><i class="slash"></i></div>
+        <div id="subPill"><span id="subTxt">{{sub_bar}}</span></div>
+        <div class="slashes" data-layout-ignore><i class="slash"></i><i class="slash"></i></div>
+      </div></div>
+      <div id="featWrap"><div id="featRow">
+        <div class="feat" id="feat1">
+          <div class="featIcon" data-layout-ignore><svg viewBox="0 0 64 64" width="60" height="60" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="21" width="24" height="20" rx="6" stroke="{{accent}}" stroke-width="4.2" fill="rgba(245,197,24,0.14)" /><rect x="36" y="21" width="24" height="20" rx="6" stroke="{{accent}}" stroke-width="4.2" fill="rgba(245,197,24,0.14)" /><path d="M28 29 Q32 25 36 29" stroke="{{accent}}" stroke-width="4.2" stroke-linecap="round" /><path d="M4 27 L10 14 M60 27 L54 14" stroke="{{accent}}" stroke-width="3.6" stroke-linecap="round" /><path d="M12 49 L22 55 L52 49" stroke="{{accent}}" stroke-width="3.2" stroke-linecap="round" opacity="0.7" /></svg></div>
+          <div class="featTxt" id="featTxt1">{{feat1}}</div>
+        </div>
+        <div id="featDiv" data-layout-ignore></div>
+        <div class="feat" id="feat2">
+          <div class="featIcon" data-layout-ignore><svg viewBox="0 0 64 64" width="58" height="58" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 6 L54 15 V31 C54 45.5 44.5 54.5 32 59 C19.5 54.5 10 45.5 10 31 V15 L32 6 Z" stroke="{{accent}}" stroke-width="4.2" fill="rgba(245,197,24,0.14)" stroke-linejoin="round" /><path d="M22 33 L29 40 L44 24" stroke="{{accent}}" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+          <div class="featTxt" id="featTxt2">{{feat2}}</div>
+        </div>
+      </div></div>
+      <div id="heroWrap"><div id="heroInner">
+        <svg id="podiumSvg" viewBox="0 0 1080 688" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+          <defs>
+            <radialGradient id="stageLit" cx="50%" cy="54%" r="48%"><stop offset="0%" stop-color="{{accent}}" stop-opacity="0.52" /><stop offset="46%" stop-color="{{accent}}" stop-opacity="0.18" /><stop offset="100%" stop-color="{{bg}}" stop-opacity="0" /></radialGradient>
+            <radialGradient id="floorDisc" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="{{accent}}" stop-opacity="0.28" /><stop offset="65%" stop-color="{{accent}}" stop-opacity="0.06" /><stop offset="100%" stop-color="{{bg}}" stop-opacity="0" /></radialGradient>
+          </defs>
+          <ellipse cx="530" cy="355" rx="460" ry="235" fill="url(#stageLit)" />
+          <ellipse cx="530" cy="596" rx="410" ry="44" fill="url(#floorDisc)" />
+          <ellipse cx="530" cy="596" rx="340" ry="18" fill="#040508" opacity="0.72" />
+        </svg>
+        <div id="pair2Box"><div id="p2" class="prodBgp"></div></div>
+        <div id="pair1Box"><img id="p1" class="prodImg" src="{{image}}" alt="" /></div>
+        <div id="bogoBadge"><span id="bogoBadgeTxt">{{pair_badge}}</span></div>
+      </div></div>
+      <div id="ctaWrap"><div id="ctaBtn"><div id="ctaShine" data-layout-ignore></div><span id="ctaTxt">{{cta}}</span></div></div>
+    </div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}"), PAIR_COUNT = "{{pair_count}}" === "1" ? 1 : 2, MIRROR2 = "{{mirror_second}}" === "1";
+  const LOGO_MODE = "{{logo_mode}}", OUTRO = "{{outro}}", PAIR_BADGE = "{{pair_badge}}".trim();
+  const $ = (id) => document.getElementById(id);
+
+  const FALLBACK_GLASSES = '<svg viewBox="0 0 420 155" width="92%" height="92%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="yl" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFE468"/><stop offset="55%" stop-color="#F5B800"/><stop offset="100%" stop-color="#A86E00"/></linearGradient></defs><path d="M18 32 Q210 6 402 32 L396 58 Q210 38 24 58 Z" fill="#14161B" stroke="#2D3340" stroke-width="3"/><path d="M32 42 H188 Q192 134 114 140 Q34 140 32 42 Z" fill="url(#yl)" stroke="#14161B" stroke-width="14"/><path d="M232 42 H388 Q386 140 306 140 Q228 134 232 42 Z" fill="url(#yl)" stroke="#14161B" stroke-width="14"/><path d="M186 52 Q210 40 234 52" fill="none" stroke="#14161B" stroke-width="14" stroke-linecap="round"/><path d="M48 76 Q106 58 172 86" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="5" stroke-linecap="round"/><path d="M248 76 Q306 58 372 86" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="5" stroke-linecap="round"/></svg>';
+
+  const logoImg = $("logoImg"), logoCanvas = $("logoCanvas"), logoPlate = $("logoPlate"), logoFallback = $("logoFallback");
+  const LOGO_SRC = logoImg.getAttribute("src");
+  function processLogo(im) {
+    if (!im.naturalWidth || !im.naturalHeight) return;
+    if (LOGO_MODE === "pill") { logoPlate.classList.add("pill"); return; }
+    if (LOGO_MODE === "none") return;
+    try {
+      const w = im.naturalWidth, h = im.naturalHeight;
+      logoCanvas.width = w; logoCanvas.height = h;
+      const ctx = logoCanvas.getContext("2d"); ctx.drawImage(im, 0, 0, w, h);
+      const id = ctx.getImageData(0, 0, w, h), d = id.data;
+      let changed = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 8) continue;
+        const r = d[i], g = d[i + 1], b = d[i + 2], maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+        const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+        if (sat < 0.25 && maxC < 120) {
+          const v = Math.round(255 - (maxC / 120) * 35);
+          d[i] = v; d[i + 1] = v; d[i + 2] = v; changed++;
+        }
+      }
+      if (changed > 50) { ctx.putImageData(id, 0, 0); logoImg.style.display = "none"; logoCanvas.style.display = "block"; }
+    } catch (e) { logoPlate.classList.add("pill"); }
+  }
+  if (!LOGO_SRC) { logoImg.style.display = "none"; logoFallback.style.display = "block"; }
+  else if (logoImg.complete && logoImg.naturalWidth) processLogo(logoImg);
+  else logoImg.addEventListener("load", () => processLogo(logoImg));
+
+  const p1 = $("p1"), p2 = $("p2"), pair1Box = $("pair1Box"), pair2Box = $("pair2Box"), bogoBadge = $("bogoBadge");
+  const PROD_SRC = p1.getAttribute("src");
+  if (PAIR_COUNT === 1) { pair2Box.style.display = "none"; bogoBadge.style.display = "none"; pair1Box.classList.add("single"); }
+  else if (!PAIR_BADGE) { bogoBadge.style.display = "none"; }
+
+  if (!PROD_SRC) {
+    const d1 = document.createElement("div"); d1.id = "p1"; d1.className = "prodImg";
+    d1.style.cssText = "display:flex;align-items:center;justify-content:center;"; d1.innerHTML = FALLBACK_GLASSES;
+    p1.replaceWith(d1);
+    p2.style.cssText = "display:flex;align-items:center;justify-content:center;"; p2.innerHTML = FALLBACK_GLASSES;
+  } else { p2.style.backgroundImage = `url("${PROD_SRC}")`; }
+
+  function trimProduct(im) {
+    try {
+      const n = 256, c = document.createElement("canvas"); c.width = n; c.height = n;
+      const g = c.getContext("2d"); g.drawImage(im, 0, 0, n, n);
+      const a = g.getImageData(0, 0, n, n).data;
+      let x0 = n, y0 = n, x1 = -1, y1 = -1;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (a[(y * n + x) * 4 + 3] > 18) {
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      if (x1 < 0) return;
+      const pc = (v) => (v * 100 / n).toFixed(2) + "%";
+      im.style.objectViewBox = `inset(${pc(y0)} ${pc(n - 1 - x1)} ${pc(n - 1 - y1)} ${pc(x0)})`;
+      if (PAIR_COUNT === 2) {
+        const W = im.naturalWidth, H = im.naturalHeight;
+        const bx = x0 / n * W, by = y0 / n * H, bw = (x1 + 1 - x0) / n * W, bh = (y1 + 1 - y0) / n * H;
+        const w = p2.offsetWidth, h = p2.offsetHeight, f = Math.min(w / bw, h / bh);
+        p2.style.backgroundSize = `${W * f}px ${H * f}px`;
+        p2.style.backgroundPosition = `${(w - bw * f) / 2 - bx * f}px ${(h - bh * f) / 2 - by * f}px`;
+      }
+    } catch (e) {}
+  }
+  if (PROD_SRC && p1.tagName === "IMG") {
+    if (p1.complete && p1.naturalWidth) trimProduct(p1);
+    else p1.addEventListener("load", () => trimProduct(p1));
+  }
+
+  // Transform-independent auto-fit (uses layout scrollWidth/scrollHeight, safe even while timeline sits at t=0)
+  function fitW(el, maxW) {
+    if (!el || !el.textContent.trim()) return;
+    el.style.fontSize = "";
+    const w = el.scrollWidth;
+    if (w > maxW) el.style.fontSize = Math.floor(parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+  }
+  function fitBoxH(el, maxH) {
+    if (!el || !el.textContent.trim()) return;
+    el.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollHeight > maxH && fs > 18) { fs -= 2; el.style.fontSize = fs + "px"; }
+  }
+  function fitAll() {
+    fitW($("tag1"), 440); fitW($("tag2"), 440);
+    fitW($("headline"), 980); fitW($("subTxt"), 730);
+    fitW($("ctaTxt"), 760); fitW($("bogoBadgeTxt"), 360);
+    fitBoxH($("featTxt1"), 98); fitBoxH($("featTxt2"), 98);
+    if (!LOGO_SRC) { fitW(document.querySelector("#logoFallback .t1"), 580); fitW(document.querySelector("#logoFallback .t2"), 580); }
+  }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  const tl = gsap.timeline({ paused: true });
+  gsap.set("#logoWrap, #tagWrap, #bogoBadge", { xPercent: -50 });
+  gsap.set("#tagInner", { rotation: -3.5 });
+  if (PAIR_COUNT === 2 && MIRROR2) gsap.set("#p2", { scaleX: -1 });
+  gsap.set("#ctaShine", { xPercent: -160, skewX: -22 });
+
+  const s = Math.min(1, D / 2.8);
+  tl.fromTo("#logoPlate", { opacity: 0, y: -26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.34 * s, ease: "power3.out" }, 0.02);
+  tl.fromTo("#tagInner", { opacity: 0, scale: 0.82, y: -18, rotation: -9 }, { opacity: 1, scale: 1, y: 0, rotation: -3.5, duration: 0.42 * s, ease: "back.out(1.4)" }, 0.10 * s);
+  tl.fromTo("#headline", { opacity: 0, y: 34, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.38 * s, ease: "power3.out" }, 0.22 * s);
+  tl.fromTo("#subRow", { opacity: 0, scaleX: 0.78, y: 16 }, { opacity: 1, scaleX: 1, y: 0, duration: 0.34 * s, ease: "power3.out" }, 0.36 * s);
+  tl.fromTo(".feat, #featDiv", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32 * s, ease: "power2.out", stagger: 0.06 * s }, 0.48 * s);
+  tl.fromTo("#pair1Box", { opacity: 0, y: 58, scale: 0.88, rotation: -4 }, { opacity: 1, y: 0, scale: 1, rotation: -2, duration: 0.50 * s, ease: "back.out(1.25)" }, 0.30 * s);
+  if (PAIR_COUNT === 2) {
+    tl.fromTo("#pair2Box", { opacity: 0, x: -70, y: 54, scale: 0.82, rotation: -6 }, { opacity: 0.96, x: 0, y: 0, scale: 0.92, rotation: 6, duration: 0.48 * s, ease: "back.out(1.3)" }, 0.54 * s);
+    if (PAIR_BADGE) tl.fromTo("#bogoBadge", { opacity: 0, scale: 0.72, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.34 * s, ease: "back.out(1.6)" }, 0.70 * s);
+  }
+  tl.fromTo("#ctaBtn", { opacity: 0, y: 42, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, duration: 0.38 * s, ease: "back.out(1.45)" }, 0.64 * s);
+
+  tl.to("#heroAura", { attr: { rx: 495, ry: 255 }, duration: Math.max(0.6, D * 0.5), ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.2);
+  tl.to("#bokehLayer .bk", { y: (i) => (i % 2 === 0 ? -18 : 16), x: (i) => (i % 3 === 0 ? 12 : -10), duration: D, ease: "none" }, 0);
+  tl.to("#pair1Box", { y: -8, duration: Math.max(0.6, (D - 0.85 * s) * 0.5), ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.85 * s);
+  if (PAIR_COUNT === 2) tl.to("#pair2Box", { y: 7, duration: Math.max(0.6, (D - 1.05 * s) * 0.5), ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.05 * s);
+
+  const tShine1 = Math.min(D - 0.6, 1.25 * s);
+  if (tShine1 > 0.7) tl.fromTo("#ctaShine", { xPercent: -160 }, { xPercent: 440, duration: 0.62, ease: "power2.inOut" }, tShine1);
+  const tPulse = Math.min(D - 0.55, 1.75 * s);
+  if (tPulse > 0.9) {
+    tl.to("#ctaBtn", { scale: 1.045, duration: 0.18, ease: "power2.out" }, tPulse);
+    tl.to("#ctaBtn", { scale: 0.975, duration: 0.14, ease: "power2.inOut" }, tPulse + 0.18);
+    tl.to("#ctaBtn", { scale: 1.0, duration: 0.22, ease: "back.out(1.8)" }, tPulse + 0.32);
+  }
+  if (D >= 2.8) tl.fromTo("#ctaShine", { xPercent: -160 }, { xPercent: 440, duration: 0.58, ease: "power2.inOut", immediateRender: false }, D - 0.75);
+  if (OUTRO === "fade") tl.to("#stage", { opacity: 0, duration: 0.25, ease: "power2.in" }, Math.max(0, D - 0.25));
+
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

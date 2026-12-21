@@ -1,0 +1,8 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#gl", "bySec": {{by_ghost}} },
+    { "kind": "appearsBy", "selector": "#lbl-t", "bySec": {{by_label}} },
+    { "kind": "appearsBy", "selector": "#q", "bySec": {{by_question}} },
+    { "kind": "before", "a": "#gl", "b": "#q" }
+  ]
+}

@@ -1,0 +1,113 @@
+<!--defaults {"text": "Link below", "brand": "MAISON", "x": 540, "y": 1656, "fg": "#F5F0E6", "brand_color": "#F5F0E6", "line": "#F5F0E6", "font": "Cormorant Garamond", "font2": "Inter", "weight": "600", "italic": "0", "size": 104, "brand_size": 32, "max_width": 900, "shadow": "on", "scrim": "0.32", "scrim_color": "20,33,61", "outro": "none", "glass": "none", "glass_fill": "rgba(20,33,61,0.38)", "glass_edge": "rgba(255,255,255,0.42)", "radius": 32, "duration": 2.033} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family={{font2}}:wght@500;600&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #layer { position: absolute; inset: 0; }
+  #scrim { position: absolute; border-radius: 50%; }
+  /* glass card (glass "on"): an overlay can't blur the footage, so frost is faked with a smoked navy fill,
+     a faint white top-down sheen, fine grain, a 1px light edge, a soft inner top highlight; no outer drop shadow (CapCut shows soft semi-transparent shadows as a coloured halo) */
+  #glass { position: absolute; opacity: 0; border-radius: {{radius}}px; display: none; transform-origin: 50% 50%;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"),
+      linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.05) 40%, rgba(255,255,255,0) 72%, rgba(255,255,255,.025) 100%), {{glass_fill}};
+    box-shadow: inset 0 0 0 1px {{glass_edge}}, inset 0 16px 26px -16px rgba(255,255,255,.24), inset 0 -10px 22px -14px rgba(0,0,0,.18); }
+  #glass::before { content: ""; position: absolute; top: 1px; left: 14%; right: 14%; height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.62), rgba(255,255,255,0)); }
+  #brand, #cta { position: absolute; white-space: nowrap; line-height: 1; }
+  #brand { font-family: "{{font2}}", sans-serif; font-weight: 600; font-size: {{brand_size}}px; letter-spacing: 0.42em; color: {{brand_color}}; }
+  #cta { font-family: "{{font}}", serif; font-weight: {{weight}}; font-size: {{size}}px; letter-spacing: 0.005em; color: {{fg}}; }
+  #rule { position: absolute; height: 2px; background: {{line}}; transform-origin: 50% 50%; }
+  .shadow #brand, .shadow #cta { text-shadow: 0 1px 2px rgba(0,0,0,.30), 0 4px 22px rgba(0,0,0,.32); }
+  .shadow #rule { box-shadow: 0 1px 6px rgba(0,0,0,.30); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="layer" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="scrim"></div>
+    <div id="glass"></div>
+    <div id="brand">{{brand}}</div>
+    <div id="cta">{{text}}</div>
+    <div id="rule"></div>
+  </div>
+</div>
+<script>
+  // Quiet end CTA: tracked-caps wordmark settles its spacing, serif line rises out of a short blur,
+  // a hairline underline draws from the centre. Held to the last frame by default (outro "fade" fades out).
+  const D = Number("{{duration}}"), CX = Number("{{x}}"), Y = Number("{{y}}"), MAXW = Number("{{max_width}}");
+  const GLASS = "{{glass}}" === "on" || "{{glass}}" === "1";
+  const SZ = Number("{{size}}"), PADX = Math.round(Math.max(40, SZ * 0.6)), PADT = Math.round(Math.max(36, SZ * 0.46)), PADB = Math.round(Math.max(34, SZ * 0.4));
+  const FITW = GLASS ? Math.min(MAXW, 1000 - 2 * PADX) : MAXW;
+  const SCRIM = GLASS ? 0 : (Number("{{scrim}}") || 0), HELD = "{{outro}}" !== "fade";
+  const layer = document.getElementById("layer");
+  if ("{{shadow}}" !== "none" && "{{shadow}}" !== "off") layer.classList.add("shadow");
+  const brand = document.getElementById("brand"), cta = document.getElementById("cta"), rule = document.getElementById("rule");
+  if ("{{italic}}" === "1") cta.style.fontStyle = "italic";
+  const hasBrand = !!"{{brand}}".trim();
+  if (!hasBrand) brand.style.display = "none";
+
+  // tracked caps settle: per-letter x spread (transforms only; letter-spacing itself never animates)
+  function chars(el) {
+    const t = el.textContent; el.textContent = "";
+    return Array.from(t).map(c => { const s = document.createElement("span"); s.style.display = "inline-block";
+      s.textContent = c === " " ? "\u00a0" : c; el.appendChild(s); return s; });
+  }
+  function spread(arr, el, k, anchor) {     // anchor: -1 left, 0 centre, 1 right
+    const S = parseFloat(getComputedStyle(el).fontSize) * k, n = arr.length, mid = (n - 1) / 2;
+    return i => (anchor < 0 ? i : anchor > 0 ? i - (n - 1) : i - mid) * S;
+  }
+  const BC = chars(brand);
+  function fitW(el, maxW) {
+    el.style.fontSize = "";
+    const w = el.getBoundingClientRect().width;
+    if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+  }
+  function layout() {
+    fitW(cta, FITW); fitW(brand, FITW);
+    const cw = cta.getBoundingClientRect().width, ch = cta.getBoundingClientRect().height;
+    const bw = brand.getBoundingClientRect().width, bh = brand.getBoundingClientRect().height;
+    const track = parseFloat(getComputedStyle(brand).fontSize) * 0.42;     // trailing tracking off-centres caps
+    const ctaTop = Y - Math.round(ch * 0.16) - ch;                        // underline sits just under the baseline area
+    cta.style.left = (CX - cw / 2) + "px"; cta.style.top = ctaTop + "px";
+    brand.style.left = (CX - (bw - track) / 2) + "px"; brand.style.top = (ctaTop - bh - Math.round(ch * 0.2)) + "px";
+    const rw = Math.min(cw * 0.72, FITW);
+    Object.assign(rule.style, { left: (CX - rw / 2) + "px", width: rw + "px", top: (Y - 1) + "px" });
+    const s = document.getElementById("scrim");
+    if (SCRIM > 0) {
+      const w = Math.max(cw, bw) + 360, top = (hasBrand ? ctaTop - bh - ch * 0.2 : ctaTop) - 120, h = Y - top + 140;
+      Object.assign(s.style, { left: (CX - w / 2) + "px", top: top + "px", width: w + "px", height: h + "px",
+        background: `radial-gradient(closest-side, rgba({{scrim_color}},${SCRIM}) 0%, rgba({{scrim_color}},${SCRIM * 0.6}) 45%, rgba({{scrim_color}},0) 100%)` });
+    } else s.style.display = "none";
+    if (GLASS) {      // one card around wordmark, serif line and underline
+      const g = document.getElementById("glass"), top = (hasBrand ? parseFloat(brand.style.top) : ctaTop) - PADT;
+      const w = Math.max(cw, bw - track) + 2 * PADX, h = Y + 1 + PADB - top;
+      Object.assign(g.style, { display: "block", left: (CX - w / 2) + "px", top: top + "px", width: w + "px", height: h + "px" });
+    }
+  }
+  layout();
+
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#scrim", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0);
+  if (GLASS) tl.fromTo("#glass", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.75, ease: "power3.out" }, 0);
+  tl.fromTo(cta, { opacity: 0, y: 10, filter: "blur(8px)" },
+    { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.75, ease: "power3.out" }, 0.08);
+  tl.fromTo(brand, { opacity: 0, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.8, ease: "power2.out" }, 0.2);
+  if (BC.length) tl.fromTo(BC, { x: spread(BC, brand, 0.22, 0) }, { x: 0, duration: 1.0, ease: "power3.out" }, 0.2);
+  tl.fromTo(rule, { scaleX: 0, opacity: 0.9 }, { scaleX: 1, opacity: 0.9, duration: 0.8, ease: "power2.inOut" }, 0.45);
+  if (!HELD) {
+    tl.to(layer.children, { opacity: 0, duration: 0.45, ease: "power2.in" }, Math.max(1.4, D - 0.5));
+  } else {
+    tl.to({}, { duration: 0.01 }, D - 0.01);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const t = tl.time(); tl.seek(1.5); layout(); tl.seek(t); });
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

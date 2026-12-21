@@ -1,0 +1,279 @@
+<!--defaults {"old_pill": "Claude Pro", "new_pill": "Google Pro / Ultra", "headline_a": "Edit Mo To", "headline_b": "is now", "headline_c": "on", "headline_accent": "Antigravity", "tickers": "Script|Storyboard|Prompts|CapCut", "roadmap_kicker": "IN THIS GUIDE", "roadmap_title": "3 things to get you running", "r1_num": "01", "r1_title": "Gemini 4 Neon", "r1_sub": "Smart planning & native QA", "r1_tag": "Recommended", "r2_num": "02", "r2_title": "Fresh or Migrate", "r2_sub": "New setup or move from Claude", "r2_tag": "2 install paths", "r3_num": "03", "r3_title": "Chrome DevTools", "r3_sub": "Auto-connects to your browser", "r3_tag": "MCP Ready", "t_strike": 0.85, "t_google": 1.4, "t_reveal": 3.8, "t_icon1": 5.8, "t_icon2": 6.2, "t_icon3": 7.5, "t_tk1": 11.2, "t_tk2": 11.9, "t_tk3": 12.9, "t_tk4": 13.8, "t_tk_wave": 15.2, "t_roadmap": 8.8, "t_r1": 9.2, "t_r2": 10.4, "t_r3": 11.6, "bg": "#F5F4F0", "ink": "#111111", "muted": "#5E5A54", "card_bg": "#FFFFFF", "accent": "#E8481C", "blue": "#3B82F6", "violet": "#6366F1", "ok": "#16A34A", "font": "Plus Jakarta Sans", "body": "Inter", "mono": "JetBrains Mono", "fade_out": "0", "width": 1080, "height": 1920, "duration": 14} -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@600;700;800&family={{body}}:wght@400;500;600;700&family={{mono}}:wght@500;600;700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "{{font}}", "{{body}}", sans-serif; color: {{ink}}; }
+  #scene { position: absolute; inset: 0; background: {{bg}}; overflow: hidden; }
+  #all { position: absolute; inset: 0; }
+  .glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  #glow-tr { right: -220px; top: -160px; width: 820px; height: 820px; background: radial-gradient(closest-side, rgba(232,72,28,0.095), transparent 72%); }
+  #glow-bl { left: -240px; bottom: 80px; width: 860px; height: 860px; background: radial-gradient(closest-side, rgba(232,72,28,0.08), transparent 72%); }
+  #glow-cool { left: 50%; top: 820px; width: 920px; height: 540px; margin: -270px 0 0 -460px; background: radial-gradient(closest-side, rgba(59,130,246,0.16), rgba(99,102,241,0.08) 48%, transparent 74%); opacity: 0; }
+  .mono { font-family: "{{mono}}", monospace; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  #beat1 { position: absolute; inset: 0; }
+  #b1-cam { position: absolute; inset: 0; transform-origin: 540px 820px; }
+  #b1-kicker { position: absolute; left: 60px; right: 60px; top: 642px; text-align: center; font-size: 25px; color: {{muted}}; }
+  #hero-pill { position: absolute; left: 540px; top: 820px; width: 640px; height: 164px; border-radius: 82px; background: #EAE7E1; border: 2px solid rgba(17,17,17,0.10); box-shadow: 0 3px 8px rgba(17,17,17,0.05), 0 24px 60px rgba(17,17,17,0.10); }
+  .pill-inner { position: absolute; left: 540px; top: 820px; display: flex; align-items: center; justify-content: center; gap: 22px; white-space: nowrap; }
+  #old-layer { width: 640px; height: 164px; }
+  #old-icon { width: 58px; height: 58px; border-radius: 50%; background: rgba(17,17,17,0.08); display: flex; align-items: center; justify-content: center; flex: none; }
+  #old-text-wrap { position: relative; display: inline-block; }
+  #old-text { font-size: 50px; font-weight: 800; letter-spacing: -0.03em; color: #3D3A35; }
+  #old-strike { position: absolute; left: -10px; right: -10px; top: 53%; height: 7px; border-radius: 4px; background: {{accent}}; transform-origin: 0% 50%; }
+  #new-layer { width: 880px; height: 176px; opacity: 0; }
+  #new-icon { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, {{blue}}, {{violet}} 60%, {{accent}}); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 8px 24px rgba(99,102,241,0.45); }
+  #new-text { font-size: 50px; font-weight: 800; letter-spacing: -0.03em; color: #FFFFFF; }
+  #new-check { width: 52px; height: 52px; border-radius: 50%; background: {{ok}}; display: flex; align-items: center; justify-content: center; flex: none; }
+  #pill-ring { position: absolute; left: 540px; top: 820px; width: 880px; height: 176px; border-radius: 88px; border: 3px solid {{blue}}; opacity: 0; pointer-events: none; }
+  #cur { position: absolute; left: 0; top: 0; width: 52px; height: 66px; transform-origin: 5px 4px; pointer-events: none; filter: drop-shadow(0 8px 16px rgba(17,17,17,0.24)); }
+  #beat2 { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+  #b2-wrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 780px; }
+  #b2-badge { position: absolute; left: 540px; top: 356px; display: inline-flex; align-items: center; gap: 14px; padding: 14px 30px; border-radius: 999px; background: {{card_bg}}; border: 1.5px solid rgba(17,17,17,0.09); box-shadow: 0 8px 26px rgba(17,17,17,0.06); font-size: 24px; color: {{ink}}; white-space: nowrap; }
+  #b2-dot { width: 12px; height: 12px; border-radius: 50%; background: {{accent}}; }
+  .hl-row { position: absolute; left: 540px; display: flex; align-items: center; justify-content: center; gap: 22px; white-space: nowrap; }
+  #hl-line1 { top: 516px; font-size: 88px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; color: {{ink}}; }
+  #hl-line2 { top: 648px; font-size: 82px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; color: {{ink}}; }
+  #hl-line3 { top: 786px; font-size: 88px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; color: {{ink}}; }
+  #hl-accent { color: {{accent}}; position: relative; display: inline-block; }
+  #hl-underline { position: absolute; left: 0; right: 0; bottom: -16px; height: 9px; border-radius: 5px; background: linear-gradient(90deg, {{accent}}, {{blue}}); transform-origin: 0% 50%; }
+  #icon-pill { display: inline-flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 999px; background: {{card_bg}}; border: 1.5px solid rgba(17,17,17,0.09); box-shadow: 0 6px 16px rgba(17,17,17,0.07), 0 18px 38px rgba(17,17,17,0.11); }
+  .ic-badge { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+  .ic-ag { background: linear-gradient(135deg, {{blue}}, {{violet}}); }
+  .ic-emt { background: {{accent}}; }
+  .ic-cc { background: #111111; }
+  #tickers { position: absolute; left: 90px; top: 966px; width: 900px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .tk-pill { display: flex; align-items: center; justify-content: center; gap: 14px; height: 102px; padding: 0 24px; border-radius: 999px; background: {{card_bg}}; border: 2.5px solid rgba(17,17,17,0.09); box-shadow: 0 3px 8px rgba(17,17,17,0.04), 0 14px 32px rgba(17,17,17,0.07); font-family: "{{body}}", sans-serif; font-size: 32px; font-weight: 700; color: {{ink}}; white-space: nowrap; }
+  .tk-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .tk-chk { width: 32px; height: 32px; border-radius: 50%; background: {{ok}}; color: #FFFFFF; font-size: 19px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  #beat3 { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+  #rm-head { position: absolute; left: 60px; right: 60px; top: 214px; text-align: center; }
+  #rm-kicker { font-size: 24px; color: #C23510; margin-bottom: 14px; }
+  #rm-title { font-size: 62px; font-weight: 800; letter-spacing: -0.035em; color: {{ink}}; line-height: 1.08; }
+  #cards { position: absolute; left: 70px; top: 416px; width: 940px; display: flex; flex-direction: column; gap: 26px; }
+  .rm-card { position: relative; width: 940px; height: 312px; border-radius: 32px; background: {{card_bg}}; border: 2.5px solid rgba(17,17,17,0.08); box-shadow: 0 3px 8px rgba(17,17,17,0.04), 0 22px 54px rgba(17,17,17,0.08); padding: 34px 38px; display: flex; flex-direction: column; justify-content: space-between; }
+  .rm-top { display: flex; align-items: center; justify-content: space-between; }
+  .rm-tl { display: flex; align-items: center; gap: 16px; }
+  .rm-num { font-family: "{{mono}}", monospace; font-size: 25px; font-weight: 700; letter-spacing: 0.12em; padding: 9px 18px; border-radius: 999px; }
+  .rm-tag { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 9px 18px; border-radius: 999px; white-space: nowrap; }
+  .rm-icon { width: 68px; height: 68px; border-radius: 20px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .rm-ctitle { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; color: {{ink}}; line-height: 1.12; margin-bottom: 10px; white-space: nowrap; }
+  .rm-csub { font-family: "{{body}}", sans-serif; font-size: 28px; font-weight: 500; color: {{muted}}; line-height: 1.32; }
+  .c1 .rm-num, .c1 .rm-tag { background: #FDF0EC; color: #C23510; } .c1 .rm-icon { background: #FDF0EC; }
+  .c2 .rm-num, .c2 .rm-tag { background: #EEF4FF; color: #1D4ED8; } .c2 .rm-icon { background: #EEF4FF; }
+  .c3 .rm-num, .c3 .rm-tag { background: #F1F0FF; color: #4338CA; } .c3 .rm-icon { background: #F1F0FF; }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="{{width}}" data-height="{{height}}">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="all">
+      <div class="glow" id="glow-tr" data-layout-ignore></div>
+      <div class="glow" id="glow-bl" data-layout-ignore></div>
+      <div class="glow" id="glow-cool" data-layout-ignore></div>
+      <div id="beat1">
+        <div id="b1-cam">
+          <div id="b1-kicker" class="mono">SUBSCRIPTION CHECK</div>
+          <div id="hero-pill" data-layout-ignore></div>
+          <div id="pill-ring" data-layout-ignore></div>
+          <div class="pill-inner" id="old-layer">
+            <div id="old-icon" data-layout-ignore><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 3V21M3 12H21M5.6 5.6L18.4 18.4M18.4 5.6L5.6 18.4" stroke="#5E5A54" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+            <span id="old-text-wrap"><span id="old-text">{{old_pill}}</span><i id="old-strike" data-layout-ignore></i></span>
+          </div>
+          <div class="pill-inner" id="new-layer">
+            <div id="new-icon" data-layout-ignore><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><path d="M14 2C15.4 9.6 18.4 12.6 26 14C18.4 15.4 15.4 18.4 14 26C12.6 18.4 9.6 15.4 2 14C9.6 12.6 12.6 9.6 14 2Z" fill="#FFFFFF"/></svg></div>
+            <span id="new-text">{{new_pill}}</span>
+            <div id="new-check" data-layout-ignore><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path id="new-chk-path" d="M5 12.5L10 17.5L19 7.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="30" stroke-dashoffset="30"/></svg></div>
+          </div>
+          <svg id="cur" viewBox="0 0 42 54" data-layout-ignore><path d="M4 3 L4 41 L14 32 L21 49 L28 46 L21 29 L35 29 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div id="beat2">
+        <div id="b2-wrap">
+          <div id="b2-badge" class="mono"><span id="b2-dot" data-layout-ignore></span><span>NOW SUPPORTED</span></div>
+          <div class="hl-row" id="hl-line1"><span class="hl-w">{{headline_a}}</span></div>
+          <div class="hl-row" id="hl-line2">
+            <span id="icon-pill" data-layout-ignore>
+              <span class="ic-badge ic-ag" id="ic1"><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><path d="M14 2C15.5 9.5 18.5 12.5 26 14C18.5 15.5 15.5 18.5 14 26C12.5 18.5 9.5 15.5 2 14C9.5 12.5 12.5 9.5 14 2Z" fill="#FFFFFF"/></svg></span>
+              <span class="ic-badge ic-emt" id="ic2"><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><rect x="4" y="10" width="20" height="13" rx="3" fill="#FFFFFF"/><path d="M4 9.5L22.5 4.5L24 9.2L5.5 14.2Z" fill="#FFFFFF"/><path d="M11.5 13.5L17.5 16.8L11.5 20V13.5Z" fill="{{accent}}"/></svg></span>
+              <span class="ic-badge ic-cc" id="ic3"><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><path d="M6 8.5L17 14L6 19.5V16.2L11.6 14L6 11.8V8.5Z" fill="#FFFFFF"/><path d="M22 8.5L11 14L22 19.5V16.2L16.4 14L22 11.8V8.5Z" fill="#FFFFFF"/></svg></span>
+            </span>
+            <span class="hl-w">{{headline_b}}</span>
+          </div>
+          <div class="hl-row" id="hl-line3">
+            <span class="hl-w">{{headline_c}}</span>
+            <span id="hl-accent">{{headline_accent}}<i id="hl-underline" data-layout-ignore></i></span>
+          </div>
+          <div id="tickers"></div>
+        </div>
+      </div>
+      <div id="beat3">
+        <div id="rm-head">
+          <div id="rm-kicker" class="mono">{{roadmap_kicker}}</div>
+          <div id="rm-title">{{roadmap_title}}</div>
+        </div>
+        <div id="cards">
+          <div class="rm-card c1" id="card1">
+            <div class="rm-top"><div class="rm-tl"><span class="rm-num">{{r1_num}}</span><span class="rm-tag">{{r1_tag}}</span></div><span class="rm-icon" data-layout-ignore><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><path d="M14 2C15.5 9.5 18.5 12.5 26 14C18.5 15.5 15.5 18.5 14 26C12.5 18.5 9.5 15.5 2 14C9.5 12.5 12.5 9.5 14 2Z" fill="{{accent}}"/></svg></span></div>
+            <div><div class="rm-ctitle" id="ct1">{{r1_title}}</div><div class="rm-csub">{{r1_sub}}</div></div>
+          </div>
+          <div class="rm-card c2" id="card2">
+            <div class="rm-top"><div class="rm-tl"><span class="rm-num">{{r2_num}}</span><span class="rm-tag">{{r2_tag}}</span></div><span class="rm-icon" data-layout-ignore><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><path d="M6 9H21M17 5L21 9L17 13M22 19H7M11 15L7 19L11 23" stroke="{{blue}}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            <div><div class="rm-ctitle" id="ct2">{{r2_title}}</div><div class="rm-csub">{{r2_sub}}</div></div>
+          </div>
+          <div class="rm-card c3" id="card3">
+            <div class="rm-top"><div class="rm-tl"><span class="rm-num">{{r3_num}}</span><span class="rm-tag">{{r3_tag}}</span></div><span class="rm-icon" data-layout-ignore><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><rect x="3" y="5" width="22" height="18" rx="4" stroke="{{violet}}" stroke-width="2.4"/><path d="M3 10.5H25" stroke="{{violet}}" stroke-width="2.2"/><path d="M10 15L13 17.5L10 20M15 20H19" stroke="{{violet}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            <div><div class="rm-ctitle" id="ct3">{{r3_title}}</div><div class="rm-csub">{{r3_sub}}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="src"><span id="s_tickers">{{tickers}}</span></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const D = Number("{{duration}}"), T_STRIKE = Number("{{t_strike}}"), T_GOOGLE = Number("{{t_google}}"), T_REVEAL = Number("{{t_reveal}}");
+  const T_IC = [Number("{{t_icon1}}"), Number("{{t_icon2}}"), Number("{{t_icon3}}")];
+  const T_ROADMAP = Number("{{t_roadmap}}"), T_R1 = Number("{{t_r1}}"), T_R2 = Number("{{t_r2}}"), T_R3 = Number("{{t_r3}}");
+  const T_TKS_RAW = [Number("{{t_tk1}}"), Number("{{t_tk2}}"), Number("{{t_tk3}}"), Number("{{t_tk4}}")];
+  const T_WAVE_RAW = Number("{{t_tk_wave}}");
+  const $ = id => document.getElementById(id);
+
+  const tickerList = $("s_tickers").textContent.trim().split("|").map(s => s.trim()).filter(Boolean);
+  const dotColors = ["{{blue}}", "{{violet}}", "{{accent}}", "{{ok}}"];
+  const ringColors = ["rgba(59,130,246,0.62)", "rgba(99,102,241,0.62)", "rgba(232,72,28,0.62)", "rgba(22,163,74,0.65)"];
+  const tickersEl = $("tickers"), tkPills = [];
+  let tkChk = null;
+  tickerList.forEach((label, idx) => {
+    const pill = document.createElement("div"); pill.className = "tk-pill";
+    const dot = document.createElement("span"); dot.className = "tk-dot"; dot.setAttribute("data-layout-ignore", ""); dot.style.background = dotColors[idx % dotColors.length];
+    const span = document.createElement("span"); span.textContent = label;
+    pill.appendChild(dot); pill.appendChild(span);
+    if (idx === tickerList.length - 1) {
+      tkChk = document.createElement("span"); tkChk.className = "tk-chk"; tkChk.setAttribute("data-layout-ignore", ""); tkChk.textContent = "✓";
+      pill.appendChild(tkChk);
+    }
+    tickersEl.appendChild(pill); tkPills.push(pill);
+  });
+
+  function fitW(el, maxW) {
+    if (!el) return; el.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(el).fontSize), w = el.scrollWidth;
+    if (w > maxW && w > 0) el.style.fontSize = (base * maxW / w) + "px";
+  }
+  function fitAll() { fitW($("old-text"), 440); fitW($("new-text"), 620); fitW($("hl-line1"), 940); fitW($("hl-line2"), 940); fitW($("hl-line3"), 940); fitW($("rm-title"), 940); fitW($("ct1"), 860); fitW($("ct2"), 860); fitW($("ct3"), 860); }
+  fitAll(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  gsap.set(["#hero-pill", "#pill-ring", "#old-layer", "#new-layer", "#b2-badge", "#hl-line1", "#hl-line2", "#hl-line3"], { xPercent: -50, yPercent: -50 });
+  gsap.set(["#old-strike", "#hl-underline"], { scaleX: 0 });
+  gsap.set("#cur", { x: 860, y: 1120, opacity: 0 });
+  gsap.set(["#ic1", "#ic2", "#ic3"], { scale: 0.72, opacity: 0.35 });
+  gsap.set(tkPills, { opacity: 0, y: 24, scale: 0.9 });
+  if (tkChk) gsap.set(tkChk, { scale: 0, opacity: 0 });
+
+  const SPRING = "back.out(1.28)", tl = gsap.timeline({ paused: true });
+  tl.to({}, { duration: D }, 0);
+
+  // Beat 1: Claude Pro strike + shake -> Google Pro / Ultra morph
+  tl.fromTo("#b1-kicker", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.04);
+  tl.fromTo("#hero-pill", { scale: 0.88, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: SPRING }, 0.02);
+  tl.fromTo("#old-layer", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, 0.08);
+
+  const tStr = Math.min(T_STRIKE, Math.max(0.35, T_GOOGLE - 0.28));
+  tl.to("#old-strike", { scaleX: 1, duration: 0.24, ease: "power2.inOut" }, tStr);
+  tl.to("#old-layer", { opacity: 0.46, duration: 0.22 }, tStr + 0.05);
+  tl.to(["#hero-pill", "#old-layer"], { x: -10, duration: 0.055, ease: "power1.inOut" }, tStr + 0.04)
+    .to(["#hero-pill", "#old-layer"], { x: 9, duration: 0.055, ease: "power1.inOut" }, tStr + 0.095)
+    .to(["#hero-pill", "#old-layer"], { x: -5, duration: 0.055, ease: "power1.inOut" }, tStr + 0.15)
+    .to(["#hero-pill", "#old-layer"], { x: 0, duration: 0.07, ease: "power2.out" }, tStr + 0.205);
+
+  const tCurIn = Math.max(0.25, T_GOOGLE - 0.6);
+  tl.to("#cur", { opacity: 1, duration: 0.16 }, tCurIn);
+  tl.to("#cur", { x: 612, y: 842, duration: 0.5, ease: "power3.inOut" }, tCurIn + 0.04);
+  tl.to("#cur", { scale: 0.84, duration: 0.07, ease: "power2.in" }, T_GOOGLE - 0.04);
+  tl.to("#cur", { scale: 1, duration: 0.2, ease: "back.out(1.3)" }, T_GOOGLE + 0.04);
+  tl.to("#hero-pill", { scale: 0.94, duration: 0.08, ease: "power2.in" }, T_GOOGLE - 0.03);
+  tl.to("#hero-pill", { width: 880, height: 176, borderRadius: 88, scale: 1, backgroundColor: "#111217", borderColor: "rgba(99,102,241,0.55)", boxShadow: "0 6px 16px rgba(17,17,17,0.18), 0 30px 80px rgba(59,130,246,0.32)", duration: 0.52, ease: SPRING }, T_GOOGLE + 0.05);
+  tl.to("#old-layer", { opacity: 0, scale: 0.92, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, T_GOOGLE + 0.02);
+  tl.fromTo("#new-layer", { opacity: 0, scale: 1.05, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.32, ease: "power2.out" }, T_GOOGLE + 0.14);
+  tl.to("#new-chk-path", { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" }, T_GOOGLE + 0.28);
+  tl.fromTo("#pill-ring", { scale: 0.95, opacity: 0.75 }, { scale: 1.1, opacity: 0, duration: 0.65, ease: "power2.out", immediateRender: false }, T_GOOGLE + 0.1);
+  tl.to("#glow-cool", { opacity: 1, duration: 0.6 }, T_GOOGLE + 0.08);
+  tl.to("#b1-cam", { scale: 1.06, duration: 0.7, ease: "power3.inOut" }, T_GOOGLE + 0.06);
+  tl.to("#cur", { x: 760, y: 980, opacity: 0, duration: 0.45, ease: "power2.inOut" }, T_GOOGLE + 0.48);
+
+  // Beat 2: Stacked headline + individual icon pops + continuous push + per-word ticker pops + wave
+  tl.to("#hero-pill", { scale: 0.32, y: -120, opacity: 0, filter: "blur(10px)", duration: 0.32, ease: "power3.in" }, T_REVEAL - 0.34);
+  tl.to(["#new-layer", "#b1-kicker"], { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power2.in" }, T_REVEAL - 0.32);
+  tl.set("#beat1", { autoAlpha: 0 }, T_REVEAL - 0.02);
+  tl.to("#glow-cool", { opacity: 0.45, duration: 0.5 }, T_REVEAL);
+
+  tl.set("#beat2", { autoAlpha: 1 }, T_REVEAL);
+  tl.fromTo("#b2-badge", { opacity: 0, y: 18, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.36, ease: "power3.out" }, T_REVEAL + 0.02);
+  tl.fromTo("#hl-line1", { opacity: 0, y: 34, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.44, ease: "power3.out" }, T_REVEAL + 0.08);
+  tl.fromTo("#hl-line2", { opacity: 0, y: 34, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.44, ease: "power3.out" }, T_REVEAL + 0.16);
+  tl.fromTo("#icon-pill", { scale: 0.62, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: SPRING }, T_REVEAL + 0.18);
+  tl.fromTo("#hl-line3", { opacity: 0, y: 38, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.46, ease: "power3.out" }, T_REVEAL + 0.24);
+
+  ["#ic1", "#ic2", "#ic3"].forEach((sel, i) => {
+    const ti = T_IC[i] < T_ROADMAP - 0.2 ? T_IC[i] : T_REVEAL + 0.34 + i * 0.22;
+    tl.to(sel, { opacity: 1, scale: 1.2, duration: 0.22, ease: "back.out(1.8)" }, ti)
+      .to(sel, { scale: 1, duration: 0.26, ease: "power2.out" }, ti + 0.22);
+    if (i === 2) tl.to("#hl-underline", { scaleX: 1, duration: 0.5, ease: "power3.inOut" }, ti);
+  });
+
+  const tPush0 = Math.min(T_ROADMAP - 1.2, Math.max(T_REVEAL + 0.9, T_IC[2] + 0.4));
+  if (T_ROADMAP - tPush0 > 0.6) {
+    tl.to("#b2-wrap", { scale: 1.05, duration: T_ROADMAP - 0.36 - tPush0, ease: "none" }, tPush0);
+  }
+
+  const useExactTk = T_TKS_RAW[0] < T_ROADMAP - 0.4;
+  const tkTimes = useExactTk ? T_TKS_RAW : tkPills.map((_, i) => T_REVEAL + 0.7 + i * 0.35);
+  tkPills.forEach((pill, i) => {
+    const ti = tkTimes[i] != null ? tkTimes[i] : tkTimes[tkTimes.length - 1] + 0.3;
+    tl.fromTo(pill, { opacity: 0, y: 26, scale: 0.86, filter: "blur(5px)" }, { opacity: 1, y: -4, scale: 1.04, filter: "blur(0px)", borderColor: ringColors[i % 4], boxShadow: "0 12px 34px rgba(17,17,17,0.12)", duration: 0.36, ease: SPRING }, ti);
+    if (i > 0) tl.to(tkPills[i - 1], { y: 0, scale: 1, borderColor: "rgba(17,17,17,0.09)", boxShadow: "0 3px 8px rgba(17,17,17,0.04), 0 14px 32px rgba(17,17,17,0.07)", duration: 0.3 }, ti);
+    if (i === tkPills.length - 1 && tkChk) tl.to(tkChk, { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(1.6)" }, ti + 0.12);
+  });
+  const tWave = useExactTk ? T_WAVE_RAW : Math.min(T_ROADMAP - 0.65, tkTimes[tkTimes.length - 1] + 0.7);
+  if (tWave < T_ROADMAP - 0.38) {
+    tkPills.forEach((pill, i) => {
+      tl.to(pill, { y: -10, scale: 1.05, borderColor: ringColors[i % 4], duration: 0.18, ease: "power2.out" }, tWave + i * 0.085)
+        .to(pill, { y: 0, scale: 1, borderColor: "rgba(17,17,17,0.09)", duration: 0.26, ease: "power2.inOut" }, tWave + i * 0.085 + 0.18);
+    });
+  }
+
+  // Beat 3: 3 stacked roadmap cards with active spotlight lift
+  tl.to("#b2-wrap", { x: -220, opacity: 0, filter: "blur(12px)", duration: 0.32, ease: "power3.in" }, T_ROADMAP - 0.32);
+  tl.set("#beat2", { autoAlpha: 0 }, T_ROADMAP);
+  tl.to("#glow-cool", { opacity: 0, duration: 0.38 }, T_ROADMAP);
+
+  tl.set("#beat3", { autoAlpha: 1 }, T_ROADMAP + 0.02);
+  tl.fromTo("#rm-head", { x: 160, opacity: 0, filter: "blur(10px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.42, ease: "power3.out" }, T_ROADMAP + 0.04);
+
+  const cardSpecs = [
+    { el: "#card1", t: T_R1, ring: "rgba(232,72,28,0.62)", glow: "0 18px 50px rgba(232,72,28,0.18)" },
+    { el: "#card2", t: T_R2, ring: "rgba(59,130,246,0.62)", glow: "0 18px 50px rgba(59,130,246,0.18)" },
+    { el: "#card3", t: T_R3, ring: "rgba(99,102,241,0.62)", glow: "0 18px 50px rgba(99,102,241,0.18)" }
+  ];
+  gsap.set(["#card1", "#card2", "#card3"], { opacity: 0, y: 46, scale: 0.94 });
+  cardSpecs.forEach((c, idx) => {
+    tl.fromTo(c.el, { opacity: 0, y: 46, scale: 0.94, filter: "blur(8px)" }, { opacity: 1, y: -4, scale: 1.02, filter: "blur(0px)", borderColor: c.ring, boxShadow: c.glow, duration: 0.46, ease: SPRING }, c.t);
+    if (idx > 0) tl.to(cardSpecs[idx - 1].el, { y: 0, scale: 1, borderColor: "rgba(17,17,17,0.08)", boxShadow: "0 3px 8px rgba(17,17,17,0.04), 0 22px 54px rgba(17,17,17,0.08)", duration: 0.36, ease: "power2.out" }, c.t);
+  });
+  const tSettle = Math.min(D - 0.35, T_R3 + 1.1);
+  if (tSettle > T_R3 + 0.4) tl.to("#card3", { y: 0, scale: 1, borderColor: "rgba(17,17,17,0.08)", boxShadow: "0 3px 8px rgba(17,17,17,0.04), 0 22px 54px rgba(17,17,17,0.08)", duration: 0.38, ease: "power2.out" }, tSettle);
+  if ("{{fade_out}}" === "1") tl.to("#all", { opacity: 0, duration: 0.22, ease: "power2.in" }, D - 0.24);
+
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

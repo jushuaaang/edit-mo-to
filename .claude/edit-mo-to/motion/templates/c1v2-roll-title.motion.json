@@ -1,0 +1,7 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#k-key", "bySec": {{by_key}} },
+    { "kind": "appearsBy", "selector": "#w-last", "bySec": {{by_last}} },
+    { "kind": "before", "a": "#kick", "b": "#k-key" }
+  ]
+}

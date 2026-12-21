@@ -1,0 +1,397 @@
+<!--defaults {"mode": "all", "t_ag": 2.6, "t_ch": 3.65, "t_dt": 4.85, "t_ai_dots": 7.0, "t_step1": 4.0, "t_mp": 2.2, "t_search": 3.85, "t_install": 6.5, "t_step2": 9.5, "t_newtab": 2.05, "t_url": 10.5, "t_url_pulse": 5.0, "t_check": 13.5, "t_sites": 16.0, "t_tabs": 3.6, "site_times": "", "t_nologin": 9.6, "intro_title": "Antigravity + Chrome DevTools", "intro_sub": "Same browser workflow as Claude", "step1_label": "Install from Antigravity Plugins Marketplace", "plugin_name": "Chrome DevTools", "plugin_badge": "Official", "plugin_desc": "Control logged-in Google Chrome tabs directly from Antigravity", "step2_label": "Enable Remote Debugging in Google Chrome", "chrome_url": "chrome://inspect/#remote-debugging", "check_label": "Enable remote debugging", "connected_label": "Connected to Chrome", "sites_kicker": "CHROME CONNECTED · 5 ACTIVE TABS", "sites_title": "Your AI tools, already logged in.", "sites": "Google Flow|Uvola|ElevenLabs|Higgsfield|Suno", "sites_subs": "AI Video Gen|AI Creative Suite|Voiceovers & SFX|Cinema AI Clips|Music & Tracks", "logged_badge": "Logged in", "nologin_badge": "No repeated logins ✓", "bg": "#F5F4F0", "card": "#FFFFFF", "ink": "#111111", "muted": "#5C5852", "dark": "#0E0F12", "surface": "#17191F", "accent": "#E8481C", "ag_blue": "#2563EB", "ag_violet": "#6366F1", "ok": "#22C55E", "ok_dark": "#15803D", "font": "Plus Jakarta Sans", "body": "Inter", "mono": "JetBrains Mono", "cursor": "1", "duration": 22} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@600;700;800&family={{body}}:wght@500;600;700;800&family={{mono}}:wght@500;600;700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "{{body}}", sans-serif; color: {{ink}}; }
+  #scene { position: absolute; inset: 0; background: {{bg}}; overflow: hidden; }
+  #glow-warm { position: absolute; left: 50%; top: 44%; width: 1560px; height: 960px; margin: -480px 0 0 -780px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,72,28,0.075), rgba(232,72,28,0.02) 55%, transparent 100%); pointer-events: none; }
+  #dark-bg { position: absolute; inset: 0; background: {{dark}}; overflow: hidden; }
+  #dark-glow-1 { position: absolute; left: 26%; top: -180px; width: 1000px; height: 740px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,72,28,0.16), transparent 72%); pointer-events: none; }
+  #dark-glow-2 { position: absolute; right: 10%; top: -140px; width: 1040px; height: 760px; border-radius: 50%; background: radial-gradient(closest-side, rgba(59,130,246,0.16), transparent 72%); pointer-events: none; }
+  #cam { position: absolute; inset: 0; transform-origin: 960px 465px; }
+  .disp { font-family: "{{font}}", sans-serif; }
+  .mono { font-family: "{{mono}}", monospace; }
+  #part-a, #part-b, #part-c, #part-d { position: absolute; inset: 0; }
+  #a-lockup { position: absolute; left: 90px; right: 90px; top: 102px; display: flex; flex-direction: column; align-items: center; }
+  #a-sub { padding: 14px 36px; border-radius: 999px; background: {{card}}; border: 1.5px solid rgba(17,17,17,0.09); box-shadow: 0 10px 26px rgba(17,17,17,0.06); font-size: 32px; font-weight: 700; color: {{muted}}; white-space: nowrap; }
+  .a-icons { margin-top: 40px; display: flex; align-items: center; gap: 42px; }
+  .app-tile { width: 196px; height: 196px; border-radius: 46px; background: {{card}}; border: 2px solid rgba(17,17,17,0.08); box-shadow: 0 4px 12px rgba(17,17,17,0.05), 0 28px 64px rgba(17,17,17,0.11); display: flex; align-items: center; justify-content: center; position: relative; }
+  .bridge-track { position: relative; width: 230px; height: 74px; display: flex; align-items: center; justify-content: center; }
+  #bridge-line { position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 3px; background: linear-gradient(90deg, {{ag_blue}}, {{ag_violet}}, {{accent}}); transform-origin: 0% 50%; }
+  #bridge-pulse { position: absolute; left: 0; top: 50%; width: 54px; height: 10px; margin-top: -5px; border-radius: 5px; background: linear-gradient(90deg, transparent, {{ag_blue}}, #FFFFFF); }
+  #plus-badge { position: relative; width: 72px; height: 72px; border-radius: 50%; background: {{ink}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; box-shadow: 0 12px 28px rgba(17,17,17,0.22); }
+  #a-title { margin-top: 42px; font-size: 80px; font-weight: 800; letter-spacing: -0.04em; color: {{ink}}; text-align: center; white-space: nowrap; }
+  #a-dots { margin-top: 34px; display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: nowrap; }
+  .ai-chip { padding: 13px 26px; border-radius: 999px; background: {{card}}; border: 1.5px solid rgba(17,17,17,0.10); box-shadow: 0 8px 22px rgba(17,17,17,0.06); display: inline-flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; color: {{ink}}; white-space: nowrap; }
+  .ai-chip b { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .step-bar { position: absolute; left: 100px; right: 100px; top: 44px; height: 60px; display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .step-num { padding: 9px 22px; border-radius: 999px; background: {{ink}}; color: #FFFFFF; font-size: 24px; font-weight: 800; letter-spacing: 0.1em; flex: none; }
+  .step-txt { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; color: {{ink}}; white-space: nowrap; }
+  .win { position: absolute; left: 120px; top: 126px; width: 1680px; height: 724px; border-radius: 28px; background: {{card}}; border: 1.5px solid rgba(17,17,17,0.09); box-shadow: 0 4px 10px rgba(17,17,17,0.04), 0 28px 72px rgba(17,17,17,0.10); overflow: hidden; }
+  .wbar { height: 60px; padding: 0 26px; display: flex; align-items: center; gap: 16px; background: #FAF9F6; border-bottom: 1px solid rgba(17,17,17,0.07); }
+  .dots { display: flex; gap: 9px; flex: none; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #FF5F56; } .dots i:nth-child(2) { background: #FFBD2E; } .dots i:nth-child(3) { background: #27C93F; }
+  .mp-layout { display: flex; height: 664px; }
+  .mp-side { width: 310px; background: #FAF9F6; border-right: 1px solid rgba(17,17,17,0.07); padding: 26px 20px; display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .mp-nav { padding: 15px 18px; border-radius: 14px; font-size: 26px; font-weight: 700; color: {{muted}}; display: flex; align-items: center; gap: 12px; }
+  .mp-main { flex: 1; padding: 32px 44px; display: flex; flex-direction: column; gap: 26px; position: relative; }
+  #mp-ws-empty { position: absolute; inset: 32px 44px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .ws-h { font-size: 38px; font-weight: 800; color: {{ink}}; }
+  .ws-p { font-size: 26px; font-weight: 600; color: {{muted}}; }
+  #mp-view { display: flex; flex-direction: column; gap: 26px; }
+  .mp-heading { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; }
+  #mp-search { height: 86px; border-radius: 20px; background: #F7F5F1; border: 2.5px solid rgba(17,17,17,0.12); padding: 0 26px; display: flex; align-items: center; gap: 18px; }
+  #mp-typed { font-size: 34px; font-weight: 700; color: {{ink}}; white-space: pre; }
+  #mp-caret { display: inline-block; width: 4px; height: 38px; background: {{ag_blue}}; vertical-align: -6px; margin-left: 3px; }
+  #mp-card { border-radius: 26px; background: {{card}}; border: 2px solid rgba(17,17,17,0.10); box-shadow: 0 16px 40px rgba(17,17,17,0.08); padding: 32px 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .mp-card-l { display: flex; align-items: center; gap: 26px; min-width: 0; }
+  .mp-ico { width: 96px; height: 96px; border-radius: 24px; background: #F4F6FB; border: 1px solid rgba(17,17,17,0.06); display: flex; align-items: center; justify-content: center; flex: none; }
+  .mp-name-row { display: flex; align-items: center; gap: 16px; }
+  .mp-name { font-size: 42px; font-weight: 800; letter-spacing: -0.028em; color: {{ink}}; white-space: nowrap; }
+  .mp-off { padding: 6px 16px; border-radius: 999px; background: #EEF4FF; color: #1D4ED8; font-size: 24px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .mp-desc { margin-top: 8px; font-size: 26px; font-weight: 600; color: {{muted}}; line-height: 1.35; }
+  #btn-install { position: relative; height: 78px; min-width: 268px; border-radius: 999px; background: {{ink}}; color: #FFFFFF; font-size: 32px; font-weight: 800; flex: none; white-space: nowrap; }
+  #inst-init, #inst-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+  .mp-ghosts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .mp-ghost { height: 102px; border-radius: 20px; background: #FAF9F6; border: 1px solid rgba(17,17,17,0.06); padding: 20px; display: flex; align-items: center; gap: 18px; }
+  .gh-sq { width: 54px; height: 54px; border-radius: 14px; background: #EAE6DF; flex: none; }
+  .gh-lines { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .gh-l1 { height: 15px; width: 58%; border-radius: 8px; background: #E3DFD7; }
+  .gh-l2 { height: 12px; width: 82%; border-radius: 6px; background: #EEEAE3; }
+  .ch-tabs { height: 62px; padding: 10px 22px 0; background: #EAE7E1; display: flex; align-items: flex-end; gap: 10px; }
+  #ch-tab-new { height: 50px; padding: 0 22px; border-radius: 14px 14px 0 0; background: {{card}}; display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; color: {{ink}}; white-space: nowrap; }
+  #ch-tab-plus { width: 42px; height: 42px; margin-bottom: 6px; border-radius: 50%; background: rgba(255,255,255,0.7); color: {{ink}}; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; }
+  #ch-tab-insp { height: 52px; padding: 0 24px; border-radius: 16px 16px 0 0; background: {{card}}; display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 800; color: {{ink}}; white-space: nowrap; }
+  .ch-addr-bar { height: 84px; padding: 0 24px; background: {{card}}; border-bottom: 1px solid rgba(17,17,17,0.08); display: flex; align-items: center; gap: 18px; }
+  #ch-omnibox { flex: 1; height: 64px; border-radius: 999px; background: #F3F1EC; border: 2.5px solid {{ag_blue}}; padding: 0 26px; display: flex; align-items: center; gap: 14px; }
+  #ch-url-typed { font-size: 36px; font-weight: 700; color: {{ink}}; white-space: pre; }
+  #ch-caret { display: inline-block; width: 4px; height: 38px; background: {{ag_blue}}; margin-left: 3px; }
+  .ch-page { display: flex; height: 578px; }
+  .ch-side { width: 320px; padding: 28px 22px; border-right: 1px solid rgba(17,17,17,0.07); background: #FAF9F6; display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .ch-nav { padding: 14px 18px; border-radius: 12px; font-size: 25px; font-weight: 700; color: {{muted}}; white-space: nowrap; }
+  .ch-nav.on { background: #E8F0FE; color: #1967D2; font-weight: 800; }
+  .ch-main { flex: 1; padding: 40px 48px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .ch-h1 { font-size: 48px; font-weight: 800; letter-spacing: -0.03em; color: {{ink}}; }
+  .ch-p { font-size: 26px; font-weight: 600; color: {{muted}}; line-height: 1.45; }
+  #chk-card { margin-top: 6px; padding: 30px 32px; border-radius: 26px; background: #FAF9F6; border: 2.5px solid rgba(17,17,17,0.10); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .chk-left { display: flex; align-items: center; gap: 22px; min-width: 0; }
+  #chk-box { width: 52px; height: 52px; border-radius: 14px; background: #FFFFFF; border: 3px solid #5C5852; display: flex; align-items: center; justify-content: center; flex: none; }
+  .chk-lbl { font-size: 42px; font-weight: 800; letter-spacing: -0.028em; color: {{ink}}; white-space: nowrap; }
+  #conn-pill { padding: 14px 28px; border-radius: 999px; background: #DCFCE7; color: #166534; display: inline-flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 800; white-space: nowrap; flex: none; }
+  #conn-pill i { width: 14px; height: 14px; border-radius: 50%; background: {{ok_dark}}; }
+  #part-d { color: #FFFFFF; }
+  #d-head { position: absolute; left: 90px; right: 90px; top: 44px; text-align: center; }
+  .d-pills { display: inline-flex; align-items: center; gap: 16px; }
+  #d-kicker { display: inline-flex; align-items: center; gap: 12px; padding: 9px 24px; border-radius: 999px; background: rgba(34,197,94,0.16); border: 1.5px solid rgba(34,197,94,0.45); color: #86EFAC; font-size: 23px; font-weight: 800; letter-spacing: 0.1em; }
+  #d-kicker i { width: 12px; height: 12px; border-radius: 50%; background: {{ok}}; }
+  #nologin-pill { display: inline-flex; align-items: center; gap: 10px; padding: 9px 24px; border-radius: 999px; background: {{ok_dark}}; color: #FFFFFF; font-size: 23px; font-weight: 800; white-space: nowrap; }
+  #d-title { margin-top: 12px; font-size: 74px; font-weight: 800; letter-spacing: -0.038em; color: #FFFFFF; white-space: nowrap; }
+  #d-strip { position: absolute; left: 90px; top: 214px; width: 1740px; height: 84px; border-radius: 22px; background: {{surface}}; border: 1.5px solid rgba(255,255,255,0.12); padding: 0 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.42); }
+  #d-tabs { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-left: 8px; }
+  .d-tab { height: 54px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); padding: 0 18px; display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; color: #B4BCCB; white-space: nowrap; overflow: hidden; }
+  .d-tab b { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  #site-cards { position: absolute; left: 90px; top: 340px; width: 1740px; height: 496px; display: flex; align-items: center; justify-content: space-between; gap: 26px; }
+  .site-card { width: 327px; height: 454px; border-radius: 30px; background: {{surface}}; border: 2px solid rgba(255,255,255,0.13); padding: 34px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.48); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+  .site-ico { width: 124px; height: 124px; border-radius: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.14); }
+  .site-name { font-size: 36px; font-weight: 800; letter-spacing: -0.028em; color: #FFFFFF; white-space: nowrap; }
+  .site-sub { margin-top: 8px; font-size: 23px; font-weight: 600; color: #B0B8C8; white-space: nowrap; }
+  .site-pill { padding: 12px 24px; border-radius: 999px; background: rgba(34,197,94,0.18); border: 1.5px solid rgba(34,197,94,0.48); color: #86EFAC; font-size: 24px; font-weight: 800; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+  #cur { position: absolute; left: 0; top: 0; width: 52px; height: 64px; z-index: 60; pointer-events: none; transform-origin: 6px 5px; }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1920" data-height="1080">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="glow-warm" data-layout-ignore></div>
+    <div id="dark-bg" data-layout-ignore><div id="dark-glow-1"></div><div id="dark-glow-2"></div></div>
+    <div id="cam" data-layout-allow-overflow>
+      <div id="part-a" data-layout-allow-overlap>
+        <div id="a-lockup">
+          <div id="a-sub">{{intro_sub}}</div>
+          <div class="a-icons">
+            <div id="tile-ag" class="app-tile"><svg width="136" height="136" viewBox="0 0 96 96"><defs><linearGradient id="agHero" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{{ag_blue}}"/><stop offset="100%" stop-color="{{ag_violet}}"/></linearGradient></defs><rect width="96" height="96" rx="26" fill="url(#agHero)"/><circle cx="48" cy="48" r="28" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M48 18 L55.5 40.5 L78 48 L55.5 55.5 L48 78 L40.5 55.5 L18 48 L40.5 40.5 Z" fill="#FFFFFF"/></svg></div>
+            <div class="bridge-track"><div id="bridge-line"></div><div id="bridge-pulse" data-layout-ignore></div><div id="plus-badge">+</div></div>
+            <div id="tile-ch" class="app-tile"><svg width="136" height="136" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="#F8F9FA"/><path d="M48 8 A40 40 0 0 1 82.6 28 H48 Z" fill="#EA4335"/><path d="M82.6 28 A40 40 0 0 1 48 88 L65.3 58 Z" fill="#FBBC05"/><path d="M48 88 A40 40 0 0 1 13.4 28 L30.7 58 Z" fill="#34A853"/><path d="M13.4 28 A40 40 0 0 1 48 8 L48 28 Z" fill="#EA4335"/><circle cx="48" cy="48" r="19" fill="#FFFFFF"/><circle cx="48" cy="48" r="14" fill="#4285F4"/><rect x="52" y="54" width="38" height="28" rx="9" fill="#111111"/><path d="M62 63 L57 68 L62 73 M80 63 L85 68 L80 73 M73 61 L69 75" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div id="a-title" class="disp">{{intro_title}}</div>
+          <div id="a-dots"></div>
+        </div>
+      </div>
+
+      <div id="part-b" data-layout-allow-overlap>
+        <div class="step-bar"><span class="step-num mono">STEP 01</span><span id="step1-txt" class="step-txt disp">{{step1_label}}</span></div>
+        <div id="win-mp" class="win">
+          <div class="wbar"><div class="dots"><i></i><i></i><i></i></div><svg width="28" height="28" viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="{{ag_blue}}"/><path d="M14 6.5 L16.2 11.8 L21.5 14 L16.2 16.2 L14 21.5 L11.8 16.2 L6.5 14 L11.8 11.8 Z" fill="#fff"/></svg><span class="disp" style="font-size:24px;font-weight:800">Antigravity — Plugins Marketplace</span></div>
+          <div class="mp-layout">
+            <div class="mp-side"><div id="nav-ws" class="mp-nav"><span>Workspace</span></div><div class="mp-nav"><span>Agent Chat</span></div><div id="nav-pl" class="mp-nav"><span>Plugins</span></div><div class="mp-nav"><span>Settings</span></div></div>
+            <div class="mp-main">
+              <div id="mp-ws-empty" data-layout-allow-overlap><div class="ws-h disp">Workspace Ready</div><div class="ws-p">Open Plugins Marketplace to connect Chrome DevTools</div></div>
+              <div id="mp-view" data-layout-allow-overlap>
+                <div class="mp-heading disp">Plugins Marketplace</div>
+                <div id="mp-search"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="{{muted}}" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><div><span id="mp-typed"></span><span id="mp-caret"></span></div></div>
+                <div id="mp-card">
+                  <div class="mp-card-l">
+                    <div class="mp-ico"><svg width="62" height="62" viewBox="0 0 96 96"><path d="M48 8 A40 40 0 0 1 82.6 28 H48 Z" fill="#EA4335"/><path d="M82.6 28 A40 40 0 0 1 48 88 L65.3 58 Z" fill="#FBBC05"/><path d="M48 88 A40 40 0 0 1 13.4 28 L30.7 58 Z" fill="#34A853"/><path d="M13.4 28 A40 40 0 0 1 48 8 L48 28 Z" fill="#EA4335"/><circle cx="48" cy="48" r="19" fill="#FFFFFF"/><circle cx="48" cy="48" r="14" fill="#4285F4"/></svg></div>
+                    <div><div class="mp-name-row"><span class="mp-name disp">{{plugin_name}}</span><span class="mp-off mono">{{plugin_badge}}</span></div><div class="mp-desc">{{plugin_desc}}</div></div>
+                  </div>
+                  <div id="btn-install">
+                    <div id="inst-init" data-layout-allow-overlap><span>Install</span></div>
+                    <div id="inst-done" data-layout-allow-overlap><svg width="28" height="28" viewBox="0 0 22 22"><path id="inst-chk-p" d="M4 11.5 L8.8 16.2 L18 6.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="28" stroke-dashoffset="28"/></svg><span>Installed</span></div>
+                  </div>
+                </div>
+                <div id="mp-ghosts" class="mp-ghosts"><div class="mp-ghost"><div class="gh-sq"></div><div class="gh-lines"><div class="gh-l1"></div><div class="gh-l2"></div></div></div><div class="mp-ghost"><div class="gh-sq"></div><div class="gh-lines"><div class="gh-l1"></div><div class="gh-l2"></div></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="part-c" data-layout-allow-overlap>
+        <div class="step-bar"><span class="step-num mono" style="background:{{ag_blue}}">STEP 02</span><span id="step2-txt" class="step-txt disp">{{step2_label}}</span></div>
+        <div id="win-ch" class="win">
+          <div class="ch-tabs"><div class="dots" style="margin-bottom:16px;margin-right:10px"><i></i><i></i><i></i></div><div id="ch-tab-new"><span>New Tab</span></div><div id="ch-tab-insp"><svg width="24" height="24" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#4285F4"/><circle cx="20" cy="20" r="8" fill="#FFFFFF"/></svg><span>Inspect — Remote Debugging</span></div><div id="ch-tab-plus">+</div></div>
+          <div class="ch-addr-bar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{muted}}" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{muted}}" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/></svg><div id="ch-omnibox"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="{{muted}}" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg><span id="ch-url-typed" class="mono"></span><span id="ch-caret"></span></div></div>
+          <div id="ch-page" class="ch-page">
+            <div class="ch-side"><div class="ch-nav">Devices</div><div class="ch-nav on">Remote debugging</div><div class="ch-nav">Pages</div><div class="ch-nav">Extensions</div></div>
+            <div class="ch-main">
+              <div class="ch-h1 disp">Remote debugging</div>
+              <div class="ch-p">Allow Antigravity &amp; Chrome DevTools to connect to your logged-in Google Chrome tabs.</div>
+              <div id="chk-card">
+                <div class="chk-left"><div id="chk-box"><svg width="30" height="30" viewBox="0 0 24 24"><path id="ch-chk-p" d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="28" stroke-dashoffset="28"/></svg></div><div id="chk-lbl" class="chk-lbl disp">{{check_label}}</div></div>
+                <div id="conn-pill"><i></i><span>{{connected_label}}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="part-d" data-layout-allow-overlap data-layout-allow-overflow>
+        <div id="d-head">
+          <div class="d-pills"><div id="d-kicker" class="mono"><i></i><span>{{sites_kicker}}</span></div><div id="nologin-pill" class="disp">{{nologin_badge}}</div></div>
+          <div id="d-title" class="disp">{{sites_title}}</div>
+        </div>
+        <div id="d-strip"><div class="dots"><i></i><i></i><i></i></div><div id="d-tabs"></div></div>
+        <div id="site-cards"></div>
+      </div>
+
+      <svg id="cur" viewBox="0 0 46 56" data-layout-ignore><path d="M6 4 L6 42 L15 33 L22 49 L29 46 L22 30 L36 30 Z" fill="#111111" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div id="src"><span id="s_mode">{{mode}}</span><span id="s_plugin">{{plugin_name}}</span><span id="s_url">{{chrome_url}}</span><span id="s_sites">{{sites}}</span><span id="s_subs">{{sites_subs}}</span><span id="s_site_times">{{site_times}}</span><span id="s_logged">{{logged_badge}}</span></div>
+</div>
+<script>
+  const D = Number("{{duration}}"), N = s => Number(s), $ = id => document.getElementById(id), txt = id => $(id).textContent.trim();
+  const list = id => txt(id).split("|").map(s => s.trim()).filter(Boolean);
+  const nums = id => txt(id).split(",").map(s => s.trim()).filter(Boolean).map(Number).filter(n => !isNaN(n));
+  const MODE = (txt("s_mode") || "all").toLowerCase(), SHOW_CUR = "{{cursor}}" !== "0", SPR = "back.out(1.15)";
+  function fitW(el, maxW) { el.style.fontSize = ""; const w = el.scrollWidth; if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px"; }
+
+  const siteNames = list("s_sites"), siteSubs = list("s_subs"), loggedText = txt("s_logged") || "Logged in", sTimes = nums("s_site_times");
+  const siteMeta = [
+    { color: "#3B82F6", bg: "rgba(59,130,246,0.18)", svg: `<svg width="68" height="68" viewBox="0 0 56 56"><path d="M10 34 C16 14 26 14 30 28 C34 42 42 40 46 20" fill="none" stroke="#60A5FA" stroke-width="5.5" stroke-linecap="round"/><circle cx="14" cy="34" r="5" fill="#34D399"/><circle cx="44" cy="21" r="5" fill="#FBBF24"/></svg>` },
+    { color: "#8B5CF6", bg: "rgba(139,92,246,0.20)", svg: `<svg width="68" height="68" viewBox="0 0 56 56"><circle cx="28" cy="28" r="19" fill="none" stroke="#A78BFA" stroke-width="4.5"/><path d="M20 20 V30 A8 8 0 0 0 36 30 V20" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/></svg>` },
+    { color: "#FFFFFF", bg: "rgba(255,255,255,0.14)", svg: `<svg width="68" height="68" viewBox="0 0 56 56"><rect x="17" y="12" width="8" height="32" rx="4" fill="#FFFFFF"/><rect x="31" y="12" width="8" height="32" rx="4" fill="#FFFFFF"/></svg>` },
+    { color: "#E8481C", bg: "rgba(232,72,28,0.20)", svg: `<svg width="68" height="68" viewBox="0 0 56 56"><rect x="10" y="14" width="36" height="28" rx="8" fill="none" stroke="#FB923C" stroke-width="4"/><path d="M24 22 L35 28 L24 34 Z" fill="#FFFFFF"/></svg>` },
+    { color: "#F59E0B", bg: "rgba(245,158,11,0.20)", svg: `<svg width="68" height="68" viewBox="0 0 56 56"><circle cx="28" cy="28" r="18" fill="none" stroke="#FBBF24" stroke-width="4"/><path d="M18 30 Q23 18 28 28 T38 26" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg>` }
+  ];
+  const tabEls = [], cardEls = [], dotEls = [], yArc = [14, 4, -8, 4, 14], tilts = [-2, -0.9, 0, 0.9, 2];
+  siteNames.forEach((name, i) => {
+    const m = siteMeta[i % siteMeta.length];
+    const dc = document.createElement("div"); dc.className = "ai-chip disp"; dc.innerHTML = `<b style="background:${m.color === '#FFFFFF' ? '#111111' : m.color}"></b><span>${name}</span>`; $("a-dots").appendChild(dc); dotEls.push(dc);
+    const tb = document.createElement("div"); tb.className = "d-tab"; tb.innerHTML = `<b style="background:${m.color}"></b><span>${name}</span>`; $("d-tabs").appendChild(tb); tabEls.push(tb);
+    const cd = document.createElement("div"); cd.className = "site-card";
+    cd.innerHTML = `<div class="site-ico" style="background:${m.bg}">${m.svg}</div><div><div class="site-name disp">${name}</div><div class="site-sub">${siteSubs[i] || "AI Platform"}</div></div><div class="site-pill"><svg width="20" height="20" viewBox="0 0 18 18"><path d="M3.5 9.5 L7.2 13.2 L14.5 5.2" fill="none" stroke="#86EFAC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${loggedText}</span></div>`;
+    $("site-cards").appendChild(cd); cardEls.push(cd);
+  });
+
+  const PLUGIN = txt("s_plugin"), URL_STR = txt("s_url");
+  function layout() {
+    fitW($("a-title"), 1720); fitW($("a-sub"), 1500);
+    fitW($("step1-txt"), 1440); fitW($("step2-txt"), 1440);
+    fitW($("d-title"), 1720); fitW($("chk-lbl"), 660);
+    $("ch-url-typed").textContent = URL_STR; fitW($("ch-url-typed"), 1400); $("ch-url-typed").textContent = "";
+    document.querySelectorAll(".site-name").forEach(e => fitW(e, 280));
+    document.querySelectorAll(".site-sub").forEach(e => fitW(e, 280));
+  }
+  layout();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); paint(clock.t); });
+
+  const rawAg = N("{{t_ag}}"), rawCh = N("{{t_ch}}"), rawDt = N("{{t_dt}}"), rawDots = N("{{t_ai_dots}}"),
+        rawS1 = N("{{t_step1}}"), rawMp = N("{{t_mp}}"), rawSearch = N("{{t_search}}"), rawInst = N("{{t_install}}"),
+        rawS2 = N("{{t_step2}}"), rawNewTab = N("{{t_newtab}}"), rawUrl = N("{{t_url}}"), rawUrlP = N("{{t_url_pulse}}"), rawChk = N("{{t_check}}"),
+        rawSites = N("{{t_sites}}"), rawTabs = N("{{t_tabs}}"), rawNoLog = N("{{t_nologin}}");
+  const tl = gsap.timeline({ paused: true }), clock = { t: 0 };
+  let mpStart = 9999, mpDur = 1.1, urlStart = 9999, urlDur = 1.5;
+  gsap.set(["#part-a", "#part-b", "#part-c", "#part-d", "#dark-bg", "#cur", "#inst-done"], { autoAlpha: 0 });
+
+  function addIntro(t0, tEnd) {
+    const span = tEnd - t0, useExplicit = MODE === "intro" && rawDots < D - 0.5;
+    const tAg = useExplicit ? rawAg : t0 + Math.min(0.65, span * 0.14);
+    const tCh = useExplicit ? rawCh : t0 + Math.min(1.1, span * 0.28);
+    const tDt = useExplicit ? rawDt : t0 + Math.min(1.6, span * 0.42);
+    const tDots = useExplicit ? rawDots : t0 + Math.min(2.3, span * 0.62);
+
+    gsap.set("#part-a", { autoAlpha: 1 });
+    gsap.set(["#tile-ag", "#tile-ch", "#plus-badge", "#a-title"], { autoAlpha: 0 });
+    gsap.set("#bridge-line", { scaleX: 0, opacity: 0.4 });
+    gsap.set("#bridge-pulse", { opacity: 0 });
+    gsap.set(dotEls, { y: 24, autoAlpha: 0, scale: 0.9 });
+
+    tl.fromTo("#a-sub", { y: 24, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.48, ease: SPR }, t0 + 0.18);
+    tl.fromTo("#tile-ag", { x: -60, autoAlpha: 0, scale: 0.82 }, { x: 0, autoAlpha: 1, scale: 1, borderColor: "rgba(37,99,235,0.4)", duration: 0.52, ease: SPR }, tAg);
+    tl.fromTo("#tile-ch", { x: 60, autoAlpha: 0, scale: 0.82 }, { x: 0, autoAlpha: 1, scale: 1, borderColor: "rgba(232,72,28,0.35)", duration: 0.52, ease: SPR }, tCh);
+    tl.to("#bridge-line", { scaleX: 1, duration: 0.45, ease: "power2.out" }, tCh + 0.08);
+    tl.fromTo("#plus-badge", { scale: 0, rotation: -90, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, duration: 0.45, ease: SPR }, tCh + 0.18);
+    tl.fromTo("#a-title", { y: 30, autoAlpha: 0, filter: "blur(10px)" }, { y: 0, autoAlpha: 1, filter: "blur(0px)", duration: 0.52, ease: "power3.out" }, tDt);
+
+    const reps = Math.max(1, Math.floor(Math.max(1.0, tEnd - tDt) / 1.05));
+    for (let r = 0; r < reps; r++) {
+      tl.fromTo("#bridge-pulse", { x: 0, opacity: 0 }, { x: 176, opacity: 1, duration: 0.72, ease: "power2.inOut", immediateRender: false }, tDt + 0.05 + r * 1.05);
+      tl.to("#bridge-pulse", { opacity: 0, duration: 0.14 }, tDt + 0.75 + r * 1.05);
+    }
+    dotEls.forEach((dc, i) => tl.to(dc, { y: 0, autoAlpha: 1, scale: 1, duration: 0.42, ease: SPR }, tDots + i * 0.14));
+  }
+
+  function addMarketplace(t0, tEnd, fromIntro) {
+    if (fromIntro) tl.to("#part-a", { autoAlpha: 0, scale: 0.94, filter: "blur(10px)", duration: 0.32, ease: "power2.in" }, t0);
+    let tInst = MODE === "marketplace" ? (rawInst < D * 0.88 ? rawInst : D * 0.65) : rawInst;
+    tInst = Math.max(t0 + 1.8, Math.min(tEnd - 0.9, tInst));
+    const useMp = MODE === "marketplace" && rawMp < tInst - 1.5;
+    const tMp = useMp ? rawMp : t0 + (fromIntro ? 0.55 : 0.45);
+    const tSearch = (MODE === "marketplace" && rawSearch > tMp + 0.3 && rawSearch < tInst - 0.9) ? rawSearch : tMp + 0.55;
+    mpStart = tSearch; mpDur = Math.min(1.2, Math.max(0.6, tInst - tSearch - 0.6));
+
+    gsap.set("#mp-card", { y: 24, opacity: 0, scale: 0.97 });
+    gsap.set("#mp-view", { autoAlpha: 0 }); gsap.set("#mp-ws-empty", { autoAlpha: 1 });
+    gsap.set("#nav-ws", { backgroundColor: "{{ink}}", color: "#FFFFFF" });
+    gsap.set("#nav-pl", { backgroundColor: "transparent", color: "{{muted}}" });
+    tl.fromTo("#part-b", { autoAlpha: 0, y: 30, filter: "blur(8px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: SPR }, fromIntro ? t0 + 0.24 : t0 + 0.05);
+
+    // Cursor clicks Plugins tab at tMp
+    if (SHOW_CUR) {
+      tl.fromTo("#cur", { x: 860, y: 740, autoAlpha: 0 }, { x: 256, y: 392, autoAlpha: 1, duration: 0.55, ease: "power3.inOut", immediateRender: false }, Math.max(t0 + 0.15, tMp - 0.55));
+      tl.to("#cur", { scale: 0.84, duration: 0.07 }, tMp).to("#cur", { scale: 1, duration: 0.18, ease: SPR }, tMp + 0.07);
+    }
+    tl.to("#nav-ws", { backgroundColor: "transparent", color: "{{muted}}", duration: 0.2 }, tMp);
+    tl.to("#nav-pl", { backgroundColor: "{{ink}}", color: "#FFFFFF", duration: 0.2 }, tMp);
+    tl.to("#mp-ws-empty", { autoAlpha: 0, duration: 0.2 }, tMp);
+    tl.fromTo("#mp-view", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.38, ease: "power3.out" }, tMp + 0.08);
+    tl.to("#mp-search", { borderColor: "{{ag_blue}}", boxShadow: "0 0 0 6px rgba(37,99,235,0.12)", duration: 0.25 }, tSearch - 0.1);
+
+    const tCard = tSearch + mpDur * 0.52;
+    tl.to("#mp-ghosts", { opacity: 0.25, duration: 0.3 }, tCard);
+    tl.to("#mp-card", { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: SPR }, tCard);
+
+    if (SHOW_CUR) {
+      tl.to("#cur", { x: 1585, y: 500, duration: 0.65, ease: "power3.inOut" }, tInst - 0.65);
+      tl.to("#cur", { scale: 0.84, duration: 0.07 }, tInst).to("#cur", { scale: 1, duration: 0.18, ease: SPR }, tInst + 0.07);
+    }
+    tl.to("#cam", { scale: 1.04, x: -45, duration: 0.55, ease: "power3.inOut" }, tInst - 0.15);
+    tl.to("#btn-install", { scale: 0.93, duration: 0.07 }, tInst).to("#btn-install", { scale: 1, backgroundColor: "{{ok_dark}}", duration: 0.28, ease: SPR }, tInst + 0.07);
+    tl.to("#inst-init", { autoAlpha: 0, duration: 0.12 }, tInst + 0.04);
+    tl.to("#inst-done", { autoAlpha: 1, duration: 0.2 }, tInst + 0.1);
+    tl.to("#inst-chk-p", { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, tInst + 0.14);
+    tl.to("#cam", { scale: 1, x: 0, duration: 0.5, ease: "power3.inOut" }, Math.min(tEnd - 0.45, tInst + 1.3));
+  }
+
+  function addChrome(t0, tEnd, fromPrev) {
+    if (fromPrev) tl.to("#part-b", { autoAlpha: 0, scale: 0.96, filter: "blur(10px)", duration: 0.3, ease: "power2.in" }, t0);
+    let tUrl = MODE === "chrome" ? (rawUrl < D * 0.55 ? rawUrl : D * 0.24) : rawUrl;
+    let tChk = MODE === "chrome" ? (rawChk < D * 0.88 ? rawChk : D * 0.65) : rawChk;
+    tUrl = Math.max(t0 + 0.8, Math.min(tEnd - 2.1, tUrl)); tChk = Math.max(tUrl + 1.4, Math.min(tEnd - 0.9, tChk));
+    const tNewTab = (MODE === "chrome" && rawNewTab < tUrl - 0.25) ? rawNewTab : Math.max(t0 + 0.35, tUrl - 0.55);
+    urlStart = tUrl; urlDur = Math.min(1.5, Math.max(0.8, (tChk - tUrl) * 0.52));
+
+    gsap.set("#ch-page", { opacity: 0, y: 18 }); gsap.set("#conn-pill", { autoAlpha: 0, scale: 0.88, x: 16 });
+    gsap.set("#ch-tab-insp", { autoAlpha: 0, scale: 0.9 });
+    tl.fromTo("#part-c", { autoAlpha: 0, y: 28, filter: "blur(8px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: SPR }, fromPrev ? t0 + 0.22 : t0 + 0.05);
+
+    if (SHOW_CUR) {
+      tl.fromTo("#cur", { x: 960, y: 660, autoAlpha: 0 }, { x: 404, y: 162, autoAlpha: 1, duration: 0.5, ease: "power3.inOut", immediateRender: false }, Math.max(t0 + 0.1, tNewTab - 0.5));
+      tl.to("#cur", { scale: 0.82, duration: 0.07 }, tNewTab).to("#cur", { scale: 1, duration: 0.18, ease: SPR }, tNewTab + 0.07);
+    }
+    tl.to("#ch-tab-new", { backgroundColor: "rgba(255,255,255,0.52)", color: "{{muted}}", duration: 0.2 }, tNewTab);
+    tl.to("#ch-tab-insp", { autoAlpha: 1, scale: 1, duration: 0.32, ease: SPR }, tNewTab + 0.04);
+
+    tl.to("#ch-page", { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, tUrl + urlDur + 0.12);
+    const tPulse = (MODE === "chrome" && rawUrlP > tUrl + 0.5 && rawUrlP < tChk - 0.25) ? rawUrlP : (tUrl + urlDur + 0.2);
+    tl.to("#ch-omnibox", { boxShadow: "0 0 0 8px rgba(37,99,235,0.22)", scale: 1.012, duration: 0.24, yoyo: true, repeat: 1 }, tPulse);
+
+    if (SHOW_CUR) {
+      tl.to("#cur", { x: 546, y: 646, autoAlpha: 1, duration: 0.65, ease: "power3.inOut" }, tChk - 0.65);
+      tl.to("#cur", { scale: 0.82, duration: 0.07 }, tChk).to("#cur", { scale: 1, duration: 0.18, ease: SPR }, tChk + 0.07);
+      tl.to("#cur", { x: 680, y: 740, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, tChk + 0.65);
+    }
+    tl.to("#cam", { scale: 1.055, x: 24, y: -14, duration: 0.55, ease: "power3.inOut" }, tChk - 0.15);
+    tl.to("#chk-box", { scale: 0.88, duration: 0.07 }, tChk).to("#chk-box", { scale: 1, backgroundColor: "{{ag_blue}}", borderColor: "{{ag_blue}}", duration: 0.25, ease: SPR }, tChk + 0.07);
+    tl.to("#ch-chk-p", { strokeDashoffset: 0, duration: 0.26, ease: "power2.out" }, tChk + 0.1);
+    tl.to("#chk-card", { borderColor: "rgba(34,197,94,0.48)", backgroundColor: "#F6FDF8", duration: 0.3 }, tChk + 0.1);
+    tl.to("#conn-pill", { autoAlpha: 1, scale: 1, x: 0, duration: 0.42, ease: SPR }, tChk + 0.22);
+  }
+
+  function addSites(t0, tEnd, fromPrev) {
+    if (fromPrev) {
+      tl.to("#part-c", { autoAlpha: 0, scale: 0.94, filter: "blur(10px)", duration: 0.3, ease: "power2.in" }, t0);
+      tl.to("#cam", { scale: 1, x: 0, y: 0, duration: 0.45, ease: "power3.inOut" }, t0);
+      tl.to("#dark-bg", { autoAlpha: 1, duration: 0.45, ease: "power2.inOut" }, t0 + 0.05);
+    } else gsap.set("#dark-bg", { autoAlpha: 1 });
+    const sIn = fromPrev ? t0 + 0.28 : t0 + 0.05;
+    const tTabs = (MODE === "sites" && rawTabs < D - 2.0) ? rawTabs : sIn + 0.22;
+    gsap.set("#part-d", { autoAlpha: 1 }); gsap.set(cardEls, { y: 70, opacity: 0, scale: 0.9 });
+    gsap.set("#nologin-pill", { autoAlpha: 0, scale: 0.82 });
+
+    tl.fromTo("#d-head", { y: 24, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, sIn);
+    tl.fromTo("#d-strip", { y: 24, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, duration: 0.46, ease: SPR }, sIn + 0.22);
+    tabEls.forEach((tb, i) => tl.to(tb, { backgroundColor: "rgba(255,255,255,0.16)", borderColor: "rgba(255,255,255,0.3)", color: "#FFFFFF", duration: 0.22 }, tTabs + i * 0.14));
+
+    const step = Math.min(0.24, Math.max(0.14, (tEnd - tTabs - 1.4) / 6));
+    let lastTc = tTabs + 0.5;
+    cardEls.forEach((cd, i) => {
+      const tc = sTimes[i] != null ? Math.min(tEnd - 0.6, t0 + sTimes[i]) : (tTabs + 0.42 + i * step);
+      lastTc = Math.max(lastTc, tc);
+      tl.to(cd, { y: yArc[i % 5], rotation: tilts[i % 5], opacity: 1, scale: 1.03, borderColor: "rgba(34,197,94,0.55)", duration: 0.36, ease: SPR }, tc);
+      tl.to(cd, { scale: 1, borderColor: "rgba(255,255,255,0.14)", duration: 0.32 }, tc + 0.36);
+      tl.to(cd, { y: yArc[i % 5] - (i % 2 === 0 ? 7 : -7), duration: Math.max(0.5, tEnd - (tc + 0.65)), ease: "sine.inOut" }, tc + 0.65);
+    });
+    const tNoLog = (MODE === "sites" && rawNoLog < D - 0.35 && rawNoLog > lastTc) ? rawNoLog : Math.min(tEnd - 0.55, lastTc + 0.55);
+    tl.to("#nologin-pill", { autoAlpha: 1, scale: 1, duration: 0.42, ease: SPR }, tNoLog);
+    cardEls.forEach(cd => tl.to(cd.querySelector(".site-pill"), { scale: 1.1, backgroundColor: "rgba(34,197,94,0.32)", duration: 0.22, yoyo: true, repeat: 1 }, tNoLog));
+  }
+
+  if (MODE === "intro") addIntro(0, D);
+  else if (MODE === "marketplace") addMarketplace(0, D, false);
+  else if (MODE === "chrome") addChrome(0, D, false);
+  else if (MODE === "sites") addSites(0, D, false);
+  else {
+    const s1 = Math.max(2.0, Math.min(D - 8.0, rawS1)), s2 = Math.max(s1 + 3.0, Math.min(D - 5.0, rawS2)), s3 = Math.max(s2 + 3.0, Math.min(D - 2.5, rawSites));
+    addIntro(0, s1); addMarketplace(s1, s2, true); addChrome(s2, s3, true); addSites(s3, D, true);
+  }
+
+  function paint(t) {
+    if (t >= mpStart) {
+      const p = Math.min(1, (t - mpStart) / Math.max(0.2, mpDur));
+      $("mp-typed").textContent = PLUGIN.slice(0, Math.floor(p * PLUGIN.length + 1e-6));
+      $("mp-caret").style.opacity = (p < 1 || Math.floor(t * 2.6) % 2 === 0) ? "1" : "0";
+    } else { $("mp-typed").textContent = ""; $("mp-caret").style.opacity = "0"; }
+    if (t >= urlStart) {
+      const p = Math.min(1, (t - urlStart) / Math.max(0.2, urlDur));
+      $("ch-url-typed").textContent = URL_STR.slice(0, Math.floor(p * URL_STR.length + 1e-6));
+      $("ch-caret").style.opacity = (p < 1 || Math.floor(t * 2.6) % 2 === 0) ? "1" : "0";
+    } else { $("ch-url-typed").textContent = ""; $("ch-caret").style.opacity = "0"; }
+  }
+  tl.to(clock, { t: D, duration: D, ease: "none", onUpdate: () => paint(clock.t) }, 0);
+  tl.set({}, {}, D);
+  window.__timelines["main"] = tl;
+  paint(0);
+  tl.seek(0);
+</script>
+</body>
+</html>

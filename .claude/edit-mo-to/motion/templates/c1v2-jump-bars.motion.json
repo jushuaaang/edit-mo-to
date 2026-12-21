@@ -1,0 +1,10 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#v1", "bySec": {{by_v1}} },
+    { "kind": "appearsBy", "selector": "#v2", "bySec": {{by_v2}} },
+    { "kind": "appearsBy", "selector": "#mult", "bySec": {{by_mult}} },
+    { "kind": "appearsBy", "selector": "#stamp", "bySec": {{by_stamp}} },
+    { "kind": "appearsBy", "selector": "#stamp-box", "bySec": {{by_box}} },
+    { "kind": "before", "a": "#v1", "b": "#v2" }
+  ]
+}

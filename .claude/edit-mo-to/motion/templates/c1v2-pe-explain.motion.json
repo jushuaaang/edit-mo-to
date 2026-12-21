@@ -1,0 +1,8 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#card", "bySec": {{by_card}} },
+    { "kind": "appearsBy", "selector": "#ptitle", "bySec": {{by_title}} },
+    { "kind": "appearsBy", "selector": "#num", "bySec": {{by_num}} },
+    { "kind": "before", "a": "#card", "b": "#num" }
+  ]
+}

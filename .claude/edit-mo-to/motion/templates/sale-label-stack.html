@@ -1,0 +1,88 @@
+<!--defaults {"line1": "BLACK FRIDAY SALE", "line2": "BUY 1 GET 1 FREE", "line3": "FINAL DAY", "bg1": "#008DFC", "fg1": "#FFFFFF", "bg2": "#FFFFFF", "fg2": "#000000", "bg3": "#EB1B1B", "fg3": "#FFFFFF", "font": "Montserrat", "x": 540, "y": 202, "scale": 1, "max_width": 840, "intro": "none", "outro": "none", "duration": 4} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@700;800;900&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; font-family: "{{font}}", sans-serif; }
+  #stack { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  /* Persistent sale label stack: flat fills, crisp edges, no shadow or glow (CapCut halo-safe). */
+  #inner { position: absolute; left: {{x}}px; top: {{y}}px; display: flex; flex-direction: column; align-items: center; }
+  .txt { display: block; white-space: nowrap; text-transform: uppercase; line-height: 1; letter-spacing: 0; }
+  #b1 { height: 97px; padding: 0 25px; border-radius: 15px; background: {{bg1}};
+        display: flex; align-items: center; justify-content: center; }
+  #t1 { color: {{fg1}}; font-size: 59px; font-weight: 800; letter-spacing: 0.016em; }
+  #b2 { margin-top: 24px; padding: 0 37px 12px; background: {{bg2}};
+        display: flex; flex-direction: column; align-items: center; }
+  #r2 { height: 107px; display: flex; align-items: center; justify-content: center; }
+  #t2 { color: {{fg2}}; font-size: 70px; font-weight: 900; letter-spacing: 0.024em; }
+  #pill { margin: 11px 9px 0; height: 170px; padding: 0 24px; border-radius: 33px; background: {{bg3}};
+          display: flex; align-items: center; justify-content: center; }
+  #t3 { color: {{fg3}}; font-size: 105px; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="stack" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="inner">
+      <div id="b1"><span id="t1" class="txt" data-layout-allow-safe-zone>{{line1}}</span></div>
+      <div id="b2">
+        <div id="r2"><span id="t2" class="txt">{{line2}}</span></div>
+        <div id="pill"><span id="t3" class="txt">{{line3}}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}");
+  const S = Math.max(0.2, Number("{{scale}}") || 1);
+  const MAXW = Math.max(300, Number("{{max_width}}") || 840);
+  const INTRO = "{{intro}}";
+  const OUTRO = "{{outro}}";
+  // hide empty lines (keeps the stack reusable for 1- or 2-line labels)
+  [["t1", "b1"], ["t2", "r2"], ["t3", "pill"]].forEach(([t, b]) => {
+    if (!document.getElementById(t).textContent.trim()) document.getElementById(b).style.display = "none";
+  });
+  // auto-fit: shrink text that would run past the safe width (measured with the real font)
+  function fitW(el, maxW) {
+    el.style.fontSize = "";
+    const w = el.offsetWidth; // layout width: ignores the scale/pop transforms
+    if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+  }
+  function fitAll() {
+    fitW(document.getElementById("t2"), MAXW - 160);
+    fitW(document.getElementById("t3"), MAXW - 160);
+    // the blue bar stays inset inside the white block, as in the reference (fallback: safe width)
+    const b2 = document.getElementById("b2");
+    const cap = b2.offsetWidth > 0 ? Math.min(MAXW - 50, b2.offsetWidth - 24 - 50) : MAXW - 50;
+    fitW(document.getElementById("t1"), cap);
+  }
+  gsap.set("#inner", { xPercent: -50, scale: S, transformOrigin: "50% 0%" });
+  fitAll();
+  if (document.fonts) {
+    const fam = '"{{font}}"';
+    Promise.all(["700", "800", "900"].map(w => document.fonts.load(w + " 60px " + fam, "BUY 1 GET")))
+      .then(fitAll, fitAll);
+    if (document.fonts.ready) document.fonts.ready.then(fitAll);
+  }
+
+  const tl = gsap.timeline({ paused: true });
+  if (INTRO === "pop") {
+    tl.fromTo("#b1", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.26, ease: "back.out(1.4)" }, 0);
+    tl.fromTo("#b2", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(1.4)" }, 0.07);
+    tl.fromTo("#pill", { scale: 1.25, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.26, ease: "back.out(1.4)" }, 0.16);
+  }
+  if (OUTRO === "fade") {
+    tl.to("#inner", { opacity: 0, duration: 0.18, ease: "power2.in" }, Math.max(0.5, D - 0.2));
+  }
+  // hold to the last frame (keeps the timeline exactly D long)
+  tl.set({}, {}, D);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

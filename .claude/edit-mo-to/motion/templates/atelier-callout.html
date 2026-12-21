@@ -1,0 +1,203 @@
+<!--defaults {"text": "Built-in collar", "kicker": "SEWN IN", "x": 560, "y": 880, "lx": 50, "ly": 1120, "elbow": "470", "fg": "#F5F0E6", "line": "#F5F0E6", "font": "Cormorant Garamond", "font2": "Inter", "weight": "600", "italic": "0", "size": 72, "kicker_size": 24, "shadow": "on", "plate": "none", "ring": "on", "ring_fill": "rgba(20,33,61,0.55)", "t_in": "0", "outro": "fade", "glass": "none", "glass_fill": "rgba(20,33,61,0.36)", "glass_edge": "rgba(255,255,255,0.42)", "radius": 32, "glass_style": "card", "join": "side", "card_w": "", "duration": 2.0} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family={{font2}}:wght@500;600&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #layer { position: absolute; inset: 0; }
+  #plate { position: absolute; border-radius: 28px; opacity: 0; filter: blur(18px); }
+  /* glass card (glass "on"): an overlay can't blur the footage, so frost is faked with a smoked navy fill,
+     a faint white top-down sheen, fine grain, a 1px light edge, a soft inner top highlight; no outer drop shadow (CapCut shows soft semi-transparent shadows as a coloured halo) */
+  #glass { position: absolute; opacity: 0; border-radius: {{radius}}px; display: none;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"),
+      linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.05) 40%, rgba(255,255,255,0) 72%, rgba(255,255,255,.025) 100%), {{glass_fill}};
+    box-shadow: inset 0 0 0 1px {{glass_edge}}, inset 0 16px 26px -16px rgba(255,255,255,.24), inset 0 -10px 22px -14px rgba(0,0,0,.18); }
+  #glass::before { content: ""; position: absolute; top: 1px; left: 14%; right: 14%; height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.62), rgba(255,255,255,0)); }
+  #lead { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  .soft { filter: drop-shadow(0 1px 2px rgba(0,0,0,.28)) drop-shadow(0 3px 10px rgba(0,0,0,.22)); }
+  #label, #kick { position: absolute; white-space: nowrap; color: {{fg}}; }
+  #label { font-family: "{{font}}", serif; font-weight: {{weight}}; font-size: {{size}}px; line-height: 1.08; letter-spacing: 0.005em; }
+  #kick { font-family: "{{font2}}", sans-serif; font-weight: 600; font-size: {{kicker_size}}px; line-height: 1; letter-spacing: 0.3em; opacity: .9; }
+  .shadow { text-shadow: 0 1px 2px rgba(0,0,0,.30), 0 4px 18px rgba(0,0,0,.30); }
+  /* glass_style "minimal": nothing soft outside the card; the leader keeps a crisp 1px under-edge for white fabric */
+  .crisp { filter: drop-shadow(0 1px 0 rgba(0,0,0,.38)); }
+  .minimal #label { line-height: 1.08; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="layer" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="plate"></div>
+    <div id="glass"></div>
+    <svg id="lead" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+      <g id="leadg">
+        <path id="path" d="M {{x}} {{y}} L {{lx}} {{ly}}" fill="none" stroke="{{line}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" />
+        <circle id="ring" cx="{{x}}" cy="{{y}}" r="13" fill="{{ring_fill}}" stroke="{{line}}" stroke-width="2.25" />
+        <circle id="dot" cx="{{x}}" cy="{{y}}" r="3.5" fill="{{line}}" />
+      </g>
+    </svg>
+    <div id="kick">{{kicker}}</div>
+    <div id="label">{{text}}</div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}"), T0 = Number("{{t_in}}") || 0;
+  const X = Number("{{x}}"), Y = Number("{{y}}"), LX = Number("{{lx}}"), LY = Number("{{ly}}");
+  const SHADOW = "{{shadow}}" !== "none" && "{{shadow}}" !== "off";
+  const RING = "{{ring}}" !== "none" && "{{ring}}" !== "off";
+  const GLASS = "{{glass}}" === "on" || "{{glass}}" === "1";
+  const MIN = GLASS && "{{glass_style}}" === "minimal";    // compact card hugging one serif line; no caps, no rule
+  const PLATE = GLASS ? "none" : "{{plate}}", HELD = "{{outro}}" === "none";
+  const SIGN = LX < X ? -1 : 1;                       // label sits left (-1) or right (+1) of the target
+  const EL = "{{elbow}}" === "" ? X + SIGN * Math.abs(LY - Y) : Number("{{elbow}}");
+  const label = document.getElementById("label"), kick = document.getElementById("kick");
+  // tracked caps settle: per-letter x spread (transforms only; letter-spacing itself never animates)
+  function chars(el) {
+    const t = el.textContent; el.textContent = "";
+    return Array.from(t).map(c => { const s = document.createElement("span"); s.style.display = "inline-block";
+      s.textContent = c === " " ? "\u00a0" : c; el.appendChild(s); return s; });
+  }
+  function spread(arr, el, k, anchor) {     // anchor: -1 left, 0 centre, 1 right
+    const S = parseFloat(getComputedStyle(el).fontSize) * k, n = arr.length, mid = (n - 1) / 2;
+    return i => (anchor < 0 ? i : anchor > 0 ? i - (n - 1) : i - mid) * S;
+  }
+  const KC = chars(kick);
+  if ("{{italic}}" === "1") label.style.fontStyle = "italic";
+  if (MIN) { document.getElementById("layer").classList.add("minimal"); document.getElementById("leadg").classList.add("crisp"); kick.style.display = "none"; }
+  else if (SHADOW) { label.classList.add("shadow"); kick.classList.add("shadow"); document.getElementById("leadg").classList.add("soft"); }
+  if (!RING) { document.getElementById("ring").style.display = "none"; document.getElementById("dot").style.display = "none"; }
+  if (!"{{kicker}}".trim()) kick.style.display = "none";
+
+  const RUN = Math.max(160, Math.abs(EL - LX));        // horizontal rule length = room for the label
+  function fitW(el, maxW) {
+    el.style.fontSize = "";
+    const w = el.getBoundingClientRect().width;
+    if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+  }
+  // label wraps to at most 2 balanced lines inside the rule's run, then shrinks
+  function fitLines(el, maxW, maxLines) {
+    el.style.fontSize = ""; el.style.whiteSpace = "normal"; el.style.textWrap = "balance"; el.style.maxWidth = maxW + "px";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    for (let i = 0; i < 40; i++) {
+      const lh = parseFloat(getComputedStyle(el).lineHeight) || fs * 1.08;
+      if (el.getBoundingClientRect().height <= lh * maxLines + 2 && el.scrollWidth <= maxW + 1) break;
+      fs *= 0.94; el.style.fontSize = fs + "px";
+    }
+  }
+  const SZ = Number("{{size}}"), PADX = Math.round(Math.max(32, SZ * 0.52)), PADY = Math.round(Math.max(28, SZ * 0.42));
+  function layoutGlass() {
+    // card from the outer end (LX) to the elbow; text inset by the padding; the leader joins the card's inner edge
+    // at the rule's height and runs on inside it as the divider between caps and serif label
+    const AV = Math.max(160, RUN - 2 * PADX);
+    fitLines(label, AV, 2); fitW(kick, AV);
+    const lw = label.getBoundingClientRect().width, kw = kick.getBoundingClientRect().width;
+    const lh = label.getBoundingClientRect().height, kh = kick.getBoundingClientRect().height;
+    const gap = Math.round(SZ * 0.28), W = Math.max(RUN, Math.max(lw, kw) + 2 * PADX);
+    const cl = SIGN < 0 ? LX : LX - W, cr = cl + W, tx = SIGN < 0 ? cl + PADX : cr - PADX;
+    label.style.top = (LY + gap) + "px"; kick.style.top = (LY - gap * 0.8 - kh) + "px";
+    if (SIGN < 0) { label.style.left = tx + "px"; kick.style.left = tx + "px"; }
+    else { label.style.left = (tx - lw) + "px"; label.style.textAlign = "right"; kick.style.left = (tx - kw) + "px"; }
+    const top = LY - gap * 0.8 - kh - PADY, bot = LY + gap + lh + PADY * 0.8;
+    const g = document.getElementById("glass");
+    Object.assign(g.style, { display: "block", left: cl + "px", top: top + "px", width: W + "px", height: (bot - top) + "px" });
+    const ex = SIGN < 0 ? cr : cl;
+    g.style.transformOrigin = (SIGN < 0 ? "100% " : "0% ") + (LY - top) + "px";
+    const dx = ex - X, dy = LY - Y, len = Math.hypot(dx, dy) || 1, r = RING ? 19 : 0;
+    const sx = X + dx / len * r, sy = Y + dy / len * r;
+    document.getElementById("path").setAttribute("d", `M ${sx} ${sy} L ${ex} ${LY} L ${tx} ${LY}`);
+  }
+  function layoutMinimal() {
+    // one line, never wraps (shrinks instead); card outer edge at LX, vertical centre at LY; the leader runs
+    // straight from the ring and ends on the card's inner edge (join "side": its middle; "top": its top edge)
+    const PX = Math.round(Math.max(26, SZ * 0.55)), PY = Math.round(Math.max(16, SZ * 0.36));
+    const CW = Number("{{card_w}}") || Math.max(300, Math.abs(X - LX) - 40);
+    label.style.whiteSpace = "nowrap"; label.style.maxWidth = "none";
+    fitW(label, CW - 2 * PX);
+    const lw = label.getBoundingClientRect().width, lh = label.getBoundingClientRect().height;
+    const W = Math.round(lw + 2 * PX), H = Math.round(lh + 2 * PY);
+    const cl = SIGN < 0 ? LX : LX - W, top = Math.round(LY - H / 2);
+    label.style.left = (cl + PX) + "px"; label.style.top = (top + PY) + "px";
+    const g = document.getElementById("glass");
+    Object.assign(g.style, { display: "block", left: cl + "px", top: top + "px", width: W + "px", height: H + "px" });
+    const inner = SIGN < 0 ? cl + W : cl, R = Number("{{radius}}") || 0;
+    let ex = inner, ey = LY;
+    if ("{{join}}" === "top") { ex = inner + SIGN * Math.max(R + 18, W * 0.2); ey = top; }
+    g.style.transformOrigin = (ex - cl) + "px " + (ey - top) + "px";
+    const dx = ex - X, dy = ey - Y, len = Math.hypot(dx, dy) || 1, r = RING ? 19 : 0;
+    document.getElementById("path").setAttribute("d", `M ${X + dx / len * r} ${Y + dy / len * r} L ${ex} ${ey}`);
+  }
+  function layout() {
+    if (MIN) return layoutMinimal();
+    if (GLASS) return layoutGlass();
+    fitLines(label, RUN - 8, 2); fitW(kick, RUN - 8);
+    const lw = label.getBoundingClientRect().width, kw = kick.getBoundingClientRect().width;
+    const lh = label.getBoundingClientRect().height, kh = kick.getBoundingClientRect().height;
+    // serif label under the rule, small tracked caps above it; both aligned to the outer end (LX)
+    const gap = Math.round(Number("{{size}}") * 0.28);
+    label.style.top = (LY + gap) + "px"; kick.style.top = (LY - gap * 0.8 - kh) + "px";
+    if (SIGN < 0) { label.style.left = LX + "px"; kick.style.left = LX + "px"; }
+    else { label.style.left = (LX - lw) + "px"; label.style.textAlign = "right"; kick.style.left = (LX - kw) + "px"; }
+    const ex = SIGN < 0 ? Math.max(EL, LX + Math.max(lw, kw) + 18) : Math.min(EL, LX - Math.max(lw, kw) - 18);
+    // leader starts at the ring's edge
+    const dx = ex - X, dy = LY - Y, len = Math.hypot(dx, dy) || 1, r = RING ? 19 : 0;
+    const sx = X + dx / len * r, sy = Y + dy / len * r;
+    document.getElementById("path").setAttribute("d", `M ${sx} ${sy} L ${ex} ${LY} L ${LX} ${LY}`);
+    if (PLATE !== "none" && PLATE !== "") {
+      const p = document.getElementById("plate"), pad = 44;
+      const left = Math.min(LX, ex) - pad, right = Math.max(LX, ex) + pad;
+      Object.assign(p.style, { left: left + "px", top: (LY - gap - kh - pad) + "px", width: (right - left) + "px",
+        height: (gap * 2 + kh + lh + pad * 2) + "px", background: PLATE });
+    }
+  }
+  layout();
+
+  const path = document.getElementById("path");
+  const tl = gsap.timeline({ paused: true });
+  function build() {
+    const L = path.getTotalLength();
+    gsap.set(path, { strokeDasharray: L, strokeDashoffset: L });
+    tl.clear();
+    if (MIN) {     // leader draws, card settles 0.97 -> 1 from the join point as the label rises out of a blur
+      tl.fromTo("#ring", { opacity: 0, scale: 0.7, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, T0);
+      tl.fromTo("#dot", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, T0 + 0.04);
+      tl.to(path, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, T0 + 0.08);
+      tl.fromTo("#glass", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, T0 + 0.4);
+      tl.fromTo(label, { opacity: 0, y: 8, filter: "blur(6px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, T0 + 0.46);
+      if (!HELD) {
+        const out = Math.max(T0 + 1.2, D - 0.48);
+        tl.to(["#leadg", "#glass"], { opacity: 0, duration: 0.42, ease: "power1.in" }, out);
+        tl.to(label, { opacity: 0, filter: "blur(3px)", duration: 0.38, ease: "power1.in" }, out);
+      } else tl.to({}, { duration: 0.01 }, D - 0.01);
+      return;
+    }
+    tl.fromTo("#ring", { opacity: 0, scale: 0.7, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, T0);
+    tl.fromTo("#dot", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, T0 + 0.05);
+    tl.to(path, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, T0 + 0.12);
+    if (GLASS) tl.fromTo("#glass", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.75, ease: "power3.out" }, T0 + 0.3);
+    if (PLATE !== "none" && PLATE !== "") tl.fromTo("#plate", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, T0 + 0.2);
+    tl.fromTo(label, { opacity: 0, y: 9, filter: "blur(7px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, T0 + 0.42);
+    tl.fromTo(kick, { opacity: 0, filter: "blur(4px)" }, { opacity: 0.9, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, T0 + 0.5);
+    tl.fromTo(KC, { x: spread(KC, kick, 0.2, SIGN < 0 ? -1 : 1) }, { x: 0, duration: 0.9, ease: "power3.out" }, T0 + 0.5);
+    if (!HELD) {
+      const out = Math.max(T0 + 1.25, D - 0.5);
+      tl.to(["#leadg", "#plate", "#glass"], { opacity: 0, duration: 0.42, ease: "power2.in" }, out);
+      tl.to([label, kick], { opacity: 0, y: -4, filter: "blur(4px)", duration: 0.42, ease: "power2.in" }, out);
+    } else {
+      tl.to({}, { duration: 0.01 }, D - 0.01);
+    }
+  }
+  build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tl.seek(T0 + 1.2); layout(); build(); tl.seek(0); });
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

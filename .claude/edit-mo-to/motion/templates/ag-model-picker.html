@@ -1,0 +1,246 @@
+<!--defaults {"picker_kicker": "ANTIGRAVITY · MODEL SELECTION", "m1_name": "Gemini 3 Flash", "m1_sub": "Fast lightweight tasks", "m2_name": "Gemini 3 Pro", "m2_sub": "Balanced general reasoning", "m3_name": "Gemini 4 Neon", "m3_sub": "Best for Edit Mo To workflows", "m3_badge": "Recommended", "dark_kicker": "WHY GEMINI 4 NEON", "dark_title": "Built for the full edit pipeline", "f1_num": "01", "f1_title": "Smart Planning", "f1_sub": "Architecture & pacing", "f1_pill": "12-Beat Plan", "f2_num": "02", "f2_title": "Native Video & Audio QA", "f2_sub": "Watches your actual clips", "f2_pill": "Multimodal QA", "f3_num": "03", "f3_title": "Auto-Flash Mechanical Builds", "f3_sub": "Fast & credit-efficient", "f3_pill": "Neon → Flash", "t_hover1": 0.8, "t_hover2": 1.5, "t_select": 2.6, "t_dark": 5.0, "t_f1": 5.7, "t_f2": 7.5, "t_f3": 9.4, "t_flash_flip": 10.25, "t_fast_badge": 12.8, "bg": "#F5F4F0", "ink": "#111111", "muted": "#5E5A54", "card_bg": "#FFFFFF", "dark_bg": "#0E0F12", "dark_panel": "#17191F", "dark_fg": "#FFFFFF", "dark_muted": "#A6A8B5", "accent": "#E8481C", "blue": "#3B82F6", "violet": "#6366F1", "ok": "#16A34A", "font": "Plus Jakarta Sans", "body": "Inter", "mono": "JetBrains Mono", "fade_out": "0", "duration": 13} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@600;700;800&family={{body}}:wght@400;500;600;700&family={{mono}}:wght@500;600;700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "{{font}}", "{{body}}", sans-serif; color: {{ink}}; }
+  #scene { position: absolute; inset: 0; background: {{bg}}; overflow: hidden; }
+  #all { position: absolute; inset: 0; }
+  .mono { font-family: "{{mono}}", monospace; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  #light-stage { position: absolute; inset: 0; background: {{bg}}; overflow: hidden; }
+  #l-glow1 { position: absolute; right: -240px; top: -260px; width: 1080px; height: 700px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,72,28,0.085), transparent 72%); pointer-events: none; }
+  #l-glow2 { position: absolute; left: -240px; bottom: -260px; width: 1080px; height: 700px; border-radius: 50%; background: radial-gradient(closest-side, rgba(59,130,246,0.085), transparent 72%); pointer-events: none; }
+  #l-cam { position: absolute; inset: 0; transform-origin: 960px 660px; }
+  #picker-kicker { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 26px; color: {{muted}}; }
+  #trigger-pill { position: absolute; left: 960px; top: 180px; width: 1180px; height: 112px; border-radius: 28px; background: {{card_bg}}; border: 2px solid rgba(17,17,17,0.10); box-shadow: 0 3px 8px rgba(17,17,17,0.05), 0 18px 46px rgba(17,17,17,0.08); padding: 0 36px; display: flex; align-items: center; justify-content: space-between; }
+  #trig-left { display: flex; align-items: center; gap: 22px; }
+  #trig-ic { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, {{blue}}, {{violet}}); display: flex; align-items: center; justify-content: center; flex: none; }
+  #trig-lbl { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; color: {{muted}}; letter-spacing: 0.12em; }
+  #trig-val { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; color: {{ink}}; margin-left: 8px; }
+  #trig-chev { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: {{muted}}; }
+  #dropdown { position: absolute; left: 960px; top: 262px; width: 1180px; border-radius: 34px; background: {{card_bg}}; border: 2px solid rgba(17,17,17,0.09); box-shadow: 0 6px 16px rgba(17,17,17,0.06), 0 38px 96px rgba(17,17,17,0.13); padding: 22px; display: flex; flex-direction: column; gap: 14px; transform-origin: 50% 0%; }
+  .m-row { position: relative; padding: 26px 32px; border-radius: 24px; background: #FFFFFF; border: 2px solid transparent; display: flex; align-items: center; justify-content: space-between; }
+  .m-left { display: flex; align-items: center; gap: 24px; }
+  .m-ic { width: 68px; height: 68px; border-radius: 18px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .m-ic1 { background: #F4F3EE; } .m-ic2 { background: #EEF4FF; }
+  .m-ic3 { background: linear-gradient(135deg, {{blue}}, {{violet}} 58%, {{accent}}); box-shadow: 0 8px 22px rgba(99,102,241,0.36); }
+  .m-name { font-size: 46px; font-weight: 800; letter-spacing: -0.03em; color: {{ink}}; line-height: 1.12; white-space: nowrap; }
+  .m-sub { font-family: "{{body}}", sans-serif; font-size: 26px; font-weight: 500; color: {{muted}}; margin-top: 6px; }
+  .m-right { display: flex; align-items: center; gap: 18px; }
+  .rec-badge { font-family: "{{mono}}", monospace; font-size: 23px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 22px; border-radius: 999px; background: #FDF0EC; color: #B9320E; border: 1.5px solid rgba(232,72,28,0.24); white-space: nowrap; }
+  #m3-check { width: 54px; height: 54px; border-radius: 50%; background: {{ok}}; display: flex; align-items: center; justify-content: center; transform: scale(0); opacity: 0; flex: none; }
+  #m3-ring { position: absolute; inset: -4px; border-radius: 26px; border: 3.5px solid {{blue}}; opacity: 0; pointer-events: none; }
+  #cur { position: absolute; left: 0; top: 0; width: 56px; height: 72px; transform-origin: 5px 4px; pointer-events: none; filter: drop-shadow(0 8px 16px rgba(17,17,17,0.24)); }
+  #dark-stage { position: absolute; inset: 0; background: {{dark_bg}}; overflow: hidden; opacity: 0; visibility: hidden; }
+  #d-glow1 { position: absolute; left: 50%; top: -260px; width: 1500px; height: 700px; margin-left: -750px; border-radius: 50%; background: radial-gradient(closest-side, rgba(59,130,246,0.15), rgba(99,102,241,0.07) 52%, transparent 74%); pointer-events: none; }
+  #d-glow2 { position: absolute; right: -220px; bottom: -260px; width: 1000px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,72,28,0.13), transparent 72%); pointer-events: none; }
+  #wipe-edge { position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, {{blue}}, {{accent}}); pointer-events: none; }
+  #d-head { position: absolute; left: 120px; right: 120px; top: 72px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  #d-kicker { font-size: 24px; color: #FF7A52; margin-bottom: 12px; }
+  #d-title { font-size: 70px; font-weight: 800; letter-spacing: -0.035em; color: {{dark_fg}}; line-height: 1.05; white-space: nowrap; }
+  #d-chips { display: flex; align-items: center; gap: 14px; flex: none; }
+  #d-fast-chip { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 999px; background: rgba(34,197,94,0.18); border: 1.5px solid rgba(74,222,128,0.55); font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; color: #86EFAC; letter-spacing: 0.05em; white-space: nowrap; opacity: 0; }
+  #d-model-chip { display: inline-flex; align-items: center; gap: 14px; padding: 16px 26px; border-radius: 999px; background: {{dark_panel}}; border: 1.5px solid rgba(255,255,255,0.14); font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; color: {{dark_fg}}; letter-spacing: 0.06em; white-space: nowrap; }
+  #d-model-dot { width: 12px; height: 12px; border-radius: 50%; background: #4ADE80; }
+  #rows { position: absolute; left: 120px; top: 256px; width: 1680px; display: flex; flex-direction: column; gap: 24px; }
+  .d-row { position: relative; height: 186px; border-radius: 30px; background: {{dark_panel}}; border: 2px solid rgba(255,255,255,0.10); padding: 0 46px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 18px 50px rgba(0,0,0,0.36); }
+  .dr-left { display: flex; align-items: center; gap: 38px; }
+  .dr-num { font-family: "{{mono}}", monospace; font-size: 36px; font-weight: 700; letter-spacing: 0.08em; width: 72px; flex: none; }
+  .n1 { color: #FF7A52; } .n2 { color: #60A5FA; } .n3 { color: #4ADE80; }
+  .dr-div { width: 2px; height: 76px; background: rgba(255,255,255,0.14); flex: none; }
+  .dr-title { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; color: {{dark_fg}}; line-height: 1.12; white-space: nowrap; }
+  .dr-sub { font-family: "{{body}}", sans-serif; font-size: 27px; font-weight: 500; color: {{dark_muted}}; margin-top: 8px; }
+  .dr-pill { display: inline-flex; align-items: center; gap: 14px; padding: 18px 30px; border-radius: 999px; font-family: "{{mono}}", monospace; font-size: 26px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+  .p1 { background: rgba(232,72,28,0.18); border: 1.5px solid rgba(255,122,82,0.42); color: #FFA285; }
+  .p2 { background: rgba(59,130,246,0.18); border: 1.5px solid rgba(96,165,250,0.42); color: #93C5FD; }
+  .p3 { background: rgba(34,197,94,0.16); border: 1.5px solid rgba(74,222,128,0.42); color: #86EFAC; }
+  .live-bars { display: inline-flex; align-items: flex-end; gap: 5px; height: 28px; }
+  .lb { width: 5px; border-radius: 3px; background: currentColor; }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1920" data-height="1080">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="all">
+      <div id="light-stage" data-layout-allow-overlap>
+        <div id="l-glow1" data-layout-ignore></div>
+        <div id="l-glow2" data-layout-ignore></div>
+        <div id="l-cam">
+          <div id="picker-kicker" class="mono">{{picker_kicker}}</div>
+          <div id="trigger-pill">
+            <div id="trig-left">
+              <div id="trig-ic" data-layout-ignore><svg width="30" height="30" viewBox="0 0 28 28" fill="none"><path d="M14 2C15.5 9.5 18.5 12.5 26 14C18.5 15.5 15.5 18.5 14 26C12.5 18.5 9.5 15.5 2 14C9.5 12.5 12.5 9.5 14 2Z" fill="#FFFFFF"/></svg></div>
+              <span id="trig-lbl">MODEL</span><span id="trig-val">{{m1_name}}</span>
+            </div>
+            <div id="trig-chev" data-layout-ignore><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <div id="dropdown">
+            <div class="m-row" id="row-m1">
+              <div class="m-left">
+                <div class="m-ic m-ic1" data-layout-ignore><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14H12L11 22L20 10H12L13 2Z" stroke="#5E5A54" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+                <div><div class="m-name">{{m1_name}}</div><div class="m-sub">{{m1_sub}}</div></div>
+              </div>
+            </div>
+            <div class="m-row" id="row-m2">
+              <div class="m-left">
+                <div class="m-ic m-ic2" data-layout-ignore><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="{{blue}}" stroke-width="2.4"/><circle cx="12" cy="12" r="3" fill="{{blue}}"/></svg></div>
+                <div><div class="m-name">{{m2_name}}</div><div class="m-sub">{{m2_sub}}</div></div>
+              </div>
+            </div>
+            <div class="m-row" id="row-m3">
+              <div id="m3-ring" data-layout-ignore></div>
+              <div class="m-left">
+                <div class="m-ic m-ic3" data-layout-ignore><svg width="34" height="34" viewBox="0 0 28 28" fill="none"><path d="M14 2C15.5 9.5 18.5 12.5 26 14C18.5 15.5 15.5 18.5 14 26C12.5 18.5 9.5 15.5 2 14C9.5 12.5 12.5 9.5 14 2Z" fill="#FFFFFF"/></svg></div>
+                <div><div class="m-name">{{m3_name}}</div><div class="m-sub">{{m3_sub}}</div></div>
+              </div>
+              <div class="m-right">
+                <span class="rec-badge">{{m3_badge}}</span>
+                <span id="m3-check" data-layout-ignore><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path id="m3-chk-path" d="M5 12.5L10 17.5L19 7.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="30" stroke-dashoffset="30"/></svg></span>
+              </div>
+            </div>
+          </div>
+          <svg id="cur" viewBox="0 0 42 54" data-layout-ignore><path d="M4 3 L4 41 L14 32 L21 49 L28 46 L21 29 L35 29 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div id="dark-stage">
+        <div id="wipe-edge" data-layout-ignore></div>
+        <div id="d-glow1" data-layout-ignore></div>
+        <div id="d-glow2" data-layout-ignore></div>
+        <div id="d-head">
+          <div><div id="d-kicker" class="mono">{{dark_kicker}}</div><div id="d-title">{{dark_title}}</div></div>
+          <div id="d-chips">
+            <div id="d-fast-chip"><span>&#9889; Fast &amp; Efficient</span></div>
+            <div id="d-model-chip"><span id="d-model-dot" data-layout-ignore></span><span>{{m3_name}}</span></div>
+          </div>
+        </div>
+        <div id="rows">
+          <div class="d-row" id="dr1">
+            <div class="dr-left"><span class="dr-num n1">{{f1_num}}</span><span class="dr-div" data-layout-ignore></span><div><div class="dr-title" id="drt1">{{f1_title}}</div><div class="dr-sub">{{f1_sub}}</div></div></div>
+            <span class="dr-pill p1" id="dp1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" data-layout-ignore><path d="M4 6H20M4 12H15M4 18H11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>{{f1_pill}}</span></span>
+          </div>
+          <div class="d-row" id="dr2">
+            <div class="dr-left"><span class="dr-num n2">{{f2_num}}</span><span class="dr-div" data-layout-ignore></span><div><div class="dr-title" id="drt2">{{f2_title}}</div><div class="dr-sub">{{f2_sub}}</div></div></div>
+            <span class="dr-pill p2" id="dp2"><span class="live-bars" data-layout-ignore><span class="lb" id="lb1" style="height:12px"></span><span class="lb" id="lb2" style="height:26px"></span><span class="lb" id="lb3" style="height:18px"></span><span class="lb" id="lb4" style="height:22px"></span></span><span>{{f2_pill}}</span></span>
+          </div>
+          <div class="d-row" id="dr3">
+            <div class="dr-left"><span class="dr-num n3">{{f3_num}}</span><span class="dr-div" data-layout-ignore></span><div><div class="dr-title" id="drt3">{{f3_title}}</div><div class="dr-sub">{{f3_sub}}</div></div></div>
+            <span class="dr-pill p3" id="dp3"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" data-layout-ignore><path d="M13 2L4 14H12L11 22L20 10H12L13 2Z" fill="currentColor"/></svg><span id="dp3-txt">{{f3_pill}}</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="src"><span id="s_m1">{{m1_name}}</span><span id="s_m3">{{m3_name}}</span><span id="s_f3p">{{f3_pill}}</span></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const D = Number("{{duration}}"), T_H1 = Number("{{t_hover1}}"), T_H2 = Number("{{t_hover2}}"), T_SEL = Number("{{t_select}}");
+  const T_DARK = Number("{{t_dark}}"), T_F1 = Number("{{t_f1}}"), T_F2 = Number("{{t_f2}}"), T_F3 = Number("{{t_f3}}");
+  const T_FLIP = Number("{{t_flash_flip}}"), T_FAST = Number("{{t_fast_badge}}");
+  const $ = id => document.getElementById(id);
+
+  function fitW(el, maxW) {
+    if (!el) return; el.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(el).fontSize), w = el.scrollWidth;
+    if (w > maxW && w > 0) el.style.fontSize = (base * maxW / w) + "px";
+  }
+  function fitAll() { fitW($("d-title"), 980); fitW($("drt1"), 1020); fitW($("drt2"), 1020); fitW($("drt3"), 1020); }
+  fitAll(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  gsap.set("#trigger-pill", { xPercent: -50, yPercent: -50 }); gsap.set("#dropdown", { xPercent: -50 });
+  gsap.set("#cur", { x: 1520, y: 240, opacity: 0 }); gsap.set("#dark-stage", { yPercent: 100, autoAlpha: 0 });
+
+  const SPRING = "back.out(1.22)", tl = gsap.timeline({ paused: true });
+  tl.to({}, { duration: D }, 0);
+
+  // S3: Model Selection Dropdown with exact t_hover1 -> t_hover2 -> t_select
+  tl.fromTo("#picker-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" }, 0.04);
+  tl.fromTo("#trigger-pill", { opacity: 0, scale: 0.92, y: -12 }, { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: SPRING }, 0.04);
+  tl.fromTo("#dropdown", { opacity: 0, scaleY: 0.84, y: -18, filter: "blur(6px)" }, { opacity: 1, scaleY: 1, y: 0, filter: "blur(0px)", duration: 0.46, ease: SPRING }, 0.22);
+  tl.to("#trig-chev", { rotation: 180, duration: 0.36, ease: "power2.inOut" }, 0.22);
+
+  tl.to("#cur", { opacity: 1, duration: 0.14 }, Math.max(0.35, T_H1 - 0.35));
+  tl.to("#cur", { x: 1080, y: 366, duration: 0.38, ease: "power2.inOut" }, Math.max(0.4, T_H1 - 0.28));
+  tl.to("#row-m1", { backgroundColor: "#F5F4EE", scale: 1.01, duration: 0.16 }, T_H1);
+  tl.to("#row-m1", { backgroundColor: "#FFFFFF", scale: 1, duration: 0.18 }, Math.max(T_H1 + 0.28, T_H2 - 0.12));
+
+  tl.to("#cur", { x: 1080, y: 536, duration: 0.36, ease: "power2.inOut" }, Math.max(T_H1 + 0.2, T_H2 - 0.28));
+  tl.to("#row-m2", { backgroundColor: "#F5F4EE", scale: 1.01, duration: 0.16 }, T_H2);
+  tl.to("#row-m2", { backgroundColor: "#FFFFFF", scale: 1, duration: 0.18 }, Math.max(T_H2 + 0.28, T_SEL - 0.26));
+
+  tl.to("#cur", { x: 1085, y: 710, duration: 0.42, ease: "power3.inOut" }, Math.max(T_H2 + 0.22, T_SEL - 0.44));
+  tl.to("#row-m3", { backgroundColor: "#F2F6FF", borderColor: "rgba(59,130,246,0.34)", duration: 0.2 }, T_SEL - 0.18);
+
+  tl.to("#cur", { scale: 0.84, duration: 0.07, ease: "power2.in" }, T_SEL - 0.04);
+  tl.to("#cur", { scale: 1, duration: 0.18, ease: "back.out(1.3)" }, T_SEL + 0.04);
+  tl.to("#row-m3", { scale: 0.975, duration: 0.07, ease: "power2.in" }, T_SEL - 0.03);
+  tl.to("#row-m3", { scale: 1, backgroundColor: "#EEF4FF", borderColor: "rgba(59,130,246,0.78)", boxShadow: "0 12px 36px rgba(59,130,246,0.18)", duration: 0.34, ease: SPRING }, T_SEL + 0.04);
+  tl.to("#m3-check", { scale: 1, opacity: 1, duration: 0.3, ease: SPRING }, T_SEL + 0.05);
+  tl.to("#m3-chk-path", { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, T_SEL + 0.12);
+  tl.fromTo("#m3-ring", { scale: 1, opacity: 0.85 }, { scale: 1.04, opacity: 0, duration: 0.55, ease: "power2.out", immediateRender: false }, T_SEL + 0.05);
+
+  const trigVal = $("trig-val"), m1s = $("s_m1").textContent.trim(), m3s = $("s_m3").textContent.trim(), trigProxy = { v: 0 };
+  tl.to("#trig-val", { opacity: 0, filter: "blur(5px)", duration: 0.12 }, T_SEL + 0.04);
+  tl.to(trigProxy, { v: 1, duration: 0.01, ease: "none", onUpdate: () => { trigVal.textContent = trigProxy.v >= 0.5 ? m3s : m1s; } }, T_SEL + 0.15);
+  tl.to("#trig-val", { opacity: 1, filter: "blur(0px)", duration: 0.2 }, T_SEL + 0.16);
+  tl.to("#picker-kicker", { opacity: 0, y: -12, duration: 0.32, ease: "power2.inOut" }, T_SEL + 0.04);
+  tl.to("#l-cam", { scale: 1.11, y: 12, duration: 0.72, ease: "power3.inOut" }, T_SEL + 0.04);
+
+  // S4: Dramatic light-to-dark wipe + VO-synced feature rows + Flash flip + Fast badge
+  tl.set("#dark-stage", { autoAlpha: 1 }, T_DARK - 0.02);
+  tl.to("#dark-stage", { yPercent: 0, duration: 0.46, ease: "power4.inOut" }, T_DARK);
+  tl.to("#light-stage", { y: -120, scale: 0.96, opacity: 0, duration: 0.42, ease: "power3.inOut" }, T_DARK);
+  tl.set("#light-stage", { autoAlpha: 0 }, T_DARK + 0.45);
+  tl.to("#wipe-edge", { opacity: 0, duration: 0.22 }, T_DARK + 0.44);
+  tl.fromTo("#d-head", { opacity: 0, y: 26, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, T_DARK + 0.32);
+
+  const fRows = [
+    { row: "#dr1", pill: "#dp1", t: T_F1, edge: "rgba(255,122,82,0.6)", glow: "0 16px 48px rgba(232,72,28,0.22)" },
+    { row: "#dr2", pill: "#dp2", t: T_F2, edge: "rgba(96,165,250,0.6)", glow: "0 16px 48px rgba(59,130,246,0.22)" },
+    { row: "#dr3", pill: "#dp3", t: T_F3, edge: "rgba(74,222,128,0.6)", glow: "0 16px 48px rgba(34,197,94,0.20)" }
+  ];
+  gsap.set(["#dr1", "#dr2", "#dr3"], { opacity: 0, y: 36 });
+  gsap.set(["#dp1", "#dp2", "#dp3"], { opacity: 0, scale: 0.88, x: 18 });
+  fRows.forEach((f, idx) => {
+    tl.fromTo(f.row, { opacity: 0, y: 36, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", borderColor: f.edge, boxShadow: f.glow, duration: 0.46, ease: "power3.out" }, f.t);
+    tl.fromTo(f.pill, { opacity: 0, scale: 0.86, x: 18 }, { opacity: 1, scale: 1, x: 0, duration: 0.38, ease: SPRING }, f.t + 0.18);
+    if (idx > 0) tl.to(fRows[idx - 1].row, { borderColor: "rgba(255,255,255,0.10)", boxShadow: "0 18px 50px rgba(0,0,0,0.36)", duration: 0.34 }, f.t);
+  });
+
+  // Active waveform bars on Row 2 during t_f2..D
+  const bars = ["#lb1", "#lb2", "#lb3", "#lb4"], heights = [[26, 9, 28, 14], [11, 28, 15, 26], [28, 13, 25, 10], [15, 26, 10, 28]];
+  for (let step = 0; step < 18; step++) {
+    const ts = T_F2 + 0.3 + step * 0.34; if (ts >= D - 0.25) break;
+    bars.forEach((b, bi) => tl.to(b, { height: heights[step % heights.length][bi], duration: 0.3, ease: "sine.inOut" }, ts));
+  }
+
+  // Row 3 live pill flip: Neon -> Flash => amber/cyan Flash at t_flash_flip
+  const dp3Txt = $("dp3-txt"), f3Init = $("s_f3p").textContent.trim(), flipProxy = { v: 0 };
+  const tFlip = Math.max(T_F3 + 0.4, T_FLIP);
+  if (tFlip < D - 0.25) {
+    tl.to("#dp3", { scale: 1.1, backgroundColor: "rgba(245,158,11,0.24)", borderColor: "rgba(251,191,36,0.72)", color: "#FDE68A", duration: 0.22, ease: "back.out(1.6)" }, tFlip)
+      .to("#dp3", { scale: 1, duration: 0.28, ease: "power2.out" }, tFlip + 0.22);
+    tl.to(flipProxy, { v: 1, duration: 0.01, ease: "none", onUpdate: () => { dp3Txt.textContent = flipProxy.v >= 0.5 ? "Flash" : f3Init; } }, tFlip + 0.04);
+  }
+
+  // Emerald Fast & Efficient pill + synchronized 3-row glow at t_fast_badge
+  const tFast = Math.min(T_FAST, D - 0.5);
+  if (tFast > T_F3 + 0.35 && tFast < D - 0.15) {
+    tl.fromTo("#d-fast-chip", { opacity: 0, scale: 0.84, x: 24, filter: "blur(6px)" }, { opacity: 1, scale: 1, x: 0, filter: "blur(0px)", duration: 0.42, ease: SPRING }, tFast);
+    fRows.forEach((f, i) => {
+      tl.to(f.row, { borderColor: f.edge, boxShadow: f.glow, duration: 0.28, ease: "power2.out" }, tFast + i * 0.08);
+    });
+  }
+  if ("{{fade_out}}" === "1") tl.to("#all", { opacity: 0, duration: 0.22, ease: "power2.in" }, D - 0.24);
+
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

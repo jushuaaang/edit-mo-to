@@ -1,0 +1,276 @@
+<!--defaults {"kicker": "GOOGLE'S COUNTERPART TO CLAUDE CODE", "left_app": "Claude Code", "right_app": "Google Antigravity", "subline": "Autonomous agent workspace — right on your desktop", "win_title": "Google Antigravity — Video Editing", "cmd": "/edit-mo-to", "prompt_text": "Build my product explainer video", "status_text": "Running Edit Mo To workflow...", "chip1": "read_file", "chip1_arg": "brief.md", "chip2": "run_command", "chip2_arg": "media_timing.py", "chip3": "CapCut MCP", "chip3_arg": "build_draft", "steps": "Brief|Script|Storyboard|CapCut Build", "gate_kicker": "APPROVAL GATE · STEP 04", "gate_title": "Review & Approve Plan", "gate_sub": "12 beats · 4 overlays · CapCut draft queued", "btn_secondary": "Edit plan", "btn_approve": "Approve ✓", "btn_done": "Approved ✓", "t_counterpart": 3.55, "t_window": 3.5, "t_chip1": 8.25, "t_chip2": 9.35, "t_chip3": 10.50, "t_morph": 8.5, "t_approve": 11.5, "bg": "#F5F4F0", "ink": "#111111", "muted": "#5E5A54", "card_bg": "#FFFFFF", "accent": "#E8481C", "blue": "#3B82F6", "violet": "#6366F1", "ok": "#15803D", "font": "Plus Jakarta Sans", "body": "Inter", "mono": "JetBrains Mono", "fade_out": "0", "duration": 14} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@600;700;800&family={{body}}:wght@400;500;600;700&family={{mono}}:wght@500;600;700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "{{font}}", "{{body}}", sans-serif; color: {{ink}}; }
+  #scene { position: absolute; inset: 0; background: {{bg}}; overflow: hidden; }
+  #all { position: absolute; inset: 0; }
+  .glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  #glow-a { right: -220px; top: -260px; width: 1080px; height: 720px; background: radial-gradient(closest-side, rgba(232,72,28,0.085), transparent 72%); }
+  #glow-b { left: -240px; bottom: -280px; width: 1100px; height: 740px; background: radial-gradient(closest-side, rgba(59,130,246,0.075), transparent 72%); }
+  .mono { font-family: "{{mono}}", monospace; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  #beat1 { position: absolute; inset: 0; }
+  #b1-kicker { position: absolute; left: 0; right: 0; top: 230px; text-align: center; font-size: 26px; color: {{muted}}; }
+  #lockup { position: absolute; left: 960px; top: 444px; display: flex; align-items: center; gap: 36px; white-space: nowrap; }
+  .app-pill { display: inline-flex; align-items: center; gap: 22px; padding: 34px 52px; border-radius: 999px; font-size: 58px; font-weight: 800; letter-spacing: -0.035em; }
+  #pill-claude { background: {{card_bg}}; color: #2E2C28; border: 2px solid rgba(17,17,17,0.10); box-shadow: 0 3px 8px rgba(17,17,17,0.05), 0 22px 52px rgba(17,17,17,0.07); }
+  #pill-ag { background: #111217; color: #FFFFFF; border: 2px solid rgba(99,102,241,0.55); box-shadow: 0 6px 18px rgba(17,17,17,0.18), 0 28px 72px rgba(59,130,246,0.26); }
+  .pill-ic { width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+  .ic-cl { background: #F1EFEA; } .ic-ag { background: linear-gradient(135deg, {{blue}}, {{violet}} 60%, {{accent}}); }
+  #swap-badge { width: 92px; height: 92px; border-radius: 50%; background: {{card_bg}}; border: 2px solid rgba(17,17,17,0.09); box-shadow: 0 12px 32px rgba(17,17,17,0.09); display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 800; color: {{accent}}; flex: none; }
+  #b1-sub { position: absolute; left: 0; right: 0; top: 616px; text-align: center; font-family: "{{body}}", sans-serif; font-size: 34px; font-weight: 600; color: {{muted}}; }
+  #beat2 { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+  #app-win { position: absolute; left: 120px; top: 64px; width: 1680px; height: 800px; border-radius: 28px; background: {{card_bg}}; border: 2px solid rgba(17,17,17,0.10); box-shadow: 0 6px 16px rgba(17,17,17,0.06), 0 40px 104px rgba(17,17,17,0.14); overflow: hidden; display: flex; flex-direction: column; transform-origin: 50% 50%; }
+  #win-bar { height: 70px; background: #FAF9F6; border-bottom: 1.5px solid rgba(17,17,17,0.08); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+  .dots { display: flex; gap: 12px; } .dot { width: 16px; height: 16px; border-radius: 50%; }
+  .dot-r { background: #FF5F56; } .dot-y { background: #FFBD2E; } .dot-g { background: #27C93F; }
+  #win-title { font-family: "{{body}}", sans-serif; font-size: 24px; font-weight: 700; color: {{muted}}; }
+  #win-badge { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; padding: 7px 18px; border-radius: 999px; background: #EEF4FF; color: #1D4ED8; letter-spacing: 0.08em; }
+  #win-body { flex: 1; display: flex; min-height: 0; }
+  #sidebar { width: 396px; background: #F8F7F4; border-right: 1.5px solid rgba(17,17,17,0.08); padding: 28px 24px; display: flex; flex-direction: column; flex: none; }
+  #sb-new { height: 64px; border-radius: 16px; background: #111111; color: #FFFFFF; font-family: "{{body}}", sans-serif; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 32px; }
+  .sb-sec { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.12em; color: {{muted}}; margin: 0 0 16px 14px; }
+  .sb-item { padding: 18px 18px; border-radius: 16px; font-family: "{{body}}", sans-serif; font-size: 26px; font-weight: 700; color: #3D3A35; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sb-item.active { background: #FFFFFF; color: {{ink}}; box-shadow: 0 3px 10px rgba(17,17,17,0.06); border: 1.5px solid rgba(17,17,17,0.08); }
+  .sb-left { display: flex; align-items: center; gap: 14px; } .sb-dot { width: 12px; height: 12px; border-radius: 50%; background: {{accent}}; }
+  .sb-pill { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; padding: 5px 14px; border-radius: 999px; background: #DCFCE7; color: #15803D; }
+  #chat { flex: 1; padding: 34px 44px; display: flex; flex-direction: column; gap: 26px; background: #FFFFFF; }
+  #user-msg { align-self: flex-end; max-width: 100%; padding: 22px 30px; border-radius: 24px 24px 8px 24px; background: #F4F3EE; border: 1.5px solid rgba(17,17,17,0.08); display: flex; align-items: center; gap: 18px; font-family: "{{body}}", sans-serif; font-size: 30px; font-weight: 600; color: {{ink}}; white-space: nowrap; }
+  #cmd-tag { font-family: "{{mono}}", monospace; font-size: 32px; font-weight: 700; color: #C23510; background: #FDF0EC; padding: 8px 18px; border-radius: 12px; white-space: nowrap; }
+  #ai-msg { display: flex; gap: 22px; align-items: flex-start; flex: 1; }
+  #ai-av { width: 58px; height: 58px; border-radius: 16px; background: linear-gradient(135deg, {{blue}}, {{violet}}); display: flex; align-items: center; justify-content: center; flex: none; margin-top: 4px; }
+  #ai-card { flex: 1; border-radius: 26px; background: #FAF9F6; border: 1.5px solid rgba(17,17,17,0.08); padding: 28px 34px; display: flex; flex-direction: column; justify-content: space-between; }
+  #ai-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  #ai-status { font-size: 34px; font-weight: 800; color: {{ink}}; letter-spacing: -0.025em; white-space: nowrap; }
+  #ai-live { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; color: #1D4ED8; background: #EEF4FF; padding: 8px 18px; border-radius: 999px; letter-spacing: 0.08em; white-space: nowrap; }
+  .tool-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 26px; }
+  .tool-chip { display: flex; align-items: center; justify-content: space-between; padding: 20px 26px; border-radius: 18px; background: #FFFFFF; border: 2px solid rgba(17,17,17,0.08); box-shadow: 0 3px 8px rgba(17,17,17,0.03); }
+  .tool-l { display: flex; align-items: center; gap: 20px; }
+  .tool-name { font-family: "{{mono}}", monospace; font-size: 30px; font-weight: 700; color: {{ink}}; }
+  .tool-arg { font-family: "{{mono}}", monospace; font-size: 26px; font-weight: 500; color: {{muted}}; }
+  .tool-st { position: relative; width: 42px; height: 42px; flex: none; }
+  .tool-wait { position: absolute; inset: 7px; border-radius: 50%; border: 3px dashed rgba(17,17,17,0.24); }
+  .tool-spin { position: absolute; inset: 4px; opacity: 0; }
+  .tool-ok { position: absolute; inset: 0; border-radius: 50%; background: #DCFCE7; color: #15803D; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; transform: scale(0); opacity: 0; }
+  #ai-prog-track { height: 11px; border-radius: 6px; background: rgba(17,17,17,0.08); overflow: hidden; }
+  #ai-prog-fill { height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(90deg, {{blue}}, {{violet}}, {{accent}}); transform-origin: 0% 50%; }
+  #beat3 { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+  #b3-cam { position: absolute; inset: 0; transform-origin: 960px 470px; }
+  #b3-kicker { position: absolute; left: 0; right: 0; top: 196px; text-align: center; font-size: 26px; color: {{muted}}; }
+  #morph-shape { position: absolute; left: 960px; top: 470px; width: 540px; height: 164px; border-radius: 82px; background: #111111; border: 2px solid rgba(255,255,255,0.12); box-shadow: 0 6px 16px rgba(17,17,17,0.16), 0 34px 86px rgba(17,17,17,0.22); }
+  .step-layer { position: absolute; left: 960px; top: 470px; height: 164px; display: flex; align-items: center; justify-content: center; gap: 24px; white-space: nowrap; opacity: 0; }
+  .st-idx { font-family: "{{mono}}", monospace; font-size: 26px; font-weight: 700; padding: 8px 18px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #F0F2F8; }
+  .st-txt { font-size: 58px; font-weight: 800; letter-spacing: -0.03em; color: #FFFFFF; }
+  .st-dot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+  #gate-layer { position: absolute; left: 960px; top: 470px; width: 1120px; height: 496px; padding: 50px 58px; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; }
+  #gate-top { display: flex; align-items: center; justify-content: space-between; }
+  #gate-k { font-size: 24px; color: #C23510; display: flex; align-items: center; gap: 12px; }
+  #gate-k i { width: 12px; height: 12px; border-radius: 50%; background: {{accent}}; display: inline-block; }
+  #gate-pill { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; padding: 8px 20px; border-radius: 999px; background: #F4F3EE; color: {{ink}}; letter-spacing: 0.1em; }
+  #gate-title { font-size: 56px; font-weight: 800; letter-spacing: -0.035em; color: {{ink}}; margin-bottom: 14px; white-space: nowrap; }
+  #gate-sub { font-family: "{{body}}", sans-serif; font-size: 30px; font-weight: 500; color: {{muted}}; }
+  #gate-actions { display: flex; align-items: center; justify-content: flex-end; gap: 22px; }
+  #btn-sec { padding: 22px 38px; border-radius: 999px; background: #F4F3EE; color: #3D3A35; font-family: "{{body}}", sans-serif; font-size: 30px; font-weight: 600; border: 1.5px solid rgba(17,17,17,0.09); }
+  #btn-ok { position: relative; padding: 22px 48px; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: "{{body}}", sans-serif; font-size: 34px; font-weight: 800; box-shadow: 0 12px 32px rgba(17,17,17,0.24); min-width: 296px; text-align: center; }
+  #btn-ok-ring { position: absolute; inset: -4px; border-radius: 999px; border: 4px solid {{ok}}; opacity: 0; pointer-events: none; }
+  #cur3 { position: absolute; left: 0; top: 0; width: 56px; height: 72px; transform-origin: 5px 4px; pointer-events: none; filter: drop-shadow(0 8px 16px rgba(17,17,17,0.24)); }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1920" data-height="1080">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="all">
+      <div class="glow" id="glow-a" data-layout-ignore></div>
+      <div class="glow" id="glow-b" data-layout-ignore></div>
+      <div id="beat1">
+        <div id="b1-kicker" class="mono">{{kicker}}</div>
+        <div id="lockup">
+          <div class="app-pill" id="pill-claude">
+            <span class="pill-ic ic-cl" data-layout-ignore><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M5 7L10 12L5 17M12 17H19" stroke="#2E2C28" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>{{left_app}}</span>
+          </div>
+          <div id="swap-badge" data-layout-ignore>&harr;</div>
+          <div class="app-pill" id="pill-ag">
+            <span class="pill-ic ic-ag" data-layout-ignore><svg width="38" height="38" viewBox="0 0 28 28" fill="none"><path d="M14 2C15.5 9.5 18.5 12.5 26 14C18.5 15.5 15.5 18.5 14 26C12.5 18.5 9.5 15.5 2 14C9.5 12.5 12.5 9.5 14 2Z" fill="#FFFFFF"/></svg></span>
+            <span>{{right_app}}</span>
+          </div>
+        </div>
+        <div id="b1-sub">{{subline}}</div>
+      </div>
+      <div id="beat2">
+        <div id="app-win">
+          <div id="win-bar">
+            <div class="dots" data-layout-ignore><span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span></div>
+            <div id="win-title">{{win_title}}</div>
+            <div id="win-badge">ANTIGRAVITY</div>
+          </div>
+          <div id="win-body">
+            <div id="sidebar">
+              <div id="sb-new">+ New Chat</div>
+              <div class="sb-sec">PROJECTS</div>
+              <div class="sb-item active"><span class="sb-left"><span class="sb-dot" data-layout-ignore></span><span>Video Editing</span></span></div>
+              <div class="sb-item"><span class="sb-left"><span>Plugins</span></span><span class="sb-pill">ON</span></div>
+              <div class="sb-item"><span class="sb-left"><span>Settings</span></span></div>
+            </div>
+            <div id="chat">
+              <div id="user-msg"><span id="cmd-tag">{{cmd}}</span><span id="prompt-txt">{{prompt_text}}</span></div>
+              <div id="ai-msg">
+                <div id="ai-av" data-layout-ignore><svg width="32" height="32" viewBox="0 0 28 28" fill="none"><path d="M14 2C15.5 9.5 18.5 12.5 26 14C18.5 15.5 15.5 18.5 14 26C12.5 18.5 9.5 15.5 2 14C9.5 12.5 12.5 9.5 14 2Z" fill="#FFFFFF"/></svg></div>
+                <div id="ai-card">
+                  <div>
+                    <div id="ai-head"><span id="ai-status">{{status_text}}</span><span id="ai-live">AGENT ACTIVE</span></div>
+                    <div class="tool-list">
+                      <div class="tool-chip" id="tc1"><span class="tool-l"><span class="tool-name">{{chip1}}</span><span class="tool-arg">{{chip1_arg}}</span></span><span class="tool-st" data-layout-ignore><span class="tool-wait" id="tw1"></span><svg class="tool-spin" id="ts1" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(59,130,246,0.22)" stroke-width="3.5"/><path d="M17 4A13 13 0 0 1 30 17" fill="none" stroke="{{blue}}" stroke-width="3.5" stroke-linecap="round"/></svg><span class="tool-ok" id="tok1">&check;</span></span></div>
+                      <div class="tool-chip" id="tc2"><span class="tool-l"><span class="tool-name">{{chip2}}</span><span class="tool-arg">{{chip2_arg}}</span></span><span class="tool-st" data-layout-ignore><span class="tool-wait" id="tw2"></span><svg class="tool-spin" id="ts2" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(99,102,241,0.22)" stroke-width="3.5"/><path d="M17 4A13 13 0 0 1 30 17" fill="none" stroke="{{violet}}" stroke-width="3.5" stroke-linecap="round"/></svg><span class="tool-ok" id="tok2">&check;</span></span></div>
+                      <div class="tool-chip" id="tc3"><span class="tool-l"><span class="tool-name">{{chip3}}</span><span class="tool-arg">{{chip3_arg}}</span></span><span class="tool-st" data-layout-ignore><span class="tool-wait" id="tw3"></span><svg class="tool-spin" id="ts3" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(21,128,61,0.22)" stroke-width="3.5"/><path d="M17 4A13 13 0 0 1 30 17" fill="none" stroke="{{ok}}" stroke-width="3.5" stroke-linecap="round"/></svg><span class="tool-ok" id="tok3">&check;</span></span></div>
+                    </div>
+                  </div>
+                  <div id="ai-prog-track" data-layout-ignore><div id="ai-prog-fill"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="beat3">
+        <div id="b3-cam">
+          <div id="b3-kicker" class="mono">WORKFLOW PIPELINE</div>
+          <div id="morph-shape" data-layout-ignore></div>
+          <div id="step-layers"></div>
+          <div id="gate-layer">
+            <div id="gate-top"><div id="gate-k" class="mono"><i data-layout-ignore></i><span>{{gate_kicker}}</span></div><span id="gate-pill">HUMAN IN LOOP</span></div>
+            <div><div id="gate-title">{{gate_title}}</div><div id="gate-sub">{{gate_sub}}</div></div>
+            <div id="gate-actions"><span id="btn-sec">{{btn_secondary}}</span><span id="btn-ok"><span id="btn-ok-txt">{{btn_approve}}</span><i id="btn-ok-ring" data-layout-ignore></i></span></div>
+          </div>
+          <svg id="cur3" viewBox="0 0 42 54" data-layout-ignore><path d="M4 3 L4 41 L14 32 L21 49 L28 46 L21 29 L35 29 Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="src"><span id="s_steps">{{steps}}</span><span id="s_ok">{{btn_approve}}</span><span id="s_done">{{btn_done}}</span></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const D = Number("{{duration}}"), T_CP_RAW = Number("{{t_counterpart}}"), T_WIN = Number("{{t_window}}");
+  const T_CHIPS_RAW = [Number("{{t_chip1}}"), Number("{{t_chip2}}"), Number("{{t_chip3}}")];
+  const T_MORPH = Number("{{t_morph}}"), T_APPROVE = Number("{{t_approve}}");
+  const $ = id => document.getElementById(id);
+
+  const stepNames = $("s_steps").textContent.trim().split("|").map(s => s.trim()).filter(Boolean);
+  const stepDots = ["{{blue}}", "{{violet}}", "{{accent}}", "#22C55E"], stepWidths = [520, 560, 720, 840];
+  const stepParent = $("step-layers");
+  const stepEls = stepNames.map((name, i) => {
+    const d = document.createElement("div"); d.className = "step-layer";
+    const idx = document.createElement("span"); idx.className = "st-idx"; idx.textContent = "0" + (i + 1);
+    const dot = document.createElement("span"); dot.className = "st-dot"; dot.setAttribute("data-layout-ignore", ""); dot.style.background = stepDots[i % stepDots.length];
+    const tx = document.createElement("span"); tx.className = "st-txt"; tx.textContent = name;
+    d.appendChild(idx); d.appendChild(dot); d.appendChild(tx); stepParent.appendChild(d);
+    gsap.set(d, { xPercent: -50, yPercent: -50, autoAlpha: 0 });
+    return { el: d, w: stepWidths[i] || Math.min(920, 320 + name.length * 36) };
+  });
+
+  function fitW(el, maxW) {
+    if (!el) return; el.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(el).fontSize), w = el.scrollWidth;
+    if (w > maxW && w > 0) el.style.fontSize = (base * maxW / w) + "px";
+  }
+  function fitAll() { fitW($("gate-title"), 1000); fitW($("b1-sub"), 1720); fitW($("ai-status"), 760); fitW($("prompt-txt"), 820); }
+  fitAll(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  gsap.set(["#lockup", "#morph-shape", "#gate-layer"], { xPercent: -50, yPercent: -50 });
+  gsap.set("#gate-layer", { autoAlpha: 0 }); gsap.set("#ai-prog-fill", { scaleX: 0 }); gsap.set("#cur3", { x: 1520, y: 800, opacity: 0 });
+  gsap.set(["#pill-claude", "#swap-badge", "#b1-kicker", "#b1-sub"], { opacity: 0 });
+  gsap.set("#pill-ag", { x: -310, opacity: 0, scale: 0.9 });
+
+  const SPRING = "back.out(1.22)", tl = gsap.timeline({ paused: true });
+  tl.to({}, { duration: D }, 0);
+
+  // Beat 1: Google Antigravity solo pulse -> Counterpart reveal at t_counterpart
+  const tCp = T_CP_RAW < T_WIN - 0.35 ? T_CP_RAW : Math.max(0.9, T_WIN * 0.44);
+  tl.to("#pill-ag", { opacity: 1, scale: 1.04, duration: 0.48, ease: SPRING }, 0.04);
+  for (let p = 0; p < 3; p++) {
+    const tp = 0.62 + p * 0.96; if (tp + 0.86 >= tCp - 0.05) break;
+    tl.to("#pill-ag", { scale: 1.07, duration: 0.4, ease: "sine.inOut", overwrite: "auto" }, tp)
+      .to("#pill-ag", { scale: 1.02, duration: 0.4, ease: "sine.inOut", overwrite: "auto" }, tp + 0.44);
+  }
+  tl.to("#pill-ag", { x: 0, scale: 1, duration: 0.52, ease: "power3.inOut", overwrite: "auto" }, tCp);
+  tl.fromTo("#pill-claude", { opacity: 0, x: -70, filter: "blur(6px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.48, ease: SPRING }, tCp + 0.06);
+  tl.fromTo("#swap-badge", { opacity: 0, scale: 0.4, rotation: -240 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.55, ease: SPRING }, tCp + 0.14);
+  tl.fromTo("#b1-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, tCp + 0.18);
+  tl.fromTo("#b1-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, tCp + 0.28);
+
+  // Beat 2: Google Antigravity desktop window + VO-synced live tool chips (spinner -> check)
+  tl.to(["#pill-claude", "#swap-badge", "#b1-kicker", "#b1-sub"], { opacity: 0, filter: "blur(8px)", duration: 0.24, ease: "power2.in" }, T_WIN - 0.28);
+  tl.to("#pill-ag", { scale: 1.22, opacity: 0, filter: "blur(10px)", duration: 0.26, ease: "power3.in" }, T_WIN - 0.26);
+  tl.set("#beat1", { autoAlpha: 0 }, T_WIN);
+  tl.set("#beat2", { autoAlpha: 1 }, T_WIN + 0.02);
+  tl.fromTo("#app-win", { scale: 0.84, opacity: 0, y: 28, filter: "blur(8px)" }, { scale: 1, opacity: 1, y: 0, filter: "blur(0px)", duration: 0.54, ease: SPRING }, T_WIN + 0.02);
+
+  const tChat = T_WIN + 0.5;
+  tl.fromTo("#user-msg", { opacity: 0, y: 18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: SPRING }, tChat);
+  tl.fromTo("#ai-msg", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, tChat + 0.38);
+  gsap.set(["#tc1", "#tc2", "#tc3"], { opacity: 0.46 });
+
+  const useExactChips = T_CHIPS_RAW[0] > T_WIN + 0.3 && T_CHIPS_RAW[0] < T_MORPH - 0.3;
+  const chipTimes = useExactChips ? T_CHIPS_RAW : [tChat + 0.8, tChat + 1.45, tChat + 2.1];
+  const chipRings = ["rgba(59,130,246,0.58)", "rgba(99,102,241,0.58)", "rgba(21,128,61,0.62)"];
+  const camDrifts = [{ scale: 1.02, x: -10, y: -6 }, { scale: 1.03, x: -16, y: -14 }, { scale: 1.04, x: -20, y: -22 }];
+  chipTimes.forEach((ti, i) => {
+    const k = i + 1;
+    tl.to("#tc" + k, { opacity: 1, scale: 1.02, borderColor: chipRings[i], boxShadow: "0 10px 28px rgba(17,17,17,0.08)", duration: 0.28, ease: SPRING }, ti);
+    if (i > 0) tl.to("#tc" + i, { scale: 1, borderColor: "rgba(17,17,17,0.08)", boxShadow: "0 3px 8px rgba(17,17,17,0.03)", duration: 0.28 }, ti);
+    tl.to("#tw" + k, { opacity: 0, duration: 0.1 }, ti);
+    tl.fromTo("#ts" + k, { opacity: 1, rotation: 0 }, { opacity: 1, rotation: 360, duration: 0.36, ease: "none" }, ti)
+      .to("#ts" + k, { opacity: 0, duration: 0.1 }, ti + 0.34);
+    tl.to("#tok" + k, { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(1.6)" }, ti + 0.34);
+    tl.to("#ai-prog-fill", { scaleX: k / 3, duration: 0.42, ease: "power2.out" }, ti + 0.12);
+    tl.to("#app-win", { ...camDrifts[i], duration: 0.55, ease: "power2.inOut" }, ti);
+  });
+
+  // Beat 3: Jet-black Apple pill morph (lands step 4 ~1.5s after t_morph) -> Approval Gate
+  tl.to("#app-win", { scale: 0.46, opacity: 0, filter: "blur(12px)", duration: 0.32, ease: "power3.in" }, T_MORPH - 0.34);
+  tl.set("#beat2", { autoAlpha: 0 }, T_MORPH);
+  tl.set("#beat3", { autoAlpha: 1 }, T_MORPH + 0.02);
+  tl.fromTo("#b3-kicker", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, ease: "power2.out" }, T_MORPH + 0.04);
+  tl.fromTo("#morph-shape", { scale: 0.78, opacity: 0, width: stepEls[0].w, height: 164, borderRadius: 82 }, { scale: 1, opacity: 1, duration: 0.42, ease: SPRING }, T_MORPH + 0.02);
+
+  const tCardStart = Math.max(T_MORPH + 1.85, T_APPROVE - 1.15);
+  const stepGap = Math.min(0.48, Math.max(0.32, (Math.min(tCardStart - 0.45, T_MORPH + 1.5) - (T_MORPH + 0.1)) / Math.max(1, stepEls.length - 1)));
+  stepEls.forEach((st, i) => {
+    const t0 = T_MORPH + 0.1 + i * stepGap;
+    const tOut = (i + 1 < stepEls.length) ? (T_MORPH + 0.1 + (i + 1) * stepGap - 0.1) : (tCardStart - 0.12);
+    if (i > 0) tl.to("#morph-shape", { width: st.w, duration: 0.34, ease: SPRING }, t0 - 0.05);
+    tl.fromTo(st.el, { autoAlpha: 0, scale: 1.05, filter: "blur(7px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, t0);
+    tl.to(st.el, { autoAlpha: 0, scale: 0.94, filter: "blur(7px)", duration: 0.14, ease: "power2.in" }, tOut);
+  });
+
+  tl.to("#b3-kicker", { opacity: 0, y: -12, duration: 0.22, ease: "power2.in" }, tCardStart - 0.05);
+  tl.to("#morph-shape", { width: 1120, height: 496, borderRadius: 38, backgroundColor: "#FFFFFF", borderColor: "rgba(17,17,17,0.10)", boxShadow: "0 6px 16px rgba(17,17,17,0.06), 0 38px 98px rgba(17,17,17,0.14)", duration: 0.54, ease: SPRING }, tCardStart);
+  tl.fromTo("#gate-layer", { autoAlpha: 0, scale: 0.96, filter: "blur(8px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 0.36, ease: "power2.out" }, tCardStart + 0.16);
+
+  const tCur3 = Math.max(tCardStart + 0.28, T_APPROVE - 0.65);
+  tl.to("#cur3", { opacity: 1, duration: 0.15 }, tCur3);
+  tl.to("#cur3", { x: 1320, y: 626, duration: 0.55, ease: "power3.inOut" }, tCur3 + 0.04);
+  tl.to("#cur3", { scale: 0.84, duration: 0.07, ease: "power2.in" }, T_APPROVE - 0.04);
+  tl.to("#cur3", { scale: 1, duration: 0.18, ease: "back.out(1.3)" }, T_APPROVE + 0.04);
+  tl.to("#btn-ok", { scale: 0.93, duration: 0.08, ease: "power2.in" }, T_APPROVE - 0.03);
+  tl.to("#btn-ok", { scale: 1, backgroundColor: "{{ok}}", duration: 0.34, ease: SPRING }, T_APPROVE + 0.05);
+  tl.fromTo("#btn-ok-ring", { scale: 1, opacity: 0.85 }, { scale: 1.22, opacity: 0, duration: 0.55, ease: "power2.out", immediateRender: false }, T_APPROVE + 0.04);
+  tl.to("#b3-cam", { scale: 1.07, duration: 0.72, ease: "power3.inOut" }, T_APPROVE + 0.02);
+
+  const okTxt = $("btn-ok-txt"), strBefore = $("s_ok").textContent.trim(), strAfter = $("s_done").textContent.trim(), swapProxy = { v: 0 };
+  tl.to(swapProxy, { v: 1, duration: 0.01, ease: "none", onUpdate: () => { okTxt.textContent = swapProxy.v >= 0.5 ? strAfter : strBefore; } }, T_APPROVE + 0.05);
+  if ("{{fade_out}}" === "1") tl.to("#all", { opacity: 0, duration: 0.22, ease: "power2.in" }, D - 0.24);
+
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

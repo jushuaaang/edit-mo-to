@@ -3,7 +3,7 @@
   "private": true,
   "description": "HyperFrames overlay templates for edit-mo-to",
   "dependencies": {
-    "hyperframes": "0.8.162",
+    "hyperframes": "0.10.41",
     "lottie-web": "5.12.2"
   }
 }

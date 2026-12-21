@@ -1,0 +1,6 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#ticker", "bySec": {{by_ticker}} },
+    { "kind": "appearsBy", "selector": "#kwr", "bySec": {{by_key}} }
+  ]
+}

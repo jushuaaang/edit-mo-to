@@ -1,0 +1,134 @@
+<!--defaults {"text": "ELEHEAR AI Chip", "x": 540, "y": 600, "accent": "#22B8B0", "fg": "auto", "style": "toy", "tail": "down", "rim": "#D8B977", "plate": "#1B2238", "font": "Baloo 2", "size": 76, "max_width": 756, "duration": 2.0} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@800&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* Character name tag, three directions (style var): toy (chunky extruded 3D pill), sticker (die-cut sticker
+     slapped on), plaque (gunmetal plate, champagne rim, hangs and swings). Every depth layer is a SOLID fill with
+     a hard edge: no blur, no rgba, so CapCut never turns a soft shadow into a coloured halo. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; font-family: "{{font}}", sans-serif; font-weight: 800; }
+  #anchor { position: absolute; left: {{x}}px; top: {{y}}px; width: 0; height: 0; }
+  #tag { position: absolute; left: 0; top: 0; }
+  #bob, #sq { position: relative; }
+  #face { position: relative; z-index: 2; white-space: nowrap; line-height: 1; }
+  #txt { display: inline-block; white-space: pre; }
+  #txt span { display: inline-block; white-space: pre; }
+  .layer { position: absolute; z-index: 1; }
+  #tail, #tailx { position: absolute; left: 50%; width: 0; height: 0; z-index: 1; }
+
+  /* toy: accent pill, lighter top lip, darker solid extrusion below, chunky dark outline */
+  .s-toy #face { background: var(--acc); color: var(--fg); border: 6px solid var(--ink); border-radius: 999px;
+                 padding: .26em .72em .30em; box-shadow: inset 0 .14em 0 var(--hi), inset 0 -.12em 0 var(--lo); }
+  .s-toy #depth { left: 0; right: 0; top: 18px; bottom: -18px; background: var(--ink); border-radius: 999px; }
+  .s-toy #txt { text-shadow: 0 .06em 0 var(--txs); }
+
+  /* sticker: accent card inside a thick white die-cut border, hard offset navy shadow, slight tilt */
+  .s-sticker #face { background: var(--acc); color: var(--fg); border: 12px solid #ffffff; border-radius: 34px;
+                     padding: .22em .62em .28em; }
+  .s-sticker #depth { left: 14px; right: -14px; top: 14px; bottom: -14px; background: #14182a; border-radius: 36px; }
+
+  /* plaque: gunmetal plate, champagne rim + inner line, accent rivets, hangs from a pin */
+  .s-plaque #face { background: var(--plate); color: var(--rim); border: 8px solid var(--rim); border-radius: 26px;
+                    padding: .28em 1.05em .32em; box-shadow: inset 0 0 0 5px var(--plate), inset 0 0 0 8px var(--rimlo); border-top-color: var(--rimhi); }
+  .s-plaque #depth { left: 0; right: 0; top: 14px; bottom: -14px; background: var(--rimlo); border-radius: 26px; }
+  .s-plaque .rivet { position: absolute; top: 50%; width: .26em; height: .26em; margin-top: -.13em; border-radius: 50%;
+                     background: var(--acc); border: 3px solid var(--rim); z-index: 3; }
+  .s-plaque #rv1 { left: .36em; } .s-plaque #rv2 { right: .36em; }
+  .rivet { display: none; } .s-plaque .rivet { display: block; }
+  #pin { display: none; }
+  .s-plaque #pin { display: block; position: absolute; left: 50%; bottom: calc(100% - 4px); width: 10px; margin-left: -5px; height: 30px;
+                   background: var(--rimlo); z-index: 0; }
+  .s-plaque #pin::before { content: ""; position: absolute; left: 50%; top: -34px; width: 40px; height: 40px; margin-left: -20px;
+                   border-radius: 50%; border: 9px solid var(--rim); border-bottom-color: var(--rimlo); }
+  /* toy: glossy specular dot + dash, solid white, sits on the top-left of the pill */
+  #spec { display: none; }
+  .s-toy #spec { display: block; position: absolute; left: .42em; top: .07em; width: .7em; height: .13em; border-radius: 99px; background: #ffffff; z-index: 3; }
+  .s-toy #spec::after { content: ""; position: absolute; left: .84em; top: 0; width: .13em; height: .13em; border-radius: 50%; background: #ffffff; }
+</style>
+</head>
+<body>
+<div id="root" class="s-{{style}}" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="anchor" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="tag" data-layout-allow-overflow><div id="bob"><div id="sq">
+      <div id="pin"></div>
+      <div id="depth" class="layer"></div>
+      <div id="tailx"></div><div id="tail"></div>
+      <div id="face" data-layout-allow-overflow><i id="spec"></i><i id="rv1" class="rivet"></i><span id="txt" data-layout-allow-overlap>{{text}}</span><i id="rv2" class="rivet"></i></div>
+    </div></div></div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}"), STYLE = "{{style}}", BASE = Number("{{size}}"), MAXW = Number("{{max_width}}");
+  const root = document.getElementById("root"), tag = document.getElementById("tag"), face = document.getElementById("face");
+  const txt = document.getElementById("txt"), tail = document.getElementById("tail"), tailx = document.getElementById("tailx");
+  // colour helpers: derive lighter/darker solid shades and a readable text colour from the accent
+  function hex(c) { c = c.replace("#", ""); if (c.length === 3) c = c.split("").map(s => s + s).join(""); const n = parseInt(c, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function mix(c, t, k) { const a = hex(c), b = hex(t); return "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",") + ")"; }
+  function lum(c) { const a = hex(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }
+  const ACC = "{{accent}}", RIM = "{{rim}}", PLATE = "{{plate}}";
+  const dark = "#141a2e";
+  // auto text colour: whichever of white / dark navy has the higher WCAG contrast on the accent
+  const LA = lum(ACC), cW = 1.05 / (LA + .05), cD = (LA + .05) / (lum(dark) + .05);
+  const FG = "{{fg}}" === "auto" ? (cW >= cD ? "#ffffff" : dark) : "{{fg}}";
+  const ink = mix(ACC, "#0d1020", .62);
+  root.style.setProperty("--acc", ACC); root.style.setProperty("--fg", FG); root.style.setProperty("--ink", ink);
+  root.style.setProperty("--hi", mix(ACC, "#ffffff", .32)); root.style.setProperty("--lo", mix(ACC, "#000000", .18));
+  root.style.setProperty("--txs", FG === "#ffffff" ? mix(ACC, "#000000", .45) : mix(ACC, "#ffffff", .35));
+  root.style.setProperty("--rim", RIM); root.style.setProperty("--rimlo", mix(RIM, "#000000", .45)); root.style.setProperty("--rimhi", mix(RIM, "#ffffff", .4)); root.style.setProperty("--plate", PLATE);
+  // split into letters so each one can bounce in
+  const chars = Array.from(txt.textContent); txt.textContent = "";
+  chars.forEach(ch => { const s = document.createElement("span"); s.textContent = ch; txt.appendChild(s); });
+  // pointer tail towards the character (solid triangles: outline/extrusion colour behind, face colour in front)
+  const TAIL = "{{tail}}";
+  function styleTail() {
+    const fs = parseFloat(face.style.fontSize), w = fs * .4, h = fs * .38;
+    const front = STYLE === "plaque" ? RIM : STYLE === "sticker" ? "#ffffff" : ink;
+    const back = STYLE === "plaque" ? mix(RIM, "#000000", .45) : STYLE === "sticker" ? "#14182a" : ink;
+    if (TAIL === "none" || STYLE === "plaque") { tail.style.display = tailx.style.display = "none"; return; }
+    const down = TAIL !== "up";
+    [[tailx, back, STYLE === "sticker" ? 14 : 18, STYLE === "sticker" ? 14 : 0], [tail, front, 0, 0]].forEach(([el, col, dy, dx]) => {
+      el.style.marginLeft = (-w + dx) + "px";
+      el.style.borderLeft = el.style.borderRight = w + "px solid transparent";
+      if (down) { el.style.top = "calc(100% - 4px)"; el.style.borderTop = h + "px solid " + col; el.style.transform = "translateY(" + dy + "px)"; }
+      else { el.style.bottom = "calc(100% - 4px)"; el.style.borderBottom = h + "px solid " + col; el.style.transform = "translateY(" + dy + "px)"; }
+    });
+  }
+  // auto-fit: whole tag (padding included) never wider than max_width, measured with the real font
+  function fit() {
+    face.style.fontSize = BASE + "px";
+    const w = face.offsetWidth;
+    if (w > MAXW) face.style.fontSize = (BASE * MAXW / w) + "px";
+    styleTail();
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  // one code path, per-style numbers (in: #tag, swing + idle: #bob, squash: #sq, letters: one stagger)
+  const P = {
+    toy:     { r0: 0,   r1: 0,  y0: 30,   ein: "back.out(2.4)", swing: [0, 0, 0, 0],      sx: [1.16, 0.94, 1.03, 1], sy: [0.84, 1.07, 0.98, 1], ly: 26, ls: 0.4, idleY: -8, idleR: 0,   rOut: 0,  yOut: 20 },
+    sticker: { r0: -16, r1: -3, y0: 0,    ein: "back.out(2.8)", swing: [2.5, -1.5, 0.8, 0], sx: [1, 1, 1, 1],          sy: [1, 1, 1, 1],          ly: 0,  ls: 0.3, idleY: -6, idleR: 1.5, rOut: 10, yOut: 0 },
+    plaque:  { r0: 0,   r1: 0,  y0: -120, ein: "back.out(2.0)", swing: [7, -4.5, 2.5, 0],  sx: [1, 1, 1, 1],          sy: [1, 1, 1, 1],          ly: 18, ls: 1,   idleY: -3, idleR: 1.2, rOut: 0,  yOut: -90 }
+  }[STYLE] || null;
+  const M = P || { r0: 0, r1: 0, y0: 30, ein: "back.out(2.4)", swing: [0, 0, 0, 0], sx: [1.16, 0.94, 1.03, 1], sy: [0.84, 1.07, 0.98, 1], ly: 26, ls: 0.4, idleY: -8, idleR: 0, rOut: 0, yOut: 20 };
+  const bob = document.getElementById("bob"), sq = document.getElementById("sq");
+  const letters = txt.children, OUT = D - 0.2, IDLE = Math.max(0.2, OUT - 1.0);
+  const tl = gsap.timeline({ paused: true });
+  gsap.set(tag, { xPercent: -50, yPercent: -50, transformOrigin: STYLE === "plaque" ? "50% -40px" : (TAIL === "up" ? "50% 0%" : "50% 100%") });
+  gsap.set(bob, { transformOrigin: STYLE === "plaque" ? "50% -40px" : "50% 50%" });
+  gsap.set(sq, { transformOrigin: "50% 100%" });
+  tl.fromTo(tag, { scale: 0, rotation: M.r0, y: M.y0 }, { scale: 1, rotation: M.r1, y: 0, duration: 0.35, ease: M.ein, immediateRender: true }, 0);
+  tl.to(sq, { keyframes: M.sx.map((v, i) => ({ scaleX: v, scaleY: M.sy[i], duration: [0.14, 0.1, 0.08, 0.08][i] })) }, 0.08);
+  tl.to(bob, { keyframes: M.swing.map(r => ({ rotation: r, duration: 0.2, ease: "sine.inOut" })) }, 0.2);
+  tl.fromTo(letters, { y: M.ly, scale: M.ls, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.22, stagger: Math.min(0.016, 0.3 / Math.max(1, letters.length)), ease: "back.out(3)" }, 0.1);
+  tl.to(bob, { y: M.idleY, rotation: M.idleR, duration: IDLE / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.0);
+  tl.to(tag, { scale: 0, rotation: M.r1 + M.rOut, y: M.yOut, duration: 0.15, ease: "back.in(2)" }, OUT);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

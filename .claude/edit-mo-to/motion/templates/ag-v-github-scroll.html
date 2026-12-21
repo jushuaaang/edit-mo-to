@@ -1,0 +1,209 @@
+<!--defaults {"url": "github.com/jushuaaang/edit-mo-to", "owner": "jushuaaang", "repo": "edit-mo-to", "stars": "1.2k", "readme_title": "Edit Mo To", "readme_sub": "AI-assisted CapCut video editor workflow for Claude Code & Google Antigravity", "step_heading": "Step 1 · Install", "optb_title": "Option B · Fresh install in Antigravity", "optb_sub": "First time? Clone the repo and open the folder in Google Antigravity.", "optb_code": "git clone https://github.com/jushuaaang/edit-mo-to.git", "optb_tag": "FRESH INSTALL", "optc_title": "Option C · Already installed? Migrate", "optc_sub": "Already using Edit Mo To in Claude Code? Copy your setup over in 1 step.", "optc_code": "Open project in Antigravity -> /edit-mo-to migrate", "optc_tag": "MIGRATE", "t_type": 0.4, "t_load": 2.0, "t_link_pulse": 4.55, "t_3d": 3.8, "t_optb": 6.5, "t_optc": 8.5, "bg": "#F5F4F0", "ink": "#111111", "muted": "#5E5A54", "card_bg": "#FFFFFF", "accent": "#E8481C", "blue": "#3B82F6", "violet": "#6366F1", "ok": "#15803D", "font": "Plus Jakarta Sans", "body": "Inter", "mono": "JetBrains Mono", "fade_out": "0", "width": 1080, "height": 1920, "duration": 11} -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@600;700;800&family={{body}}:wght@400;500;600;700&family={{mono}}:wght@500;600;700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "{{font}}", "{{body}}", sans-serif; color: {{ink}}; }
+  #scene { position: absolute; inset: 0; background: {{bg}}; overflow: hidden; }
+  #all { position: absolute; inset: 0; }
+  .glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  #glow-tr { right: -220px; top: -160px; width: 820px; height: 820px; background: radial-gradient(closest-side, rgba(232,72,28,0.09), transparent 72%); }
+  #glow-bl { left: -240px; bottom: 80px; width: 860px; height: 860px; background: radial-gradient(closest-side, rgba(59,130,246,0.08), transparent 72%); }
+  #stage-3d { position: absolute; inset: 0; perspective: 1450px; perspective-origin: 50% 42%; overflow: hidden; }
+  #browser-rig { position: absolute; left: 60px; top: 224px; width: 960px; height: 1180px; transform-style: preserve-3d; transform-origin: 50% 46%; }
+  #browser { position: relative; width: 960px; height: 1180px; border-radius: 30px; background: {{card_bg}}; border: 2px solid rgba(17,17,17,0.10); box-shadow: 0 6px 16px rgba(17,17,17,0.06), 0 40px 104px rgba(17,17,17,0.15); overflow: hidden; display: flex; flex-direction: column; }
+  #chrome { height: 92px; background: #FAF9F6; border-bottom: 1.5px solid rgba(17,17,17,0.08); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex: none; position: relative; }
+  .dots { display: flex; gap: 10px; align-items: center; flex: none; } .dot { width: 15px; height: 15px; border-radius: 50%; }
+  .dr { background: #FF5F56; } .dy { background: #FFBD2E; } .dg { background: #27C93F; }
+  #url-bar { position: relative; flex: 1; height: 58px; border-radius: 16px; background: #FFFFFF; border: 2px solid rgba(17,17,17,0.10); padding: 0 20px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(17,17,17,0.04); overflow: visible; }
+  #url-halo { position: absolute; inset: -5px; border-radius: 20px; border: 4px solid {{accent}}; opacity: 0; pointer-events: none; }
+  #url-txt { font-family: "{{mono}}", monospace; font-size: 28px; font-weight: 700; color: {{ink}}; white-space: nowrap; }
+  #caret { width: 3px; height: 30px; background: {{accent}}; display: inline-block; vertical-align: middle; flex: none; }
+  #load-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, {{blue}}, {{accent}}); transform-origin: 0% 50%; transform: scaleX(0); }
+  #viewport { position: relative; flex: 1; overflow: hidden; background: #FFFFFF; }
+  #blank-prompt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #FCFBF9; }
+  #blank-lbl { font-family: "{{mono}}", monospace; font-size: 24px; font-weight: 700; color: {{muted}}; letter-spacing: 0.14em; }
+  #page-track { position: absolute; left: 0; right: 0; top: 0; padding: 30px 34px 560px; opacity: 0; }
+  #gh-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 22px; border-bottom: 1.5px solid rgba(17,17,17,0.08); }
+  #gh-crumb { display: flex; align-items: center; gap: 10px; font-family: "{{body}}", sans-serif; font-size: 30px; }
+  #gh-owner { font-weight: 500; color: {{muted}}; } #gh-slash { color: rgba(17,17,17,0.28); }
+  #gh-repo { font-weight: 800; color: {{ink}}; letter-spacing: -0.025em; }
+  .gh-btn { padding: 10px 18px; border-radius: 12px; font-family: "{{body}}", sans-serif; font-size: 22px; font-weight: 700; background: #F6F5F1; border: 1.5px solid rgba(17,17,17,0.10); color: {{ink}}; white-space: nowrap; }
+  #readme { margin-top: 24px; border-radius: 22px; border: 1.5px solid rgba(17,17,17,0.10); background: #FFFFFF; overflow: hidden; }
+  #rm-bar { padding: 16px 26px; background: #FAF9F6; border-bottom: 1.5px solid rgba(17,17,17,0.08); font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; color: {{ink}}; display: flex; align-items: center; justify-content: space-between; }
+  #rm-body { padding: 34px 32px 64px; }
+  #rm-h1 { font-size: 62px; font-weight: 800; letter-spacing: -0.035em; color: {{ink}}; margin-bottom: 14px; }
+  #rm-sub { font-family: "{{body}}", sans-serif; font-size: 28px; font-weight: 500; color: {{muted}}; line-height: 1.4; margin-bottom: 24px; }
+  #rm-badges { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 42px; }
+  .rm-b { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; padding: 8px 16px; border-radius: 999px; }
+  .rb1 { background: #EEF4FF; color: #1D4ED8; } .rb2 { background: #FDF0EC; color: #C23510; } .rb3 { background: #DCFCE7; color: #15803D; }
+  #rm-h2 { font-size: 52px; font-weight: 800; letter-spacing: -0.03em; color: {{ink}}; padding-bottom: 16px; border-bottom: 1.5px solid rgba(17,17,17,0.08); margin-bottom: 28px; }
+  .opt-card { position: relative; border-radius: 24px; padding: 30px 30px; margin-bottom: 28px; background: #FAF9F6; border: 2px solid rgba(17,17,17,0.09); }
+  .opt-dim { opacity: 0.56; }
+  .opt-pill { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; padding: 7px 16px; border-radius: 999px; letter-spacing: 0.08em; display: inline-block; margin-bottom: 14px; }
+  .op-a { background: #EAE8E2; color: #4A4640; } .op-b { background: #FDF0EC; color: #C23510; } .op-c { background: #EEF4FF; color: #1D4ED8; }
+  .opt-title { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; color: {{ink}}; line-height: 1.16; margin-bottom: 12px; }
+  .opt-sub { font-family: "{{body}}", sans-serif; font-size: 26px; font-weight: 500; color: {{muted}}; margin-bottom: 20px; line-height: 1.38; }
+  .opt-code { font-family: "{{mono}}", monospace; font-size: 26px; font-weight: 700; color: #F5F4F0; background: #14161B; padding: 20px 22px; border-radius: 16px; line-height: 1.42; word-break: break-word; }
+  .opt-ring { position: absolute; inset: -5px; border-radius: 28px; border: 4.5px solid {{accent}}; opacity: 0; pointer-events: none; }
+  #ring-c { border-color: {{blue}}; }
+  .dof { position: absolute; left: 0; right: 0; pointer-events: none; opacity: 0; }
+  #dof-top { top: 0; height: 340px; background: linear-gradient(180deg, rgba(245,244,240,0.92) 0%, rgba(245,244,240,0.45) 55%, rgba(245,244,240,0) 100%); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); mask-image: linear-gradient(180deg, black 0%, black 42%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, black 0%, black 42%, transparent 100%); }
+  #dof-bot { bottom: 0; height: 540px; background: linear-gradient(0deg, rgba(245,244,240,0.96) 0%, rgba(245,244,240,0.68) 65%, rgba(245,244,240,0) 100%); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); mask-image: linear-gradient(0deg, black 0%, black 55%, transparent 100%); -webkit-mask-image: linear-gradient(0deg, black 0%, black 55%, transparent 100%); }
+  .float-badge { position: absolute; right: 56px; top: 214px; display: inline-flex; align-items: center; gap: 16px; padding: 18px 26px; border-radius: 24px; background: #FFFFFF; border: 2px solid rgba(17,17,17,0.10); box-shadow: 0 6px 18px rgba(17,17,17,0.10), 0 28px 64px rgba(17,17,17,0.16); opacity: 0; visibility: hidden; }
+  .fb-ic { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .fb-ic-b { background: {{accent}}; box-shadow: 0 6px 20px rgba(232,72,28,0.36); }
+  .fb-ic-c { background: linear-gradient(135deg, {{blue}}, {{violet}}); box-shadow: 0 6px 20px rgba(59,130,246,0.36); }
+  .fb-k { font-family: "{{mono}}", monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.1em; color: {{muted}}; }
+  .fb-v { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; color: {{ink}}; white-space: nowrap; }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="{{width}}" data-height="{{height}}">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="all">
+      <div class="glow" id="glow-tr" data-layout-ignore></div>
+      <div class="glow" id="glow-bl" data-layout-ignore></div>
+      <div id="stage-3d" data-layout-allow-overflow>
+        <div id="browser-rig" data-layout-allow-overflow>
+          <div id="browser">
+            <div id="chrome" data-layout-allow-occlusion>
+              <div class="dots" data-layout-ignore><span class="dot dr"></span><span class="dot dy"></span><span class="dot dg"></span></div>
+              <div id="url-bar">
+                <div id="url-halo" data-layout-ignore></div>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" data-layout-ignore style="flex:none"><rect x="5" y="11" width="14" height="9" rx="2" stroke="#5E5A54" stroke-width="2.2"/><path d="M8 11V7A4 4 0 0 1 16 7V11" stroke="#5E5A54" stroke-width="2.2"/></svg>
+                <span id="url-txt" data-layout-allow-occlusion></span><span id="caret" data-layout-ignore></span>
+              </div>
+              <div id="load-bar" data-layout-ignore></div>
+            </div>
+            <div id="viewport" data-layout-allow-overflow>
+              <div id="blank-prompt" data-layout-ignore>
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="rgba(17,17,17,0.18)" stroke-width="2"/><path d="M9 12L11 14L15 10" stroke="rgba(17,17,17,0.22)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div id="blank-lbl">OPEN REPOSITORY</div>
+              </div>
+              <div id="page-track" data-layout-allow-overflow data-layout-ignore>
+                <div id="gh-top">
+                  <div id="gh-crumb">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="#111111" data-layout-ignore style="flex:none"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.04 10.04 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
+                    <span id="gh-owner">{{owner}}</span><span id="gh-slash">/</span><span id="gh-repo">{{repo}}</span>
+                  </div>
+                  <span class="gh-btn">&#9733; {{stars}}</span>
+                </div>
+                <div id="readme">
+                  <div id="rm-bar"><span>README.md</span><span style="color:#5E5A54">MAIN</span></div>
+                  <div id="rm-body">
+                    <div id="rm-h1">{{readme_title}}</div>
+                    <div id="rm-sub">{{readme_sub}}</div>
+                    <div id="rm-badges"><span class="rm-b rb1">ANTIGRAVITY</span><span class="rm-b rb2">GEMINI 4 NEON</span><span class="rm-b rb3">CAPCUT MCP</span></div>
+                    <div id="rm-h2">{{step_heading}}</div>
+                    <div class="opt-card opt-dim" id="opt-a">
+                      <span class="opt-pill op-a">CLAUDE CODE</span>
+                      <div class="opt-title">Option A · Claude Code CLI</div>
+                      <div class="opt-sub">Standard setup for existing Claude Pro / Max subscribers.</div>
+                    </div>
+                    <div class="opt-card" id="opt-b">
+                      <div class="opt-ring" id="ring-b"></div>
+                      <span class="opt-pill op-b">{{optb_tag}}</span>
+                      <div class="opt-title">{{optb_title}}</div>
+                      <div class="opt-sub">{{optb_sub}}</div>
+                      <div class="opt-code">{{optb_code}}</div>
+                    </div>
+                    <div class="opt-card" id="opt-c">
+                      <div class="opt-ring" id="ring-c"></div>
+                      <span class="opt-pill op-c">{{optc_tag}}</span>
+                      <div class="opt-title">{{optc_title}}</div>
+                      <div class="opt-sub">{{optc_sub}}</div>
+                      <div class="opt-code">{{optc_code}}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dof" id="dof-top" data-layout-ignore data-layout-allow-occlusion></div>
+      <div class="dof" id="dof-bot" data-layout-ignore data-layout-allow-occlusion></div>
+      <div class="float-badge" id="fb-b">
+        <span class="fb-ic fb-ic-b" data-layout-ignore><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 2C15.5 9.5 18.5 12.5 26 14C18.5 15.5 15.5 18.5 14 26C12.5 18.5 9.5 15.5 2 14C9.5 12.5 12.5 9.5 14 2Z" fill="#FFFFFF"/></svg></span>
+        <div><div class="fb-k">OPTION B</div><div class="fb-v">{{optb_tag}}</div></div>
+      </div>
+      <div class="float-badge" id="fb-c">
+        <span class="fb-ic fb-ic-c" data-layout-ignore><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 8H19M15 4L19 8L15 12M19 16H5M9 12L5 16L9 20" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div><div class="fb-k">OPTION C</div><div class="fb-v">{{optc_tag}}</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="src"><span id="s_url">{{url}}</span></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const D = Number("{{duration}}"), T_TYPE = Number("{{t_type}}"), T_LOAD = Number("{{t_load}}"), T_LP = Number("{{t_link_pulse}}");
+  const T_3D = Number("{{t_3d}}"), T_OPTB = Number("{{t_optb}}"), T_OPTC = Number("{{t_optc}}");
+  const $ = id => document.getElementById(id);
+  const fullUrl = $("s_url").textContent.trim(), urlEl = $("url-txt");
+
+  const SPRING = "back.out(1.18)", tl = gsap.timeline({ paused: true });
+  tl.to({}, { duration: D }, 0);
+
+  // S5: Tall browser appears + URL types + repo loads
+  tl.fromTo("#browser-rig", { scale: 0.9, y: 30, opacity: 0, filter: "blur(6px)" }, { scale: 1, y: 0, opacity: 1, filter: "blur(0px)", duration: 0.48, ease: SPRING }, 0.02);
+  const typeDur = Math.max(0.6, T_LOAD - T_TYPE - 0.25), typeProxy = { n: 0 };
+  tl.to(typeProxy, { n: fullUrl.length, duration: typeDur, ease: "none", onUpdate: () => { urlEl.textContent = fullUrl.slice(0, Math.round(typeProxy.n)); } }, T_TYPE);
+
+  tl.to("#url-bar", { scale: 0.985, borderColor: "rgba(59,130,246,0.55)", duration: 0.08, ease: "power2.in" }, T_LOAD - 0.14);
+  tl.to("#url-bar", { scale: 1, borderColor: "rgba(17,17,17,0.10)", duration: 0.22, ease: "power2.out" }, T_LOAD - 0.06);
+  tl.to("#caret", { opacity: 0, duration: 0.1 }, T_LOAD - 0.06);
+  tl.fromTo("#load-bar", { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.36, ease: "power2.out" }, T_LOAD - 0.08);
+  tl.to("#load-bar", { opacity: 0, duration: 0.18 }, T_LOAD + 0.3);
+  tl.to("#blank-prompt", { opacity: 0, duration: 0.2, ease: "power2.in" }, T_LOAD + 0.06);
+  tl.fromTo("#page-track", { opacity: 0, y: 28, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.46, ease: "power3.out" }, T_LOAD + 0.1);
+
+  // Link focus pulse at t_link_pulse ("nasa screen ang link")
+  if (T_LP > T_LOAD + 0.1 && T_LP < D - 0.3) {
+    tl.to("#url-bar", { scale: 1.045, borderColor: "{{accent}}", boxShadow: "0 0 0 6px rgba(232,72,28,0.16), 0 12px 32px rgba(232,72,28,0.22)", duration: 0.24, ease: SPRING }, T_LP)
+      .to("#url-bar", { scale: 1, borderColor: "rgba(17,17,17,0.10)", boxShadow: "0 2px 8px rgba(17,17,17,0.04)", duration: 0.42, ease: "power2.out" }, T_LP + 0.45);
+    tl.fromTo("#url-halo", { scale: 1, opacity: 0.9 }, { scale: 1.07, opacity: 0, duration: 0.65, ease: "power2.out", immediateRender: false }, T_LP + 0.04);
+  }
+
+  // S6: 3D tilted perspective scroll + continuous glide + spotlight dim/focus
+  tl.to("#browser-rig", { rotationX: 20, rotationY: 3, rotationZ: -2.2, scale: 1.04, y: 12, duration: 0.95, ease: "power3.inOut" }, T_3D);
+  tl.to(["#dof-top", "#dof-bot"], { opacity: 1, duration: 0.7, ease: "power2.out" }, T_3D + 0.22);
+
+  const scrollBDur = Math.max(0.8, T_OPTB - T_3D - 0.35);
+  tl.to("#page-track", { y: -790, duration: scrollBDur, ease: "power2.inOut" }, T_3D + 0.25);
+
+  tl.to("#opt-c", { opacity: 0.42, duration: 0.36 }, T_OPTB - 0.15);
+  tl.to("#opt-b", { opacity: 1, backgroundColor: "#FFFFFF", scale: 1.02, boxShadow: "0 16px 46px rgba(232,72,28,0.18)", duration: 0.4, ease: SPRING }, T_OPTB - 0.15);
+  tl.to("#ring-b", { opacity: 1, duration: 0.34, ease: "power2.out" }, T_OPTB - 0.12);
+  tl.fromTo("#fb-b", { autoAlpha: 0, y: -24, scale: 0.92, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.44, ease: SPRING }, T_OPTB - 0.06);
+  tl.to("#browser-rig", { rotationY: 1.5, rotationZ: -1.4, scale: 1.05, duration: Math.max(0.6, T_OPTC - T_OPTB - 0.3), ease: "sine.inOut" }, T_OPTB - 0.08);
+
+  const tLeaveB = Math.max(T_OPTB + 0.8, T_OPTC - 0.85);
+  tl.to("#opt-b", { opacity: 0.42, backgroundColor: "#FAF9F6", scale: 1, boxShadow: "none", duration: 0.35 }, tLeaveB);
+  tl.to("#ring-b", { opacity: 0, duration: 0.28 }, tLeaveB);
+  tl.to("#fb-b", { autoAlpha: 0, y: -18, filter: "blur(6px)", duration: 0.26, ease: "power2.in" }, tLeaveB);
+
+  tl.to("#page-track", { y: -1010, duration: Math.max(0.55, T_OPTC - tLeaveB), ease: "power3.inOut" }, tLeaveB);
+  tl.to("#browser-rig", { rotationY: -3, rotationZ: 2.2, scale: 1.05, duration: 0.75, ease: "power2.inOut" }, tLeaveB + 0.05);
+
+  tl.to("#opt-c", { opacity: 1, backgroundColor: "#FFFFFF", scale: 1.02, boxShadow: "0 16px 46px rgba(59,130,246,0.20)", duration: 0.4, ease: SPRING }, T_OPTC - 0.1);
+  tl.to("#ring-c", { opacity: 1, duration: 0.34, ease: "power2.out" }, T_OPTC - 0.08);
+  tl.fromTo("#fb-c", { autoAlpha: 0, y: -24, scale: 0.92, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.44, ease: SPRING }, T_OPTC - 0.02);
+  if (D - T_OPTC > 0.9) {
+    tl.to("#browser-rig", { rotationY: -1.6, scale: 1.06, duration: D - T_OPTC - 0.4, ease: "sine.inOut" }, T_OPTC + 0.35);
+  }
+
+  if ("{{fade_out}}" === "1") tl.to("#all", { opacity: 0, duration: 0.22, ease: "power2.in" }, D - 0.24);
+
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

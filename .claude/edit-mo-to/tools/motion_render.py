@@ -312,6 +312,13 @@ def check(name: str, variables: dict | None = None, snapshots_dir: Path | None =
         for f in (MOTION / "skeleton").iterdir():
             shutil.copy2(f, work / f.name)
         (work / "index.html").write_text(html_text, encoding="utf-8")
+        # Optional motion-intent sidecar (<template>.motion.json, HyperFrames 0.10+): filled with the same vars
+        # (e.g. "bySec": {{t_end}}) and checked as index.motion.json.
+        sidecar = TEMPLATES / f"{name}.motion.json"
+        if sidecar.exists():
+            head = "<!--defaults " + json.dumps(defaults) + " -->"
+            (work / "index.motion.json").write_text(
+                fill(head + sidecar.read_text(encoding="utf-8"), variables or {}), encoding="utf-8")
         args = [str(HF_BIN), "check", str(work), "--json", "--at", ",".join(map(str, hold))]
         if snapshots_dir:
             args.append("--snapshots")
@@ -354,7 +361,7 @@ def preview(mov: Path, png: Path, at: float | None = None) -> Path:
     t = info["duration"] / 2 if at is None else at
     size = f"{info.get('width') or 1080}x{info.get('height') or 1920}"  # 16:9 templates render 1920x1080
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x00aa44:s={size}",
-                    "-ss", str(t), "-i", str(mov), "-filter_complex", "[0][1]overlay,scale=360:-1",
+                    "-ss", str(t), "-i", str(mov), "-filter_complex", "[1]setpts=PTS-STARTPTS[o];[0][o]overlay,scale=360:-1",
                     "-frames:v", "1", str(png)], check=True)
     return Path(png)
 
@@ -379,7 +386,7 @@ def make_previews(only: "list[str] | None" = None, out_dir: Path = PREVIEWS, con
             at = float(info.get("duration") or 2) * 0.6
             size = f"{info.get('width') or 1080}x{info.get('height') or 1920}"
             subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x1D1A17:s={size}",
-                            "-ss", f"{at:.3f}", "-i", str(mov), "-filter_complex", "[0][1]overlay,scale=360:-1",
+                            "-ss", f"{at:.3f}", "-i", str(mov), "-filter_complex", "[1]setpts=PTS-STARTPTS[o];[0][o]overlay,scale=360:-1",
                             "-frames:v", "1", "-q:v", "4", str(out_dir / f"{name}.jpg")], check=True)
             return name, None
         except Exception as e:  # noqa: BLE001 - one template's failure never stops the rest

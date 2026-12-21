@@ -1,0 +1,104 @@
+<!--defaults {"title": "YourBrand.com", "sub": "One short line about the brand", "cta": "Shop now", "logo": "", "x": 540, "y": 940, "max_w": 780, "navy": "#0A1F44", "amber": "#E3A92E", "cream": "#FBFAF6", "slat_hi": "#143064", "slat_lo": "#06142E", "tail": "1", "font": "Archivo", "t_door": 0.36, "outro": "none", "duration": 2.5} -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@600;800;900&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; -webkit-font-smoothing: antialiased; font-family: "{{font}}", sans-serif; }
+  #scene { position: absolute; inset: 0; overflow: hidden; }
+  /* a warehouse roller door: opaque navy slats (light top lip, dark bottom groove), amber bottom rail */
+  #door { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
+          background: repeating-linear-gradient(180deg, {{slat_hi}} 0 4px, {{navy}} 4px 70px, {{slat_lo}} 70px 76px); }
+  #rail { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: {{amber}}; border-top: 6px solid {{slat_lo}}; }
+  #handle { position: absolute; left: 50%; bottom: 14px; width: 150px; height: 14px; margin-left: -75px; border-radius: 7px; background: {{navy}}; }
+  #col { position: absolute; width: {{max_w}}px; display: flex; flex-direction: column; align-items: center; text-align: center; color: {{cream}}; }
+  #logo { width: 160px; height: 160px; display: block; margin-bottom: 34px; }
+  #tt { display: inline-block; white-space: nowrap; font-weight: 900; font-size: 112px; line-height: 1.0; letter-spacing: -0.02em; }
+  #tt span { display: inline-block; }
+  #tt span.tail { color: {{amber}}; }
+  #bar { width: 150px; height: 12px; border-radius: 6px; background: {{amber}}; margin: 26px 0 24px; }
+  #st { font-weight: 600; font-size: 40px; line-height: 1.22; text-wrap: balance; max-width: 100%; }
+  #st:empty { display: none; }
+  #ctaWrap { position: relative; margin-top: 52px; }
+  #ctaBlock { position: absolute; left: 0; right: 0; top: 10px; bottom: -10px; background: {{cream}}; border-radius: 18px; }
+  #cta { position: relative; display: inline-flex; align-items: center; gap: 14px; white-space: nowrap; background: {{amber}}; color: {{navy}};
+         border-radius: 18px; padding: 24px 44px 24px 48px; font-weight: 800; font-size: 46px; line-height: 1; }
+  #cta svg { width: 38px; height: 38px; flex: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="door"><div id="rail"><div id="handle"></div></div></div>
+    <div id="col">
+      <img id="logo" src="{{logo}}" alt="" />
+      <div id="tt"></div>
+      <div id="bar"></div>
+      <div id="st">{{sub}}</div>
+      <div id="ctaWrap"><div id="ctaBlock"></div><div id="cta"><span>{{cta}}</span><svg viewBox="0 0 24 24"><path d="M4 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="{{navy}}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+    </div>
+  </div>
+</div>
+<script>
+  // Full-frame closing slate: a navy warehouse roller door rolls down over the last shot (transparent until it
+  // lands, fully opaque after), thuds, then the round logo, wordmark, amber bar, sub and CTA button land.
+  const D = Number("{{duration}}"), MAXW = Number("{{max_w}}"), TD = Math.max(0.15, Number("{{t_door}}"));
+  const dec = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+  const $ = id => document.getElementById(id);
+  const title = dec("{{title}}"), tt = $("tt");
+  // tail "1": the part from the last "." (e.g. ".com") in the accent colour
+  const cut = "{{tail}}" === "1" && title.lastIndexOf(".") > 0 ? title.lastIndexOf(".") : title.length;
+  [...title].forEach((ch, i) => { const s = document.createElement("span"); s.textContent = ch === " " ? "\u00a0" : ch; if (i >= cut) s.className = "tail"; tt.append(s); });
+  const hasLogo = "{{logo}}".trim() !== "", hasCta = dec("{{cta}}").trim() !== "";
+  if (!hasLogo) $("logo").remove();
+  if (!hasCta) $("ctaWrap").remove();
+  // a sub with " · " separators wraps only between its phrases (the dot stays on the line before)
+  { const st = $("st"), parts = st.textContent.split(/\s+[·•|]\s+/);
+    if (parts.length > 1) { const sep = (st.textContent.match(/\s+([·•|])\s+/) || [, "·"])[1]; st.textContent = "";
+      parts.forEach((p, i) => { const s = document.createElement("span"); s.style.whiteSpace = "nowrap";
+        s.textContent = p + (i < parts.length - 1 ? "\u00a0" + sep : ""); st.append(s); if (i < parts.length - 1) st.append(" "); }); } }
+  function fitW(el, maxW) {
+    el.style.fontSize = "";
+    const w = el.offsetWidth;  // layout width: ignores the entrance transforms on parents
+    if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+  }
+  function fitSub() {
+    const st = $("st"); st.style.fontSize = "";
+    let fs = 40;
+    while (fs > 26 && st.scrollHeight > fs * 1.22 * 2 + 4) { fs -= 1; st.style.fontSize = fs + "px"; }
+  }
+  const col = $("col");
+  function fitAll() {
+    fitW(tt, MAXW); fitSub();
+    if (hasCta) fitW($("cta"), MAXW);
+    col.style.left = Math.round(Math.max(20, Math.min(1060 - MAXW, Number("{{x}}") - MAXW / 2))) + "px";
+    col.style.top = Math.round(Math.max(60, Math.min(1500 - col.offsetHeight, Number("{{y}}") - col.offsetHeight / 2))) + "px";
+  }
+  fitAll();
+  if (document.fonts) { document.fonts.ready.then(fitAll); document.fonts.load('900 112px "{{font}}"', title).then(fitAll); document.fonts.load('600 40px "{{font}}"').then(fitAll); }
+
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#door", { yPercent: -101 }, { yPercent: 0, duration: TD, ease: "power2.in" }, 0);
+  tl.to("#door", { y: -12, duration: 0.07, yoyo: true, repeat: 1, ease: "power1.out" }, TD);
+  const T = TD + 0.04;
+  if (hasLogo) tl.fromTo("#logo", { scale: 0.3, rotation: -120, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.3, ease: "back.out(1.4)" }, T);
+  tl.fromTo("#tt span", { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.2, ease: "expo.out", stagger: 0.008 }, T + 0.04);
+  tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 0.2, ease: "expo.out" }, T + 0.14);
+  tl.fromTo("#st", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: "expo.out" }, T + 0.16);
+  if (hasCta) {
+    tl.fromTo("#ctaWrap", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.24, ease: "back.out(1.6)" }, T + 0.2);
+    for (const t of [1.3, 1.95]) if (t < D - 0.4) {
+      tl.to("#cta", { y: 6, duration: 0.08, yoyo: true, repeat: 1, ease: "power2.inOut" }, t);
+      tl.to("#cta svg", { x: 7, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.inOut" }, t);
+    }
+  }
+  if ("{{outro}}".trim() !== "none") tl.to("#col", { opacity: 0, duration: 0.2, ease: "power2.in" }, D - 0.22);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

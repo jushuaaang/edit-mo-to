@@ -1,0 +1,217 @@
+<!--defaults {"kicker": "ANTIGRAVITY CHAT · SLASH COMMANDS", "ask": "Two commands to run the whole workflow", "folder_chip": "~/Video Editing", "placeholder": "Type a slash command...", "cmd1": "/practice-muna", "sub1": "Practice run (10s test edit)", "cmd2": "/edit-mo-to", "sub2": "Start client video workflow", "brand1": "Edit Mo To", "brand2": "Antigravity", "cta_sub": "Setup prompts & guide", "cta_url": "github.com/jushuaaang/edit-mo-to", "cta_done": "Copied · Link in Description", "t_folder": 2.1, "t_cmd1": 0.8, "t_sel1": 2.6, "t_cmd2": 3.5, "t_sel2": 5.2, "t_endcard": 6.2, "t_press": 8.4, "cps": 14, "bg": "#F5F4F0", "card": "#FFFFFF", "ink": "#111111", "muted": "#5C5852", "accent": "#E8481C", "ag_blue": "#2563EB", "ag_violet": "#6366F1", "ok": "#22C55E", "ok_dark": "#15803D", "font": "Plus Jakarta Sans", "body": "Inter", "mono": "JetBrains Mono", "cursor": "1", "duration": 11} -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@700;800&family={{body}}:wght@500;600;700;800&family={{mono}}:wght@500;600;700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "{{body}}", sans-serif; color: {{ink}}; }
+  #scene { position: absolute; inset: 0; background: {{bg}}; overflow: hidden; }
+  #glow-warm { position: absolute; left: 50%; top: 38%; width: 1120px; height: 1120px; margin: -560px 0 0 -560px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,72,28,0.085), rgba(232,72,28,0.025) 55%, transparent 100%); pointer-events: none; }
+  #cam { position: absolute; inset: 0; transform-origin: 540px 800px; }
+  .disp { font-family: "{{font}}", sans-serif; }
+  .mono { font-family: "{{mono}}", monospace; }
+  #head-wrap { position: absolute; left: 70px; right: 70px; top: 224px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  #kicker { font-size: 24px; font-weight: 800; letter-spacing: 0.14em; color: #C2360F; text-transform: uppercase; }
+  #ask { margin-top: 12px; font-size: 58px; font-weight: 800; letter-spacing: -0.036em; line-height: 1.12; color: {{ink}}; text-wrap: balance; }
+  #folder-pill { margin-top: 22px; padding: 11px 28px; border-radius: 999px; background: #EEF4FF; border: 2px solid rgba(37,99,235,0.35); color: #1D4ED8; display: inline-flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 22px rgba(37,99,235,0.12); }
+  #shape { position: absolute; left: 540px; top: 536px; width: 940px; height: 556px; border-radius: 34px; background: {{card}}; border: 1.5px solid rgba(17,17,17,0.09); overflow: hidden; box-shadow: 0 2px 8px rgba(17,17,17,0.05), 0 34px 86px rgba(17,17,17,0.12); }
+  #L-pal { position: absolute; left: 0; top: 0; width: 940px; height: 556px; }
+  #search { position: absolute; left: 0; right: 0; top: 0; height: 146px; border-bottom: 1.5px solid rgba(17,17,17,0.08); display: flex; align-items: center; padding: 0 32px; gap: 20px; }
+  #search-field { position: relative; flex: 1; height: 74px; display: flex; align-items: center; }
+  #ph { position: absolute; left: 0; font-size: 36px; font-weight: 600; color: {{muted}}; white-space: nowrap; }
+  #typed { position: absolute; left: 0; font-size: 46px; font-weight: 700; color: {{ink}}; white-space: pre; display: flex; align-items: center; }
+  #caret { display: inline-block; width: 5px; height: 48px; margin-left: 4px; background: {{ag_blue}}; }
+  .kbd-pill { padding: 10px 18px; border-radius: 14px; background: #F4F2EC; border: 1.5px solid rgba(17,17,17,0.09); font-size: 26px; font-weight: 800; color: {{muted}}; flex: none; }
+  #list { position: absolute; left: 20px; right: 20px; top: 166px; height: 372px; }
+  .row { position: absolute; left: 0; right: 0; height: 174px; border-radius: 24px; background-color: rgba(244,242,236,0); padding: 0 28px; display: flex; align-items: center; gap: 22px; color: {{ink}}; }
+  .row-ico { width: 70px; height: 70px; border-radius: 20px; background: #F4F2EC; display: flex; align-items: center; justify-content: center; flex: none; }
+  .row-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .row-cmd { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .row-sub { font-size: 28px; font-weight: 600; color: {{muted}}; white-space: nowrap; }
+  .row-right { margin-left: auto; display: flex; align-items: center; gap: 14px; flex: none; }
+  .row-ent { padding: 8px 16px; border-radius: 12px; background: rgba(17,17,17,0.07); font-size: 24px; font-weight: 800; color: {{muted}}; }
+  .row-chk { width: 46px; height: 46px; border-radius: 50%; background: {{ok}}; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.4); }
+  #L-end { position: absolute; left: 0; top: 0; width: 940px; height: 900px; padding: 52px 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .marks-row { display: flex; align-items: center; gap: 24px; }
+  .mark-emt { width: 108px; height: 108px; border-radius: 28px; background: {{accent}}; box-shadow: 0 16px 36px rgba(232,72,28,0.34); display: flex; align-items: center; justify-content: center; }
+  .mark-x { font-size: 40px; font-weight: 700; color: {{muted}}; }
+  .mark-ag { width: 108px; height: 108px; border-radius: 28px; background: linear-gradient(135deg, {{ag_blue}}, {{ag_violet}}); box-shadow: 0 16px 36px rgba(37,99,235,0.3); display: flex; align-items: center; justify-content: center; }
+  #wordmark { margin-top: 36px; font-size: 76px; font-weight: 800; letter-spacing: -0.042em; line-height: 1.08; color: {{ink}}; }
+  #wordmark .wm-line2 { display: block; margin-top: 6px; }
+  #wordmark .wm-x { color: {{muted}}; font-weight: 600; margin-right: 12px; }
+  #wordmark .wm-ag { color: {{ag_blue}}; }
+  #cta-sub { margin-top: 18px; font-size: 32px; font-weight: 700; color: {{muted}}; letter-spacing: -0.015em; white-space: nowrap; }
+  #btn-wrap { position: relative; margin-top: 44px; display: inline-flex; align-items: center; justify-content: center; width: 100%; }
+  #ring { position: absolute; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; border: 3.5px solid {{ok_dark}}; opacity: 0; pointer-events: none; }
+  #cta-btn { position: relative; height: 112px; padding: 0 40px; width: 100%; border-radius: 999px; background: {{ink}}; border: 3.5px solid transparent; color: #FFFFFF; box-shadow: 0 20px 46px rgba(17,17,17,0.26); display: inline-flex; align-items: center; justify-content: center; gap: 16px; white-space: nowrap; }
+  #cta-url-el { font-size: 31px; font-weight: 700; letter-spacing: -0.015em; color: #FFFFFF; }
+  #cta-copied { margin-top: 26px; padding: 14px 32px; border-radius: 999px; background: #DCFCE7; border: 2px solid rgba(21,128,61,0.35); color: #166534; display: inline-flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 800; white-space: nowrap; }
+  #cur { position: absolute; left: 0; top: 0; width: 52px; height: 64px; z-index: 60; pointer-events: none; transform-origin: 6px 5px; }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="glow-warm" data-layout-ignore></div>
+    <div id="cam" data-layout-allow-overflow>
+      <div id="head-wrap" data-layout-allow-overlap>
+        <div id="kicker" class="mono">{{kicker}}</div>
+        <div id="ask" class="disp">{{ask}}</div>
+        <div id="folder-pill" class="mono"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>{{folder_chip}}</span></div>
+      </div>
+
+      <div id="shape" data-layout-allow-overflow>
+        <div id="L-pal" data-layout-allow-overlap>
+          <div id="search">
+            <svg width="42" height="42" viewBox="0 0 36 36" fill="none"><circle cx="16" cy="16" r="10.5" stroke="{{ink}}" stroke-width="3.4"/><path d="M24 24 L32 32" stroke="{{ink}}" stroke-width="3.4" stroke-linecap="round"/></svg>
+            <div id="search-field">
+              <div id="ph" data-layout-allow-overlap>{{placeholder}}</div>
+              <div id="typed" class="mono" data-layout-allow-overlap><span id="tt"></span><span id="caret"></span></div>
+            </div>
+            <div class="kbd-pill mono">⌘K</div>
+          </div>
+          <div id="list">
+            <div id="r1" class="row" data-layout-allow-overlap>
+              <div class="row-ico"><svg width="34" height="34" viewBox="0 0 26 26"><path d="M9 6 L20 13 L9 20 Z" fill="none" stroke="{{accent}}" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
+              <div class="row-txt"><span class="row-cmd mono">{{cmd1}}</span><span class="row-sub">{{sub1}}</span></div>
+              <div class="row-right"><span class="row-ent mono">↵</span><span class="row-chk"><svg width="22" height="22" viewBox="0 0 18 18"><path d="M4 9.5 L7.5 13 L14.5 5.5" fill="none" stroke="#072312" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            </div>
+            <div id="r2" class="row" data-layout-allow-overlap>
+              <div class="row-ico"><svg width="34" height="34" viewBox="0 0 26 26" fill="none" stroke="{{ag_blue}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="20" height="16" rx="3"/><path d="M3 10h20M9 5l2 5M15 5l2 5"/></svg></div>
+              <div class="row-txt"><span class="row-cmd mono">{{cmd2}}</span><span class="row-sub">{{sub2}}</span></div>
+              <div class="row-right"><span class="row-ent mono">↵</span><span class="row-chk"><svg width="22" height="22" viewBox="0 0 18 18"><path d="M4 9.5 L7.5 13 L14.5 5.5" fill="none" stroke="#072312" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="L-end" data-layout-allow-overlap>
+          <div class="marks-row">
+            <div id="m-emt" class="mark-emt"><svg width="60" height="60" viewBox="0 0 48 48" fill="none"><rect x="6" y="16" width="36" height="24" rx="6" fill="#FFFFFF"/><path d="M8 14 L38 8 L40 15 L10 21 Z" fill="rgba(255,255,255,0.92)"/><path d="M21 22 L31 28 L21 34 Z" fill="{{accent}}"/></svg></div>
+            <span class="mark-x disp">×</span>
+            <div id="m-ag" class="mark-ag"><svg width="60" height="60" viewBox="0 0 48 48"><path d="M24 8 L28.2 19.8 L40 24 L28.2 28.2 L24 40 L19.8 28.2 L8 24 L19.8 19.8 Z" fill="#FFFFFF"/></svg></div>
+          </div>
+          <div id="wordmark" class="disp"><span>{{brand1}}</span><span class="wm-line2"><span class="wm-x">×</span><span class="wm-ag">{{brand2}}</span></span></div>
+          <div id="cta-sub">{{cta_sub}}</div>
+          <div id="btn-wrap">
+            <div id="ring" data-layout-ignore></div>
+            <div id="cta-btn">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="#FFFFFF" style="flex:none"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+              <span id="cta-url-el" class="mono">{{cta_url}}</span>
+            </div>
+          </div>
+          <div id="cta-copied" class="disp">
+            <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="{{ok_dark}}"/><path id="done-chk" d="M8.5 14.5 L12.5 18.5 L20 10" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="28" stroke-dashoffset="28"/></svg>
+            <span>{{cta_done}}</span>
+          </div>
+        </div>
+      </div>
+
+      <svg id="cur" viewBox="0 0 46 56" data-layout-ignore><path d="M6 4 L6 42 L15 33 L22 49 L29 46 L22 30 L36 30 Z" fill="#111111" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div id="src"><span id="s_c1">{{cmd1}}</span><span id="s_c2">{{cmd2}}</span></div>
+</div>
+<script>
+  const D = Number("{{duration}}"), N = s => Number(s), $ = id => document.getElementById(id), txt = id => $(id).textContent.trim();
+  const T_FLD = N("{{t_folder}}"), T1 = N("{{t_cmd1}}"), S1 = N("{{t_sel1}}"), T2 = N("{{t_cmd2}}"), S2 = N("{{t_sel2}}"), T_END = N("{{t_endcard}}"), T_PR = N("{{t_press}}"), CPS = Math.max(4, N("{{cps}}"));
+  const SHOW_CUR = "{{cursor}}" !== "0", SPR = "back.out(1.15)", C1 = txt("s_c1"), C2 = txt("s_c2"), CLR = Math.max(S1 + 0.55, T2 - 0.25);
+
+  function fitW(el, maxW) { el.style.fontSize = ""; const w = el.scrollWidth; if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px"; }
+  function layout() {
+    fitW($("cta-sub"), 820); fitW($("cta-url-el"), 700);
+    $("tt").textContent = C1.length > C2.length ? C1 : C2; fitW($("typed"), 660); $("tt").textContent = "";
+    document.querySelectorAll(".row-sub").forEach(e => fitW(e, 600));
+  }
+  layout();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); paint(clock.t); });
+
+  const clock = { t: 0 };
+  function paint(t) {
+    let s = "", full = false;
+    if (t >= T1 && t < CLR) { const n = Math.min(C1.length, Math.floor((t - T1) * CPS + 1e-6) + 1); s = C1.slice(0, n); full = n >= C1.length; }
+    else if (t >= T2 && t < T_END + 0.2) { const n = Math.min(C2.length, Math.floor((t - T2) * CPS + 1e-6) + 1); s = C2.slice(0, n); full = n >= C2.length; }
+    $("tt").textContent = s;
+    $("ph").style.opacity = s ? "0" : "1";
+    $("caret").style.opacity = (t >= 0.35 && t < T_END && (!full || Math.floor(t * 2.5) % 2 === 0)) ? "1" : "0";
+  }
+
+  const tl = gsap.timeline({ paused: true });
+  tl.to(clock, { t: D, duration: D, ease: "none", onUpdate: () => paint(clock.t) }, 0);
+
+  const SHAPE = $("shape"), R1 = $("r1"), R2 = $("r2"), H2 = 556, H1 = 362;
+  gsap.set(SHAPE, { xPercent: -50 }); gsap.set(R2, { y: 186 });
+  gsap.set(["#L-end", "#cur", "#cta-copied", "#folder-pill"], { autoAlpha: 0 });
+
+  tl.fromTo("#head-wrap", { y: 24, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: 0.48, ease: "power3.out" }, 0.06);
+  tl.fromTo(SHAPE, { width: 640, height: 146, opacity: 0, y: 28, filter: "blur(14px)" }, { width: 940, height: H2, opacity: 1, y: 0, filter: "blur(0px)", duration: 0.62, ease: SPR }, 0.08);
+  tl.fromTo("#list", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.32);
+
+  const tFld = Math.min(T_END - 0.8, Math.max(0.25, T_FLD));
+  tl.fromTo("#folder-pill", { autoAlpha: 0, y: 12, scale: 0.88 }, { autoAlpha: 1, y: 0, scale: 1.04, duration: 0.36, ease: SPR }, tFld);
+  tl.to("#folder-pill", { scale: 1, duration: 0.28, ease: SPR }, tFld + 0.36);
+
+  function selectRow(row, t) {
+    tl.to(row, { backgroundColor: "{{ink}}", color: "#FFFFFF", duration: 0.18 }, t);
+    tl.to(row.querySelector(".row-sub"), { color: "rgba(255,255,255,0.8)", duration: 0.18 }, t);
+    tl.to(row.querySelector(".row-ico"), { backgroundColor: "rgba(255,255,255,0.14)", duration: 0.18 }, t);
+    tl.to(row.querySelector(".row-ent"), { opacity: 0, duration: 0.12 }, t);
+    tl.to(row.querySelector(".row-chk"), { opacity: 1, scale: 1, duration: 0.28, ease: SPR }, t + 0.05);
+    tl.to(row, { scale: 0.985, duration: 0.07 }, t).to(row, { scale: 1, duration: 0.26, ease: SPR }, t + 0.07);
+  }
+  function resetRow(row, t) {
+    tl.to(row, { backgroundColor: "rgba(244,242,236,0)", color: "{{ink}}", duration: 0.2 }, t);
+    tl.to(row.querySelector(".row-sub"), { color: "{{muted}}", duration: 0.2 }, t);
+    tl.to(row.querySelector(".row-ico"), { backgroundColor: "#F4F2EC", duration: 0.2 }, t);
+    tl.to(row.querySelector(".row-ent"), { opacity: 1, duration: 0.18 }, t);
+    tl.to(row.querySelector(".row-chk"), { opacity: 0, scale: 0.4, duration: 0.16 }, t);
+  }
+
+  const F1 = T1 + 2 / CPS;
+  tl.to(R2, { autoAlpha: 0, filter: "blur(6px)", duration: 0.22 }, F1);
+  tl.to(SHAPE, { height: H1, duration: 0.46, ease: SPR }, F1);
+  tl.to(R1, { backgroundColor: "rgba(244,242,236,1)", duration: 0.2 }, F1 + 0.05);
+  selectRow(R1, S1);
+
+  resetRow(R1, CLR);
+  tl.to(SHAPE, { height: H2, duration: 0.42, ease: SPR }, T2);
+  tl.to(R2, { autoAlpha: 1, filter: "blur(0px)", duration: 0.24 }, T2 + 0.04);
+  const F2 = T2 + 2 / CPS + 0.05;
+  tl.to(R1, { autoAlpha: 0, filter: "blur(6px)", duration: 0.2 }, F2);
+  tl.to(R2, { y: 0, duration: 0.44, ease: SPR }, F2 + 0.04);
+  tl.to(SHAPE, { height: H1, duration: 0.46, ease: SPR }, F2 + 0.04);
+  tl.to(R2, { backgroundColor: "rgba(244,242,236,1)", duration: 0.2 }, F2 + 0.08);
+  selectRow(R2, S2);
+
+  // Morph into tall closing card (y = 336..1236 -> well clear of bottom 460px caption zone!)
+  tl.to("#head-wrap", { autoAlpha: 0, y: -24, filter: "blur(10px)", duration: 0.28, ease: "power2.in" }, T_END - 0.08);
+  tl.to("#L-pal", { autoAlpha: 0, scale: 0.96, filter: "blur(10px)", duration: 0.22, ease: "power2.in" }, T_END);
+  tl.to(SHAPE, { width: 940, height: 900, y: -200, borderRadius: 38, duration: 0.65, ease: SPR }, T_END + 0.04);
+  tl.fromTo("#L-end", { autoAlpha: 0, scale: 1.04, filter: "blur(10px)" }, { autoAlpha: 1, scale: 1, filter: "blur(0px)", duration: 0.42, ease: "power3.out" }, T_END + 0.24);
+  tl.fromTo(["#m-emt", "#m-ag"], { scale: 0.72, y: 16 }, { scale: 1, y: 0, duration: 0.48, stagger: 0.08, ease: SPR }, T_END + 0.28);
+  tl.fromTo("#cta-btn", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: SPR }, T_END + 0.42);
+  tl.to("#cam", { scale: 1.03, duration: Math.max(0.5, D - T_END), ease: "none" }, T_END + 0.3);
+
+  // Press CTA: keep github.com/jushuaaang/edit-mo-to PERMANENTLY visible + crisp emerald ring + secondary Copied badge below!
+  if (SHOW_CUR) {
+    tl.fromTo("#cur", { x: 920, y: 1320, autoAlpha: 0 }, { x: 600, y: 988, autoAlpha: 1, duration: 0.65, ease: "power3.inOut", immediateRender: false }, T_PR - 0.68);
+    tl.to("#cur", { scale: 0.84, duration: 0.07 }, T_PR).to("#cur", { scale: 1, duration: 0.2, ease: SPR }, T_PR + 0.07);
+    tl.to("#cur", { x: 800, y: 1180, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, T_PR + 0.65);
+  }
+  tl.to("#cta-btn", { scale: 0.95, duration: 0.07 }, T_PR);
+  tl.to("#cta-btn", { scale: 1, borderColor: "{{ok}}", boxShadow: "0 0 0 6px rgba(34,197,94,0.22), 0 20px 46px rgba(17,17,17,0.28)", duration: 0.32, ease: SPR }, T_PR + 0.07);
+  tl.fromTo("#ring", { scale: 0.5, opacity: 0.45 }, { scale: 2.6, opacity: 0, duration: 0.65, ease: "power2.out", immediateRender: false }, T_PR + 0.02);
+  tl.fromTo("#cta-copied", { autoAlpha: 0, y: 14, scale: 0.88 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.38, ease: SPR, immediateRender: false }, T_PR + 0.14);
+  tl.to("#done-chk", { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, T_PR + 0.22);
+
+  tl.set({}, {}, D);
+  window.__timelines["main"] = tl;
+  paint(0);
+  tl.seek(0);
+</script>
+</body>
+</html>

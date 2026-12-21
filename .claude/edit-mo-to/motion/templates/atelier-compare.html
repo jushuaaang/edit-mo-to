@@ -1,0 +1,195 @@
+<!--defaults {"top_kicker": "TWO PIECES", "top": "Polo + quarter-zip", "bottom_kicker": "ONE PIECE", "bottom": "One shirt", "x": 540, "top_y": 196, "bottom_y": 1088, "max_width": 960, "fg": "#F5F0E6", "muted": "rgba(245,240,230,0.85)", "line": "rgba(245,240,230,0.6)", "font": "Cormorant Garamond", "font2": "Inter", "weight": "600", "italic": "0", "size": 66, "size2": 58, "kicker_size": 22, "flank": 56, "shadow": "on", "t_first": "0.1", "t_second": "1.0", "dim": "0.55", "outro": "fade", "top_fg": "", "strike": "off", "strike_color": "", "strike_w": "2", "bottom_style": "text", "bottom_layout": "auto", "navy": "#14213D", "ivory": "#F5F0E6", "label_size": 36, "label_gap": 30, "duration": 2.8} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family={{font2}}:wght@500;600&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #layer { position: absolute; inset: 0; }
+  .blk { position: absolute; left: 0; top: 0; width: 1080px; height: 0; }
+  .k, .s { position: absolute; white-space: nowrap; line-height: 1; }
+  .k { font-family: "{{font2}}", sans-serif; font-weight: 600; font-size: {{kicker_size}}px; letter-spacing: 0.32em; color: {{muted}}; }
+  .s { font-family: "{{font}}", serif; font-weight: {{weight}}; color: {{fg}}; letter-spacing: 0.005em; }
+  #s1 { font-size: {{size}}px; } #s2 { font-size: {{size2}}px; }
+  .fl { position: absolute; height: 1.75px; width: {{flank}}px; background: {{line}}; }
+  .dark .k, .dark .s { text-shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.28); }
+  .dark .fl { box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .light .k, .light .s { text-shadow: 0 0 14px rgba(255,255,255,.6); }
+  /* strike: a fine hairline drawn left to right through the first name (the comparison resolves) */
+  #st { position: absolute; left: 0; top: 0; height: {{strike_w}}px; width: 0; display: none; }
+  /* bottom_style label: the hero sits on the garment's own woven label (navy, fine weave, ivory stitched inset);
+     nothing soft outside it (no shadow/glow: CapCut shows those as a halo) */
+  #chip { position: absolute; left: 0; top: 0; display: none; }
+  #cbg { position: absolute; left: 0; top: 0; overflow: visible; }
+  #ck { position: absolute; left: 0; top: 0; white-space: nowrap; line-height: 1; font-family: "{{font}}", serif; font-weight: 600;
+        font-size: {{label_size}}px; letter-spacing: 0.24em; text-transform: uppercase; color: {{ivory}}; }
+  #layer #chip #ck, #layer #chip .s { text-shadow: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="layer" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="b1" class="blk"><div id="l1a" class="fl"></div><div id="k1" class="k">{{top_kicker}}</div><div id="l1b" class="fl"></div><div id="s1" class="s">{{top}}</div><div id="st"></div></div>
+    <div id="b2" class="blk"><div id="l2a" class="fl"></div><div id="k2" class="k">{{bottom_kicker}}</div><div id="l2b" class="fl"></div><div id="s2" class="s">{{bottom}}</div><div id="chip"><svg id="cbg" xmlns="http://www.w3.org/2000/svg"></svg><div id="ck">{{bottom_kicker}}</div></div></div>
+  </div>
+</div>
+<script>
+  // Two quiet labels (one per row of a flat lay / split): tracked caps kicker between two hairlines that draw
+  // outward, serif name under it. The second lands on t_second, then the first steps back (the comparison resolves).
+  const D = Number("{{duration}}"), T1 = Number("{{t_first}}"), T2 = Number("{{t_second}}"), DIM = Number("{{dim}}");
+  const CX = Number("{{x}}"), MAXW = Number("{{max_width}}"), FL = Number("{{flank}}"), HELD = "{{outro}}" === "none";
+  const layer = document.getElementById("layer");
+  if ("{{shadow}}" === "dark" || "{{shadow}}" === "on") layer.classList.add("dark");
+  if ("{{shadow}}" === "light") layer.classList.add("light");
+  if ("{{italic}}" === "1") document.querySelectorAll(".s").forEach(e => e.style.fontStyle = "italic");
+  // hero options (defaults keep the original two-equal-labels look)
+  const STRIKE = "{{strike}}" === "on", LABEL = "{{bottom_style}}" === "label", BL = "{{bottom_layout}}";
+  const NAVY = "{{navy}}", IVORY = "{{ivory}}", LS = Number("{{label_size}}") || 36, GAP = Number("{{label_gap}}") || 30;
+  const S1 = document.getElementById("s1"), S2 = document.getElementById("s2"), ST = document.getElementById("st");
+  const CHIP = document.getElementById("chip"), CBG = document.getElementById("cbg"), CK = document.getElementById("ck");
+  if ("{{top_fg}}".trim()) S1.style.color = "{{top_fg}}";
+  if (STRIKE) { ST.style.display = "block"; ST.style.background = "{{strike_color}}".trim() || getComputedStyle(S1).color; }
+  if (LABEL) { ["k2", "l2a", "l2b"].forEach(id => document.getElementById(id).style.display = "none"); CHIP.style.display = "block"; }
+
+  // tracked caps settle: per-letter x spread (transforms only; letter-spacing itself never animates)
+  function chars(el) {
+    const t = el.textContent; el.textContent = "";
+    return Array.from(t).map(c => { const s = document.createElement("span"); s.style.display = "inline-block";
+      s.textContent = c === " " ? "\u00a0" : c; el.appendChild(s); return s; });
+  }
+  function spread(arr, el, k, anchor) {     // anchor: -1 left, 0 centre, 1 right
+    const S = parseFloat(getComputedStyle(el).fontSize) * k, n = arr.length, mid = (n - 1) / 2;
+    return i => (anchor < 0 ? i : anchor > 0 ? i - (n - 1) : i - mid) * S;
+  }
+  const KC1 = chars(document.getElementById("k1")), KC2 = LABEL ? chars(CK) : chars(document.getElementById("k2"));
+  function fitW(el, maxW) {
+    el.style.fontSize = "";
+    const w = el.getBoundingClientRect().width;
+    if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+  }
+  function place(n, y) {            // y = centre line of the serif name
+    const k = document.getElementById("k" + n), s = document.getElementById("s" + n);
+    const la = document.getElementById("l" + n + "a"), lb = document.getElementById("l" + n + "b");
+    const hasK = !!k.textContent.trim();
+    fitW(s, MAXW);
+    const sw = s.getBoundingClientRect().width, sh = s.getBoundingClientRect().height;
+    s.style.left = (CX - sw / 2) + "px"; s.style.top = (y - sh / 2) + "px";
+    if (!hasK) { [k, la, lb].forEach(e => e.style.display = "none"); return; }
+    fitW(k, MAXW - 2 * FL - 60);
+    // trailing tracking after the last letter would push the caps off-centre: pull it back
+    const kw = k.getBoundingClientRect().width, kh = k.getBoundingClientRect().height;
+    const track = parseFloat(getComputedStyle(k).fontSize) * 0.32;
+    const ky = y - sh * 0.5 - kh - Math.round(sh * 0.12);
+    k.style.left = (CX - (kw - track) / 2) + "px"; k.style.top = ky + "px";
+    const ly = ky + kh * 0.5 - 0.875;
+    la.style.left = (CX - (kw - track) / 2 - 22 - FL) + "px"; la.style.top = ly + "px";
+    lb.style.left = (CX + (kw - track) / 2 + 22) + "px"; lb.style.top = ly + "px";
+    gsap.set(la, { transformOrigin: "100% 50%" }); gsap.set(lb, { transformOrigin: "0% 50%" });
+  }
+  // font metrics from the real font: baseline inside an element's box, cap height and x-height
+  const CV = document.createElement("canvas").getContext("2d");
+  function metrics(el) {
+    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
+    CV.font = cs.fontStyle + " " + cs.fontWeight + " " + fs + "px " + cs.fontFamily;
+    const m = document.createElement("span"); m.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+    el.appendChild(m); const base = m.getBoundingClientRect().top - el.getBoundingClientRect().top; m.remove();
+    return { fs, base, cap: CV.measureText("H").actualBoundingBoxAscent || fs * 0.63, xh: CV.measureText("x").actualBoundingBoxAscent || fs * 0.4 };
+  }
+  function placeStrike() {
+    const r = S1.getBoundingClientRect(), b = S1.parentNode.getBoundingClientRect(), m = metrics(S1);
+    const over = Math.round(m.fs * 0.1), sw = Number("{{strike_w}}") || 2;
+    ST.style.left = (r.left - b.left - over) + "px"; ST.style.width = (r.width + 2 * over) + "px";
+    ST.style.top = (r.top - b.top + m.base - m.xh * 0.52 - sw / 2) + "px";
+    gsap.set(ST, { transformOrigin: "0% 50%" });
+  }
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+  // bottom_style label: woven-label chip with the bottom kicker in tracked ivory caps; the serif name sits beside it
+  // ("side", one row: fits a narrow gap between two rows of garments) or inside it under the caps ("inside")
+  function placeLabel(y) {
+    const b2 = document.getElementById("b2");
+    CK.style.fontSize = LS + "px"; S2.style.fontSize = "";
+    const track = LS * 0.24, PX = Math.round(LS * 0.95), mk = metrics(CK);
+    let ckw = CK.getBoundingClientRect().width - track;
+    let side = BL !== "inside";
+    if (side) {
+      if (S2.parentNode !== b2) b2.appendChild(S2);
+      S2.style.color = ""; fitW(S2, MAXW);
+      const total = ckw + 2 * PX + GAP + S2.getBoundingClientRect().width;
+      if (total > MAXW) { if (BL === "auto") side = false; else fitW(S2, MAXW - ckw - 2 * PX - GAP); }
+    }
+    let W, H, ckTop, sx = 0, sy = 0;
+    if (side) {
+      const PY = Math.round(LS * 0.62);
+      W = Math.round(ckw + 2 * PX); H = Math.round(mk.cap + 2 * PY);
+      ckTop = PY - (mk.base - mk.cap);
+      const ms = metrics(S2), sw = S2.getBoundingClientRect().width, gx = CX - (W + GAP + sw) / 2;
+      CHIP.style.left = gx + "px"; CHIP.style.top = (y - H / 2) + "px";
+      S2.style.left = (gx + W + GAP) + "px"; S2.style.top = (y - ms.base + ms.cap / 2) + "px";
+    } else {
+      if (S2.parentNode !== CHIP) CHIP.appendChild(S2);
+      S2.style.color = IVORY; fitW(S2, MAXW - 2 * PX);
+      const ms = metrics(S2), sw = S2.getBoundingClientRect().width, PY = Math.round(LS * 0.7);
+      W = Math.round(Math.max(ckw, sw) + 2 * PX);
+      ckTop = PY - (mk.base - mk.cap);
+      const sBase = PY + mk.cap + Math.round(LS * 0.55) + ms.cap;
+      H = Math.round(sBase + ms.xh * 0.35 + PY);
+      sx = (W - sw) / 2; sy = sBase - ms.base;
+      S2.style.left = sx + "px"; S2.style.top = sy + "px";
+      CHIP.style.left = (CX - W / 2) + "px"; CHIP.style.top = (y - H / 2) + "px";
+    }
+    Object.assign(CHIP.style, { width: W + "px", height: H + "px" });
+    CK.style.left = ((W - ckw) / 2) + "px"; CK.style.top = ckTop + "px";
+    CBG.setAttribute("width", W); CBG.setAttribute("height", H); CBG.innerHTML = "";
+    const defs = svgEl("defs", {}, CBG), p = svgEl("pattern", { id: "weave", width: 4, height: 4, patternUnits: "userSpaceOnUse" }, defs);
+    svgEl("rect", { x: 0, y: 0, width: 4, height: 1, fill: "rgba(255,255,255,0.045)" }, p);
+    svgEl("rect", { x: 0, y: 2, width: 4, height: 1, fill: "rgba(0,0,0,0.10)" }, p);
+    svgEl("rect", { x: 1, y: 0, width: 1, height: 4, fill: "rgba(255,255,255,0.025)" }, p);
+    svgEl("rect", { x: 0, y: 0, width: W, height: H, rx: 3, fill: NAVY }, CBG);
+    svgEl("rect", { x: 0, y: 0, width: W, height: H, rx: 3, fill: "url(#weave)" }, CBG);
+    svgEl("rect", { x: 0.5, y: 0.5, width: W - 1, height: H - 1, rx: 2.5, fill: "none", stroke: "rgba(245,240,230,0.22)", "stroke-width": 1 }, CBG);
+    const ins = Math.min(10, Math.round(H * 0.12));
+    svgEl("rect", { x: ins, y: ins, width: W - 2 * ins, height: H - 2 * ins, rx: 1.5, fill: "none", stroke: IVORY, "stroke-opacity": 0.72, "stroke-width": 1.6, "stroke-dasharray": "7 5" }, CBG);
+  }
+  function layout() {
+    place(1, Number("{{top_y}}"));
+    if (STRIKE) placeStrike();
+    if (LABEL) placeLabel(Number("{{bottom_y}}")); else place(2, Number("{{bottom_y}}"));
+  }
+  layout();
+
+  const tl = gsap.timeline({ paused: true });
+  function enter(n, t) {
+    tl.fromTo(["#l" + n + "a", "#l" + n + "b"], { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power2.inOut" }, t);
+    tl.fromTo("#k" + n, { opacity: 0, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power2.out" }, t + 0.05);
+    const KC = n === 1 ? KC1 : KC2, kel = document.getElementById("k" + n);
+    if (KC.length) tl.fromTo(KC, { x: spread(KC, kel, 0.2, 0) }, { x: 0, duration: 0.9, ease: "power3.out" }, t + 0.05);
+    tl.fromTo("#s" + n, { opacity: 0, y: 9, filter: "blur(7px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.75, ease: "power3.out" }, t + 0.12);
+  }
+  enter(1, T1);
+  if (LABEL) {
+    // quiet unfold: the label opens from its centre seam while settling up a few px; caps settle, the name rises clear
+    tl.fromTo(CHIP, { clipPath: "inset(50% 0% 50% 0%)", y: 8 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.55, ease: "power3.inOut" }, T2);
+    tl.fromTo(CK, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, T2 + 0.16);
+    if (KC2.length) tl.fromTo(KC2, { x: spread(KC2, CK, 0.2, 0) }, { x: 0, duration: 0.85, ease: "power3.out" }, T2 + 0.16);
+    tl.fromTo(S2, { opacity: 0, y: 9, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, T2 + 0.22);
+  } else enter(2, T2);
+  if (STRIKE) tl.fromTo(ST, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, T2 + 0.04);
+  tl.to("#b1", { opacity: DIM, duration: 0.6, ease: "power2.out" }, T2 + 0.3);
+  if (!HELD) {
+    const out = Math.max(T2 + 1.0, D - 0.5);
+    tl.to(["#b1", "#b2"], { opacity: 0, y: -4, filter: "blur(4px)", duration: 0.45, ease: "power2.in" }, out);
+  } else {
+    tl.to({}, { duration: 0.01 }, D - 0.01);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const t = tl.time(); tl.seek(T2 + 0.95); layout(); tl.seek(t); });
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!--defaults {"text": "3 Signs You have the|\"Old Person\" Smell Chemical", "x": 540, "y": 170, "bg": "#ffffff", "fg": "#000000", "font": "TikTok Sans", "weight": 500, "size": 60, "radius": 14, "max_width": 1000, "intro": "none", "height": 1920, "duration": 4} -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height={{height}}" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@400;500;600;700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: {{height}}px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; -webkit-font-smoothing: antialiased; }
+  #grp { position: absolute; top: {{y}}px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .ln { display: block; max-width: {{max_width}}px; padding: 6px 20px 8px; background: {{bg}}; color: {{fg}};
+        font-family: "{{font}}", "Inter", "Helvetica Neue", sans-serif; font-weight: {{weight}}; font-size: {{size}}px;
+        line-height: 1.12; text-align: center; white-space: nowrap; border-radius: {{radius}}px; }
+  /* native TikTok text: stacked line boxes merge; inner corners squared where a wider box meets a narrower one */
+  .ln + .ln { margin-top: -2px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="{{height}}">
+  <div id="grp" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0"></div>
+</div>
+<script>
+  // Native TikTok / CapCut-style "classic" text: black words in a white rounded box per line, centred.
+  // On screen from frame 1 (intro "none"); "pop" adds a quick 0.2 s scale-in. Lines split by "|".
+  const dec = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+  const grp = document.getElementById("grp");
+  dec("{{text}}").split("|").map(s => s.trim()).filter(Boolean).forEach(s => {
+    const d = document.createElement("div"); d.className = "ln"; d.textContent = s; grp.appendChild(d);
+  });
+  function fit() {
+    // shrink every line together if the widest is too wide
+    const lines = [...grp.children]; let w = Math.max(...lines.map(l => l.offsetWidth));
+    if (w > {{max_width}}) { const k = {{max_width}} / w; lines.forEach(l => l.style.fontSize = ({{size}} * k) + "px"); }
+    grp.style.left = Math.round(Math.max(20, Math.min(1060 - grp.offsetWidth, Number("{{x}}") - grp.offsetWidth / 2))) + "px";
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  const tl = gsap.timeline({ paused: true });
+  if ("{{intro}}".trim() === "pop") tl.from(grp, { scale: 0.9, opacity: 0, duration: 0.2, ease: "back.out(2)" }, 0);
+  tl.to(grp, { opacity: 1, duration: Number("{{duration}}") }, 0);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!--defaults {"text": "Polovera", "font": "Libre Caslon Text", "weight": 400, "size": 170, "max_w": 880, "tracking": 0.012, "y": 900, "bg": "#14213D", "fg": "#F5F0E6", "weave": 1, "sheen": 1, "stitch": "on", "stitch_inset": 54, "t_in": 0.6, "anim": "fade", "surround": "#0B1222", "duration": 1.6} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@{{weight}}&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* OPAQUE full-frame closing slate in the atelier "label" look: the whole frame is the woven neck label
+     (navy, very fine twill weave, a faint woven sheen, optional ivory dashed stitch inset), the wordmark
+     typeset to match the label in ivory, centred on its cap height, slightly above the middle.
+     Motion (anim): fade = the wordmark fades up out of a slight blur while its spacing settles (t_in, ~0.6 s);
+     stitch = the dashed stitch sews itself once round the frame (0-0.8 s), then the wordmark fades up crisp
+     (0.6-1.1 s); sheen = the wordmark is wiped in left to right by a soft-edged mask (0.1-0.75 s), then one
+     low satin sheen glides across the glyphs only (0.75-1.1 s); drop = the whole label is laid down like a woven
+     tag (from 4% larger, 1.75 deg tilt, soft focus, over the dark `surround`, flat by 0.7 s) while the letters
+     come in from the centre outward (0.35-0.9 s). Every anim ends on the same clean frame and holds it.
+     Render, then re-encode without alpha. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: {{bg}}; }
+  #root { position: relative; width: 100%; height: 100%; background: {{bg}}; }
+  #layer { position: absolute; inset: 0; }
+  #label { position: absolute; inset: 0; background: {{bg}}; transform-origin: 50% 50%; }
+  #shine { position: absolute; left: 0; top: 0; pointer-events: none; }
+  #bg { position: absolute; left: 0; top: 0; }
+  #mark { position: absolute; left: 0; width: 1080px; text-align: center; }
+  #word { display: inline-block; white-space: nowrap; line-height: 1; color: {{fg}};
+          font-family: "{{font}}", serif; font-weight: {{weight}}; font-kerning: normal;
+          text-rendering: geometricPrecision; -webkit-font-smoothing: antialiased; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="layer" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="label">
+      <svg id="bg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="mark"><span id="word">{{text}}</span></div>
+    </div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}"), CAP = Number("{{size}}"), MAXW = Math.min(Number("{{max_w}}") || 880, 1000);
+  const TRK = Number("{{tracking}}") || 0, CY = Number("{{y}}"), TIN = Math.max(0.2, Number("{{t_in}}") || 0.6);
+  const WEAVE = Math.max(0, Number("{{weave}}")), SHEEN = Math.max(0, Number("{{sheen}}"));
+  const BG = "{{bg}}", FG = "{{fg}}", STITCH = "{{stitch}}" !== "none", INSET = Number("{{stitch_inset}}") || 54;
+  const FONT = '"{{font}}", serif', WT = "{{weight}}";
+  const ANIM = ["fade", "stitch", "sheen", "drop"].includes("{{anim}}") ? "{{anim}}" : "fade", SURR = "{{surround}}";
+  if (ANIM === "drop") { document.getElementById("root").style.background = SURR; document.body.style.background = SURR; }
+  let stitchG = null;
+  const bg = document.getElementById("bg"), mark = document.getElementById("mark"), word = document.getElementById("word");
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || bg).appendChild(e); return e; }
+
+  // background: navy, a 3px twill (diagonal-stepped rows + faint warp threads), a very faint woven sheen, stitch
+  (function drawBg() {
+    const defs = el("defs", {});
+    const p = el("pattern", { id: "weave", width: 6, height: 3, patternUnits: "userSpaceOnUse" }, defs);
+    el("rect", { x: 0, y: 0, width: 3, height: 1, fill: "#fff", "fill-opacity": 0.030 * WEAVE }, p);
+    el("rect", { x: 3, y: 1, width: 3, height: 1, fill: "#fff", "fill-opacity": 0.030 * WEAVE }, p);
+    el("rect", { x: 0, y: 2, width: 6, height: 1, fill: "#000", "fill-opacity": 0.075 * WEAVE }, p);
+    el("rect", { x: 1, y: 0, width: 1, height: 3, fill: "#fff", "fill-opacity": 0.014 * WEAVE }, p);
+    // two separate radial washes (never one white-to-black ramp: its mid-stops turn grey and lighten the navy)
+    const g = el("radialGradient", { id: "sheen", cx: "50%", cy: "46%", r: "60%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#fff", "stop-opacity": 0.04 * SHEEN }, g);
+    el("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": 0 }, g);
+    const v = el("radialGradient", { id: "vig", cx: "50%", cy: "48%", r: "75%" }, defs);
+    el("stop", { offset: "55%", "stop-color": "#000", "stop-opacity": 0 }, v);
+    el("stop", { offset: "100%", "stop-color": "#000", "stop-opacity": 0.14 * SHEEN }, v);
+    el("rect", { x: 0, y: 0, width: 1080, height: 1920, fill: BG });
+    el("rect", { x: 0, y: 0, width: 1080, height: 1920, fill: "url(#sheen)" });
+    el("rect", { x: 0, y: 0, width: 1080, height: 1920, fill: "url(#vig)" });
+    el("rect", { x: 0, y: 0, width: 1080, height: 1920, fill: "url(#weave)" });
+    if (STITCH) {
+      const w = 1080 - 2 * INSET, h = 1920 - 2 * INSET;
+      // "stitch" anim: a mask drawn along the stitch line from top centre, clockwise, like a needle line
+      const x0 = INSET, y0 = INSET, x1 = 1080 - INSET, y1 = 1920 - INSET, R = 6, cx = 540;
+      const mk = el("mask", { id: "sew", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 1080, height: 1920 }, defs);
+      el("path", { id: "sewpath", fill: "none", stroke: "#fff", "stroke-width": 14, pathLength: 1000,
+        "stroke-dasharray": "1000 1000", "stroke-dashoffset": 0,
+        d: `M${cx} ${y0}H${x1 - R}A${R} ${R} 0 0 1 ${x1} ${y0 + R}V${y1 - R}A${R} ${R} 0 0 1 ${x1 - R} ${y1}` +
+           `H${x0 + R}A${R} ${R} 0 0 1 ${x0} ${y1 - R}V${y0 + R}A${R} ${R} 0 0 1 ${x0 + R} ${y0}H${cx}` }, mk);
+      stitchG = el("g", {});
+      // the thread's needle holes: a navy under-dash a hair wider, then the ivory thread on top
+      el("rect", { x: INSET, y: INSET, width: w, height: h, rx: 6, fill: "none", stroke: "#000", "stroke-opacity": 0.22,
+                   "stroke-width": 4, "stroke-dasharray": "16 12", "stroke-dashoffset": 1 }, stitchG);
+      el("rect", { x: INSET, y: INSET, width: w, height: h, rx: 6, fill: "none", stroke: FG, "stroke-opacity": 0.5,
+                   "stroke-width": 2.4, "stroke-dasharray": "14 14", "stroke-linecap": "round" }, stitchG);
+    }
+  })();
+
+  // size the word by its cap height (the 'H' ink), shrink to MAXW if long, centre its cap height on y
+  const cv = document.createElement("canvas").getContext("2d");
+  const TEXT = word.textContent;
+  let FS = 200, CAPPX = 140, glyphs = [];
+  function layout() {
+    // measure untransformed: a previous build's from-state (the drop's 1.04 scale + tilt) would skew every rect
+    for (const e of [document.getElementById("label"), mark, word]) { e.style.transform = ""; e.style.filter = ""; e.style.opacity = ""; }
+    word.textContent = TEXT; word.style.position = ""; word.style.width = ""; word.style.height = "";
+    cv.font = `${WT} 200px ${FONT}`;
+    const capR = (cv.measureText("H").actualBoundingBoxAscent || 140) / 200;
+    FS = CAP / capR;
+    word.style.letterSpacing = TRK + "em"; word.style.paddingLeft = TRK + "em"; word.style.fontSize = FS + "px";
+    const w = word.getBoundingClientRect().width;
+    if (w > MAXW) { FS = FS * MAXW / w; word.style.fontSize = FS + "px"; }
+    CAPPX = FS * capR;
+    cv.font = `${WT} ${FS}px ${FONT}`;
+    const m = cv.measureText(TEXT);
+    const asc = m.fontBoundingBoxAscent, dsc = m.fontBoundingBoxDescent;
+    const base = (FS - asc - dsc) / 2 + asc;                 // line-height 1: half-leading + ascent
+    mark.style.top = (CY + CAPPX / 2 - base) + "px";
+    // split into glyphs at their kerned positions (Range per character), so the settle moves each glyph's x
+    // (a transform) instead of reflowing letter-spacing; tracking itself stays static
+    const node = word.firstChild, box = word.getBoundingClientRect(), r = document.createRange();
+    const parts = []; let i = 0;
+    for (const ch of Array.from(TEXT)) {
+      r.setStart(node, i); r.setEnd(node, i + ch.length);
+      parts.push({ ch, left: r.getBoundingClientRect().left - box.left }); i += ch.length;
+    }
+    word.style.width = box.width + "px"; word.style.height = box.height + "px"; word.style.position = "relative";
+    word.textContent = "";
+    const mk = (parent) => parts.map(p => {
+      const g = document.createElement("span");
+      g.textContent = p.ch;
+      Object.assign(g.style, { position: "absolute", left: p.left + "px", top: "0px", letterSpacing: "0", whiteSpace: "pre" });
+      parent.appendChild(g); return g;
+    });
+    glyphs = mk(word);
+    if (ANIM === "sheen") {                                   // a brighter copy of the glyphs, shown only in the band
+      const sh = document.createElement("span");
+      sh.id = "shine";
+      Object.assign(sh.style, { width: box.width + "px", height: box.height + "px", color: "#FFFFFF", opacity: "0" });
+      sh.setAttribute("data-layout-ignore", ""); sh.setAttribute("data-layout-allow-overlap", "");
+      word.appendChild(sh);
+      mk(sh).forEach(g => g.setAttribute("data-layout-allow-overlap", ""));   // deliberate layering over the glyphs
+    }
+  }
+  layout();
+
+  const tl = gsap.timeline({ paused: true });
+  const setMask = (e, v) => { e.style.webkitMaskImage = v; e.style.maskImage = v; };
+  function build() {
+    tl.clear();
+    const n = glyphs.length, SP = 0.06 * FS;                 // opens ~0.06 em per gap, settles to the set tracking
+    const label = document.getElementById("label"), sew = document.getElementById("sewpath");
+    let END = TIN;
+    // reset everything the other anims may have touched (so a rebuild after fonts load starts clean)
+    gsap.set([word, mark, label], { clearProps: "opacity,filter,transform" });
+    setMask(word, "none"); if (stitchG) stitchG.removeAttribute("mask");
+    if (ANIM === "fade") {
+      tl.fromTo(word, { opacity: 0, filter: "blur(14px)", yPercent: 2.5 },
+        { opacity: 1, filter: "blur(0px)", yPercent: 0, duration: TIN, ease: "power3.out" }, 0);
+      tl.fromTo(glyphs, { x: (k) => (k - (n - 1) / 2) * SP }, { x: 0, duration: TIN, ease: "power3.out" }, 0);
+    } else if (ANIM === "stitch" || ANIM === "sheen") {
+      // one linear clock tween drives the SVG/mask states from absolute time, so any seek lands on the exact frame
+      const shine = document.getElementById("shine");
+      const sine = gsap.parseEase("sine.inOut"), p2 = gsap.parseEase("power2.inOut");
+      const seg = (t, a, d, ez) => ez(Math.min(1, Math.max(0, (t - a) / d)));
+      const SOFT = 22, BAND = 18;                             // reveal edge / sheen band, % of the word's width
+      const render = (t) => {
+        if (ANIM === "stitch" && stitchG && sew) {
+          const v = seg(t, 0, 0.8, sine);                     // full line = no mask, identical held frame
+          if (v >= 1) stitchG.removeAttribute("mask"); else stitchG.setAttribute("mask", "url(#sew)");
+          sew.setAttribute("stroke-dashoffset", String(1000 * (1 - v)));
+        }
+        if (ANIM === "sheen") {
+          const v = seg(t, 0.1, 0.65, p2);
+          if (v >= 1) setMask(word, "none");
+          else { const e = -SOFT + v * (100 + 2 * SOFT);
+                 setMask(word, `linear-gradient(90deg, #000 ${e - SOFT / 2}%, transparent ${e + SOFT / 2}%)`); }
+          if (shine) {
+            const b = seg(t, 0.75, 0.35, sine), c = -BAND + b * (100 + 2 * BAND);
+            shine.style.opacity = (b > 0 && b < 1) ? "0.9" : "0";
+            setMask(shine, `linear-gradient(105deg, transparent ${c - BAND}%, #000 ${c}%, transparent ${c + BAND}%)`);
+          }
+        }
+      };
+      const clk = { t: 0 };
+      render(0);
+      tl.fromTo(clk, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => render(clk.t) }, 0);
+      if (ANIM === "stitch") {
+        tl.fromTo(mark, { opacity: 0, filter: "blur(12px)", y: 0.02 * FS },
+          { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "power2.out" }, 0.6);
+      }
+      END = 1.1;
+    } else if (ANIM === "drop") {
+      tl.fromTo(label, { opacity: 0 }, { opacity: 1, duration: 0.28, ease: "power1.out" }, 0);
+      tl.fromTo(label, { scale: 1.04, rotation: 1.75, filter: "blur(5px)" },
+        { scale: 1, rotation: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, 0);
+      tl.fromTo(glyphs, { opacity: 0, filter: "blur(8px)", y: 0.04 * FS },
+        { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.35, ease: "power2.out",
+          stagger: { amount: 0.2, from: "center" } }, 0.35);
+      END = 0.9;
+    }
+    tl.to({}, { duration: 0.01 }, Math.max(END, D - 0.01));   // held clean to the last frame
+  }
+  build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tl.seek(0); tl.clear(); layout(); build(); tl.seek(0); });
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#counter", "bySec": {{by_count}} },
+    { "kind": "appearsBy", "selector": "#counter-box", "bySec": {{by_box}} },
+    { "kind": "before", "a": "#counter", "b": "#counter-box" },
+    { "kind": "staysInFrame", "selector": "#counter" }
+  ]
+}

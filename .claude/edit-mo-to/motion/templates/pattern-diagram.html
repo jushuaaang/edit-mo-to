@@ -1,0 +1,240 @@
+<!--defaults {"bg": "#14213D", "fg": "#F5F0E6", "edge": "auto", "edge_color": "#0B1222", "weave": 1, "scrim": 0, "scrim_color": "#14213D", "label_collar": "collar", "label_placket": "placket", "label_hem": "one hem", "title": "", "font": "Cormorant Garamond", "italic": 1, "label_size": 64, "title_size": 76, "title_y": 300, "y": 980, "zoom": 1.9, "stroke": 3, "t_cut": 0.9, "t_fall": 1.5, "t_slide": 1.9, "t_stitch": 2.85, "t_labels": 3.35, "duration": 5} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,500;1,500&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* "How it's made" mechanism diagram in the atelier look: a tech-pack line drawing (hairline strokes, no fills).
+     1) a polo and a quarter-zip draw on side by side; 2) dashed cut lines draw round the polo's collar + placket;
+     3) the polo body falls away while the view pushes in on the quarter-zip; 4) the collar + placket glide into its
+     neck; 5) a dashed stitch line sews round them; 6) three serif labels land on fine leader lines (collar, placket,
+     one hem). Held to the last frame. bg = a colour (opaque full-frame scene, woven texture) or "transparent"
+     (over footage; strokes and type get a crisp 1px dark under-edge, nothing soft, so no CapCut halo). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #layer { position: absolute; inset: 0; }
+  #svg { position: absolute; left: 0; top: 0; }
+  #top { --sw: {{stroke}}px; }
+  #under { --sw: calc({{stroke}}px + 3px); }
+  .k { stroke-width: calc(var(--sw) / var(--k, 1)); }
+  .lab { position: absolute; white-space: nowrap; line-height: 1; color: {{fg}};
+         font-family: "{{font}}", serif; font-weight: 500; opacity: 0; }
+  #title { position: absolute; left: 60px; width: 960px; text-align: center; white-space: nowrap; line-height: 1.05;
+           color: {{fg}}; font-family: "{{font}}", serif; font-weight: 500; opacity: 0; }
+  .edge .lab, .edge #title { text-shadow: 0 1px 0 {{edge_color}}, 0 -1px 0 {{edge_color}}, 1px 0 0 {{edge_color}}, -1px 0 0 {{edge_color}}, 0 2px 0 {{edge_color}}; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="layer" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+      <defs id="defs"></defs>
+      <g id="bgG"></g>
+      <rect id="scrim" x="0" y="0" width="1080" height="1920" fill="{{scrim_color}}" opacity="0" />
+      <use id="under" href="#art" fill="none" stroke="{{edge_color}}" stroke-opacity="0.9" stroke-linecap="round" stroke-linejoin="round" />
+      <g id="top" fill="none" stroke="{{fg}}" stroke-linecap="round" stroke-linejoin="round"><g id="art"></g></g>
+    </svg>
+    <div id="title">{{title}}</div>
+    <div id="l_collar" class="lab">{{label_collar}}</div>
+    <div id="l_placket" class="lab">{{label_placket}}</div>
+    <div id="l_hem" class="lab">{{label_hem}}</div>
+  </div>
+</div>
+<script>
+  const D = Math.max(1, Number("{{duration}}") || 5);
+  const BG = "{{bg}}".trim(), FG = "{{fg}}", EC = "{{edge_color}}";
+  const OPAQUE = !!BG && !["transparent", "none", "clear"].includes(BG.toLowerCase());
+  const EDGE = "{{edge}}" === "on" || ("{{edge}}" !== "none" && "{{edge}}" !== "off" && !OPAQUE);
+  const Y = Number("{{y}}") || 980, Z = Math.max(1, Number("{{zoom}}") || 1.9), S0 = 0.9;
+  const LS = Number("{{label_size}}") || 64, TS = Number("{{title_size}}") || 76, TY = Number("{{title_y}}") || 300;
+  const ITAL = String("{{italic}}") !== "0";
+  // timing: keep the beats in order and squeeze them to fit a short duration (labels land >= 0.5 s before the end)
+  let T = { cut: +"{{t_cut}}", fall: +"{{t_fall}}", slide: +"{{t_slide}}", stitch: +"{{t_stitch}}", labels: +"{{t_labels}}" };
+  T.fall = Math.max(T.fall, T.cut + 0.35); T.slide = Math.max(T.slide, T.fall + 0.1);
+  T.stitch = Math.max(T.stitch, T.slide + 0.8); T.labels = Math.max(T.labels, T.stitch + 0.3);
+  const LAST = T.labels + 0.95;
+  if (LAST > D - 0.3) { const f = Math.max(0.3, (D - 0.3) / LAST); for (const k in T) T[k] *= f; }
+  const SP = Math.min(1, (D - 0.3) / LAST);                 // speed factor for every tween length
+
+  const SCRIM = OPAQUE ? 0 : Math.min(1, Math.max(0, Number("{{scrim}}") || 0));   // flat even dim of the footage (no soft edge)
+  if (!SCRIM) document.getElementById("scrim").remove();
+  if (OPAQUE) { document.body.style.background = BG; document.getElementById("root").style.background = BG; }
+  if (EDGE) document.getElementById("root").classList.add("edge");
+  else document.getElementById("under").remove();
+
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (id) => document.getElementById(id);
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+  const defs = $("defs"), art = $("art");
+
+  // ---- background (opaque only): navy with the woven-label twill, faint sheen + edge falloff
+  if (OPAQUE) {
+    const W = Math.max(0, Number("{{weave}}")), g = $("bgG");
+    const p = el("pattern", { id: "weave", width: 6, height: 3, patternUnits: "userSpaceOnUse" }, defs);
+    el("rect", { x: 0, y: 0, width: 3, height: 1, fill: "#fff", "fill-opacity": 0.03 * W }, p);
+    el("rect", { x: 3, y: 1, width: 3, height: 1, fill: "#fff", "fill-opacity": 0.03 * W }, p);
+    el("rect", { x: 0, y: 2, width: 6, height: 1, fill: "#000", "fill-opacity": 0.075 * W }, p);
+    el("rect", { x: 1, y: 0, width: 1, height: 3, fill: "#fff", "fill-opacity": 0.014 * W }, p);
+    const s = el("radialGradient", { id: "sheen", cx: "50%", cy: "46%", r: "60%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#fff", "stop-opacity": 0.04 * Math.min(1, W) }, s);
+    el("stop", { offset: "100%", "stop-color": "#fff", "stop-opacity": 0 }, s);
+    const v = el("radialGradient", { id: "vig", cx: "50%", cy: "48%", r: "75%" }, defs);
+    el("stop", { offset: "55%", "stop-color": "#000", "stop-opacity": 0 }, v);
+    el("stop", { offset: "100%", "stop-color": "#000", "stop-opacity": 0.14 * Math.min(1, W) }, v);
+    for (const f of [BG, "url(#sheen)", "url(#vig)", "url(#weave)"]) el("rect", { x: 0, y: 0, width: 1080, height: 1920, fill: f }, g);
+  }
+
+  // ---- geometry (local units; both garments share the neck centre as origin, so the pieces fit exactly)
+  const POLO_BODY = "M -44 0 L -128 22 L -205 112 L -180 140 L -134 118 L -136 396 Q 0 404 136 396 L 134 118 L 180 140 L 205 112 L 128 22 L 44 0";
+  const POLO_DET = ["M -196 123 L -173 134", "M 196 123 L 173 134", "M -136 372 L -128 372", "M 136 372 L 128 372",
+                    "M -128 22 Q -122 74 -134 118", "M 128 22 Q 122 74 134 118"];
+  const COLLAR = "M -44 -8 Q 0 -18 44 -8 L 46 16 L 16 60 L 0 40 L -16 60 L -46 16 Z";
+  const COLLAR_IN = "M -40 -2 Q 0 -10 40 -2";
+  const PLACKET = "M -11 40 L -11 108 L 11 108 L 11 40";
+  const BUTTONS = [[0, 62], [0, 88]];
+  const CUT = "M -54 -18 Q 0 -30 54 -18 L 57 18 L 22 70 L 20 118 L -20 118 L -22 70 L -57 18 Z";
+  const QZ_BODY = "M -66 10 L -140 30 L -232 330 L -206 344 L -150 132 L -146 446 Q 0 452 146 446 L 150 132 L 206 344 L 232 330 L 140 30 L 66 10";
+  const QZ_COLLAR = "M -66 18 L -60 -20 Q 0 -34 60 -20 L 66 18 L 36 34 M -66 18 L -36 34";
+  const QZ_DET = ["M -48 -6 Q 0 -16 48 -6", "M -36 34 L 0 150 L 36 34", "M -3 150 L -3 166 L 3 166 L 3 150",
+                  "M -146 414 Q 0 420 146 414", "M -226 310 L -200 323", "M 226 310 L 200 323",
+                  "M -140 30 Q -130 88 -150 132", "M 140 30 Q 130 88 150 132"];
+  const STITCH = "M 0 141 L -30 40 L -45 4 Q 0 -6 45 4 L 30 40 Z";
+  const QZ_TOP = -34, QZ_HEM = 449;
+
+  function grp(parent, id) { const g = el("g", { id }, parent); return g; }
+  function stroke(parent, d, extra) { return el("path", Object.assign({ d, class: "k" }, extra || {}), parent); }
+  // a dashed line revealed by a solid stroke in a mask (a dash pattern can't also be drawn on with dashoffset)
+  let maskN = 0;
+  function dashed(parent, d, dash) {
+    const id = "m" + (maskN++);
+    const m = el("mask", { id, maskUnits: "userSpaceOnUse", x: -400, y: -400, width: 800, height: 1000 }, defs);
+    const mp = el("path", { d, fill: "none", stroke: "#fff", "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" }, m);
+    const p = stroke(parent, d, { "stroke-dasharray": dash, mask: `url(#${id})` });
+    return { p, mp };
+  }
+
+  const qz = grp(art, "qz"), body = grp(art, "body"), pieces = grp(art, "pieces"), lead = grp(art, "leads");
+  lead.style.setProperty("--k", 1.25);
+  const qzPaths = [stroke(qz, QZ_BODY), stroke(qz, QZ_COLLAR), ...QZ_DET.map(d => stroke(qz, d))];
+  const stitch = dashed(qz, STITCH, "5 4.5");
+  const bodyPaths = [stroke(body, POLO_BODY), ...POLO_DET.map(d => stroke(body, d))];
+  const piecePaths = [stroke(pieces, COLLAR), stroke(pieces, COLLAR_IN), stroke(pieces, PLACKET),
+                      ...BUTTONS.map(([x, y]) => el("circle", { cx: x, cy: y, r: 4, class: "k" }, pieces))];
+  const cut = dashed(pieces, CUT, "7 6");
+
+  // ---- layout: start = polo left / quarter-zip right at S0; end = quarter-zip centred at Z with labels round it
+  const N0 = Y - ((QZ_TOP + QZ_HEM) / 2) * S0;
+  const P0 = { x: 290, y: N0, s: S0 }, Q0 = { x: 790, y: N0, s: S0 };
+  const TOPX = 130, BOTX = 110;                                         // leader rise above the collar / drop below the hem
+  const top1 = QZ_TOP * Z - TOPX - LS * 1.15, bot1 = QZ_HEM * Z + BOTX + 16 + LS * 1.15;
+  const Q1 = { x: 540, y: Y - (top1 + bot1) / 2, s: Z };
+  if ($("title").textContent.trim()) Q1.y = Math.max(Q1.y, TY + TS * 0.65 + 50 - top1);   // keep the labels under the title
+  function g2(q, x, y) { return { x: q.x + x * q.s, y: q.y + y * q.s }; }
+
+  // labels: anchor ring on the part, leader up/down at an angle to an elbow, then a run outward; serif label on the run
+  const LBL = [
+    { id: "l_collar",  a: [-31, 26],  dir: -1, up: true,  slope: 0.9 },
+    { id: "l_placket", a: [11, 75],    dir: 1,  up: true,  slope: 0.42 },
+    { id: "l_hem",     a: [-96, 431], dir: 1,  up: false, slope: -0.9, below: true },   // leader down-left, run + label inward under the hem
+  ];
+  const lp = []; let titleOn = false; const RR = OPAQUE ? 6 : 9;
+  function layout() {
+    for (const L of LBL) { const e = $(L.id); e.style.fontSize = LS + "px"; e.style.fontStyle = ITAL ? "italic" : "normal"; e.style.transform = ""; }
+    const A0 = g2(Q1, 0, QZ_TOP), H0 = g2(Q1, 0, QZ_HEM);
+    lead.innerHTML = ""; lp.length = 0;
+    for (const L of LBL) {
+      const e = $(L.id), A = g2(Q1, L.a[0], L.a[1]);
+      const ey = L.up ? A0.y - TOPX : H0.y + BOTX;
+      const ex = A.x + L.dir * Math.abs(A.y - ey) * L.slope;
+      const room = L.dir < 0 ? ex - 50 : 1030 - ex;                     // run + label must stay inside the 40-50 px margin
+      let w = e.getBoundingClientRect().width;
+      if (w > room - 10) { e.style.fontSize = (LS * (room - 10) / w) + "px"; w = e.getBoundingClientRect().width; }
+      const run = Math.max(w + 10, 90), fx = ex + L.dir * run;
+      const h = e.getBoundingClientRect().height;
+      e.style.left = (L.dir < 0 ? fx : ex + 10) + "px";
+      e.style.top = (L.below ? ey + 14 : ey - h - 12) + "px";
+      const d = `M ${A.x} ${A.y} L ${ex} ${ey} L ${fx} ${ey}`;
+      const path = el("path", { d, class: "k" }, lead);
+      const len = path.getTotalLength();
+      path.setAttribute("stroke-dasharray", `${len} ${len + 2}`);
+      const ring = el("circle", { cx: A.x, cy: A.y, r: RR, fill: OPAQUE ? FG : EC, class: "k" }, lead);   // opaque: a solid ivory dot (a hollow ring reads as a button)
+      lp.push({ e, path, len, ring, A });
+    }
+    const t = $("title");
+    titleOn = t.textContent.trim().length > 0;
+    if (!titleOn) { t.style.display = "none"; }
+    else {
+      t.style.fontSize = TS + "px"; t.style.transform = "";
+      const w = t.scrollWidth; if (w > 960) t.style.fontSize = (TS * 960 / w) + "px";
+      t.style.top = (TY - t.getBoundingClientRect().height / 2) + "px";
+    }
+  }
+
+  // draw-on helpers: solid paths by dashoffset (lengths measured in local units, so the group scale doesn't matter)
+  function prepDraw(list) { return list.map(p => { const L = p.getTotalLength(); p.setAttribute("stroke-dasharray", `${L} ${L + 2}`); return { p, L }; }); }
+  const drawQZ = prepDraw(qzPaths), drawBody = prepDraw(bodyPaths), drawPieces = prepDraw(piecePaths);
+  const cutLen = cut.mp.getTotalLength(), stLen = stitch.mp.getTotalLength();
+  cut.mp.setAttribute("stroke-dasharray", `${cutLen} ${cutLen + 2}`); stitch.mp.setAttribute("stroke-dasharray", `${stLen} ${stLen + 2}`);
+
+  const E = { io: gsap.parseEase("power2.inOut"), o: gsap.parseEase("power3.out"), in: gsap.parseEase("power2.in"),
+              s: gsap.parseEase("sine.inOut"), cam: gsap.parseEase("power3.inOut") };
+  function seg(t, a, d, ez) { return (ez || E.io)(Math.min(1, Math.max(0, (t - a) / Math.max(0.001, d)))); }
+  function lerp(a, b, v) { return a + (b - a) * v; }
+  function setT(g, x, y, s, extra) { g.setAttribute("transform", `translate(${x} ${y}) scale(${s})${extra || ""}`); g.style.setProperty("--k", s); }
+  function drawList(list, t, a, d, stag) {
+    list.forEach((o, i) => { const v = seg(t, a + i * stag, d, E.s); o.p.setAttribute("stroke-dashoffset", String(o.L * (1 - v))); });
+  }
+
+  function render(t) {
+    // 1) draw on: polo first, the quarter-zip a beat later
+    drawList(drawBody, t, 0.05 * SP, 0.6 * SP, 0.03 * SP);
+    drawList(drawPieces, t, 0.25 * SP, 0.5 * SP, 0.04 * SP);
+    drawList(drawQZ, t, 0.2 * SP, 0.6 * SP, 0.035 * SP);
+    // 2) cut lines round collar + placket
+    const vc = seg(t, T.cut, 0.55 * SP, E.s);
+    cut.mp.setAttribute("stroke-dashoffset", String(cutLen * (1 - vc)));
+    cut.p.style.opacity = vc > 0 ? String(1 - seg(t, T.slide, 0.35 * SP, E.io)) : "0";
+    // 3) the polo body falls away; the view pushes in on the quarter-zip
+    const vf = seg(t, T.fall, 0.7 * SP, E.in);
+    setT(body, P0.x, P0.y + 170 * vf, S0, ` rotate(${3 * vf})`);
+    body.setAttribute("opacity", String(1 - seg(t, T.fall + 0.1 * SP, 0.55 * SP, E.io)));
+    const vq = seg(t, T.fall + 0.15 * SP, 0.95 * SP, E.cam);
+    setT(qz, lerp(Q0.x, Q1.x, vq), lerp(Q0.y, Q1.y, vq), lerp(Q0.s, Q1.s, vq));
+    // 4) the pieces glide into its neck (arrive just after the push settles)
+    const vs = seg(t, T.slide, 0.9 * SP, E.cam);
+    setT(pieces, lerp(P0.x, Q1.x, vs), lerp(P0.y, Q1.y, vs), lerp(P0.s, Q1.s, vs));
+    // 5) stitch sews round them
+    const vt = seg(t, T.stitch, 0.55 * SP, E.s);
+    stitch.mp.setAttribute("stroke-dashoffset", String(stLen * (1 - vt)));
+    stitch.p.style.opacity = vt > 0 ? "1" : "0";
+    // 6) labels: ring, leader draws, serif label rises in
+    lp.forEach((o, i) => {
+      const a = T.labels + i * 0.18 * SP;
+      const vr = seg(t, a, 0.22 * SP, E.o);
+      o.ring.setAttribute("opacity", String(vr));
+      o.ring.setAttribute("r", String(RR * (0.6 + 0.4 * vr)));
+      o.path.setAttribute("stroke-dashoffset", String(o.len * (1 - seg(t, a + 0.05 * SP, 0.4 * SP, E.s))));
+      const vl = seg(t, a + 0.3 * SP, 0.42 * SP, E.o);
+      o.e.style.opacity = String(vl); o.e.style.transform = `translateY(${10 * (1 - vl)}px)`;
+    });
+    if (SCRIM) $("scrim").setAttribute("opacity", String(SCRIM * seg(t, 0, 0.45 * SP, E.s)));
+    if (titleOn) { const v = seg(t, 0.1, 0.6 * SP, E.o); const ti = $("title"); ti.style.opacity = String(v); ti.style.transform = `translateY(${12 * (1 - v)}px)`; }
+  }
+
+  const tl = gsap.timeline({ paused: true });
+  const clk = { t: 0 };
+  function build() {
+    tl.clear(); clk.t = 0;
+    tl.fromTo(clk, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => render(clk.t) }, 0);
+    render(0);
+  }
+  layout(); build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); build(); tl.seek(0); });
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

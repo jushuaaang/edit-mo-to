@@ -1,0 +1,135 @@
+<!--defaults {"style": "label", "brand": "MAISON", "text": "Link below", "x": 540, "y": 1560, "max_w": 760, "navy": "#14213D", "ivory": "#F5F0E6", "font": "Cormorant Garamond", "brand_size": 64, "size": 58, "outro": "none", "duration": 2.033} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,500;0,600;0,700;1,500;1,600&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* End card in the same three flat looks as atelier-label-callout:
+     label     = a larger woven label: navy, fine weave, ivory stitched inner border; wordmark, hairline, serif line
+     editorial = no box: tracked serif wordmark, hairline, italic line straight on the footage (crisp 1px shadow only)
+     hangtag   = solid ivory tag, near-square corners, navy inset hairline, punched hole at the top, navy type
+     Nothing soft outside the design; held to the last frame by default. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #layer { position: absolute; inset: 0; }
+  #card { position: absolute; left: 0; top: 0; }
+  #bg { position: absolute; left: 0; top: 0; overflow: visible; }
+  #stack { position: relative; display: flex; flex-direction: column; align-items: center; font-family: "{{font}}", serif; color: {{ivory}}; }
+  .m { display: block; overflow: visible; }
+  .m > span { display: inline-block; white-space: nowrap; line-height: 1; }
+  #brand { font-weight: 600; letter-spacing: 0.3em; padding-left: 0.3em; }
+  #cta { font-weight: 500; font-style: italic; }
+  #rule { height: 2px; background: currentColor; transform-origin: 50% 50%; opacity: 0.85; }
+  .editorial .m { overflow: hidden; padding: 0.06em 0.16em 0.16em; margin: -0.06em 0 -0.16em; }
+  .editorial #stack { text-shadow: 0 1px 0 rgba(0,0,0,.45); }
+  .editorial #rule { box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .hangtag #stack { color: {{navy}}; }
+  .hangtag #rule { height: 1.5px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="layer" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="card">
+      <svg id="bg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="stack">
+        <div class="m" id="mb"><span id="brand">{{brand}}</span></div>
+        <div id="rule"></div>
+        <div class="m" id="mc"><span id="cta">{{text}}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}"), CXX = Number("{{x}}"), CYY = Number("{{y}}"), MAXW = Number("{{max_w}}") || 760;
+  const STYLE = ["label", "editorial", "hangtag"].includes("{{style}}") ? "{{style}}" : "label";
+  const NAVY = "{{navy}}", IVORY = "{{ivory}}", HELD = "{{outro}}" !== "fade";
+  const layer = document.getElementById("layer"), card = document.getElementById("card"), bg = document.getElementById("bg");
+  const stack = document.getElementById("stack"), brand = document.getElementById("brand"), cta = document.getElementById("cta"), rule = document.getElementById("rule");
+  layer.classList.add(STYLE);
+  const hasBrand = !!"{{brand}}".trim(), TEXT = "{{text}}".trim();
+  if (!hasBrand) { document.getElementById("mb").style.display = "none"; rule.style.display = "none"; }
+  const K = STYLE === "editorial" ? 1.32 : 1;                // no box: the type carries the frame, so it runs larger
+  const BS = Number("{{brand_size}}") * K, TS = Number("{{size}}") * (STYLE === "editorial" ? 1.25 : 1);
+  const PX = STYLE === "editorial" ? 0 : Math.round(Math.max(56, BS * 0.95));
+  const PT = STYLE === "hangtag" ? 84 : STYLE === "label" ? Math.round(BS * 0.66) : 0;
+  const PB = STYLE === "editorial" ? 0 : Math.round(TS * 0.62);
+  function fitW(el, maxW, base) {
+    el.style.fontSize = base + "px";
+    const w = el.getBoundingClientRect().width;
+    if (w > maxW) el.style.fontSize = (base * maxW / w) + "px";
+  }
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || bg).appendChild(e); return e; }
+  function layout() {
+    bg.innerHTML = ""; stack.style.width = "";
+    const avail = Math.min(MAXW, 1000) - 2 * PX;
+    fitW(brand, avail, BS);
+    // the serif line wraps to two balanced lines rather than shrinking below 80% of its size
+    const words = TEXT.split(/\s+/);
+    cta.textContent = TEXT; cta.style.lineHeight = ""; fitW(cta, avail, TS);
+    if (parseFloat(cta.style.fontSize) < TS * 0.8 && words.length > 1) {
+      let best = 1, bd = 1e9;
+      for (let i = 1; i < words.length; i++) {
+        const d = Math.max(words.slice(0, i).join(" ").length, words.slice(i).join(" ").length);
+        if (d < bd) { bd = d; best = i; }
+      }
+      cta.textContent = "";
+      cta.append(words.slice(0, best).join(" "), document.createElement("br"), words.slice(best).join(" "));
+      cta.style.lineHeight = "1.12"; cta.style.textAlign = "center"; fitW(cta, avail, TS);
+    }
+    const bs = parseFloat(brand.style.fontSize), ts = parseFloat(cta.style.fontSize);
+    rule.style.width = Math.round(STYLE === "editorial" ? bs * 1.9 : bs * 1.5) + "px";
+    rule.style.margin = Math.round(bs * 0.36) + "px 0 " + Math.round(ts * 0.34) + "px";
+    stack.style.padding = PT + "px " + PX + "px " + PB + "px";
+    const r = stack.getBoundingClientRect();
+    const W = Math.round(Math.max(STYLE === "editorial" ? 0 : 460, r.width)), H = Math.round(r.height);
+    stack.style.width = W + "px";
+    Object.assign(card.style, { left: Math.round(CXX - W / 2) + "px", top: Math.round(CYY - H / 2) + "px", width: W + "px", height: H + "px" });
+    bg.setAttribute("width", W); bg.setAttribute("height", H);
+    if (STYLE === "label") {
+      const defs = el("defs", {});
+      const p = el("pattern", { id: "weave", width: 4, height: 4, patternUnits: "userSpaceOnUse" }, defs);
+      el("rect", { x: 0, y: 0, width: 4, height: 1, fill: "rgba(255,255,255,0.045)" }, p);
+      el("rect", { x: 0, y: 2, width: 4, height: 1, fill: "rgba(0,0,0,0.10)" }, p);
+      el("rect", { x: 1, y: 0, width: 1, height: 4, fill: "rgba(255,255,255,0.025)" }, p);
+      el("rect", { x: 0, y: 0, width: W, height: H, rx: 4, fill: NAVY });
+      el("rect", { x: 0, y: 0, width: W, height: H, rx: 4, fill: "url(#weave)" });
+      el("rect", { x: 0.5, y: 0.5, width: W - 1, height: H - 1, rx: 3.5, fill: "none", stroke: "rgba(245,240,230,0.22)", "stroke-width": 1 });
+      el("rect", { x: 13, y: 13, width: W - 26, height: H - 26, rx: 2, fill: "none", stroke: IVORY, "stroke-opacity": 0.72, "stroke-width": 1.8, "stroke-dasharray": "8 6" });
+    } else if (STYLE === "hangtag") {
+      const HOLE = 10, HY = 40, hx = W / 2;
+      el("path", { d: `M3 0 H${W - 3} Q${W} 0 ${W} 3 V${H - 3} Q${W} ${H} ${W - 3} ${H} H3 Q0 ${H} 0 ${H - 3} V3 Q0 0 3 0 Z ` +
+        `M${hx - HOLE} ${HY} a${HOLE} ${HOLE} 0 1 0 ${2 * HOLE} 0 a${HOLE} ${HOLE} 0 1 0 ${-2 * HOLE} 0 Z`, fill: IVORY, "fill-rule": "evenodd" });
+      el("rect", { x: 14, y: 14, width: W - 28, height: H - 28, rx: 1.5, fill: "none", stroke: NAVY, "stroke-width": 1.5 });
+      el("circle", { cx: hx, cy: HY, r: HOLE + 5, fill: "none", stroke: NAVY, "stroke-width": 1.5 });
+    }
+  }
+  layout();
+
+  const tl = gsap.timeline({ paused: true });
+  function build() {
+    tl.clear();
+    // one tween per element; the style only changes its values (label: opens from its centre seam outward,
+    // settling a few px; hangtag: rises 16px as it fades in; editorial: no card, its lines rise through masks)
+    const IN = "inset(0% 0% 0% 0%)";
+    const cf = STYLE === "label" ? { clipPath: "inset(0% 50% 0% 50%)", opacity: 1, y: 10 }
+             : STYLE === "hangtag" ? { clipPath: IN, opacity: 0, y: 16 } : { clipPath: IN, opacity: 1, y: 0 };
+    tl.fromTo(card, cf, { clipPath: IN, opacity: 1, y: 0, duration: 0.6, ease: STYLE === "label" ? "power3.inOut" : "power3.out" }, 0);
+    tl.fromTo(stack, { opacity: STYLE === "editorial" ? 1 : 0, y: STYLE === "label" ? 8 : 0 },
+      { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" }, STYLE === "label" ? 0.16 : 0.14);
+    tl.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: STYLE === "editorial" ? 0.5 : 0.45, ease: "power2.inOut" }, STYLE === "label" ? 0.22 : STYLE === "hangtag" ? 0.2 : 0.16);
+    tl.fromTo([brand, cta], { yPercent: STYLE === "editorial" ? 115 : 0 }, { yPercent: 0, duration: 0.6, ease: "power3.out", stagger: 0.1 }, 0);
+    if (!HELD) tl.to(card, { opacity: 0, duration: 0.45, ease: "power2.in" }, Math.max(1.2, D - 0.5));
+    else tl.to({}, { duration: 0.01 }, D - 0.01);
+  }
+  build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tl.seek(1.0); layout(); build(); tl.seek(0); });
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

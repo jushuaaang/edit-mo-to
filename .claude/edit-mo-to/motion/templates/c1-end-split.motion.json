@@ -1,0 +1,10 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#wL", "bySec": {{t_left_word}} },
+    { "kind": "appearsBy", "selector": "#wR", "bySec": {{t_split}} },
+    { "kind": "appearsBy", "selector": "#tl0", "bySec": {{t_end}} },
+    { "kind": "before", "a": "#wL", "b": "#wR" },
+    { "kind": "before", "a": "#wR", "b": "#tl0" },
+    { "kind": "staysInFrame", "selector": "#title" }
+  ]
+}

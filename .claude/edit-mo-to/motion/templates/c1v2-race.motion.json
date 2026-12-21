@@ -1,0 +1,7 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#headT", "bySec": {{by_head}} },
+    { "kind": "appearsBy", "selector": "#gapT", "bySec": {{by_gap}} },
+    { "kind": "before", "a": "#headT", "b": "#gapT" }
+  ]
+}

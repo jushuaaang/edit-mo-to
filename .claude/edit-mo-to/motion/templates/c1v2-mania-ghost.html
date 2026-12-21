@@ -1,0 +1,168 @@
+<!--defaults {"width": "2160", "height": "1080", "font": "Anton", "label_font": "Inter", "ink": "#f4f4f2", "muted": "#b9b9b4", "box_color": "#2f5bff", "motion_blur": "off", "kicker": "TULIP MANIA · HOLLAND, 1637", "kicker_accent": "#e63a2e", "line": "#e63a2e", "ghost": "#76b900", "ghost_label": "NVDA", "label": "TULIPS", "icon": "tulip", "t_label": "1.52", "t_draw_start": "0.25", "t_peak": "1.6", "t_crash_start": "1.8", "t_crash_end": "2.6", "t_ghost": "0.35", "question": "SAME|SHAPE?", "t_question": "2.75", "intro": "wipe", "bg": "#0b0b0c", "texture": "1", "seed": "29", "by_label": "1.62", "by_ghost": "1.3", "by_question": "2.9", "duration": 3.867} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width={{width}}, height={{height}}" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}&family={{label_font}}:wght@600;700;800&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{width}}px; height: {{height}}px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #scene { position: absolute; inset: 0; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; transform-origin: 0 0; color: {{ink}}; }
+  .disp { font-family: "{{font}}", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.04; letter-spacing: 0.012em; white-space: nowrap; }
+  .glow { text-shadow: 0 0 16px rgba(255,255,255,0.42), 0 0 48px rgba(255,255,255,0.16); }
+  .lab { font-family: "{{label_font}}", sans-serif; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+  .line { display: block; width: max-content; }
+  .w { display: inline-block; white-space: nowrap; }
+  .ch { display: inline-block; }
+  .key { color: var(--accent); text-shadow: 0 0 3px rgba(0,0,0,0.45), 0 0 40px color-mix(in srgb, var(--accent) 36%, transparent), 0 0 96px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .key.metal { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 60%, transparent)) drop-shadow(0 0 40px color-mix(in srgb, var(--accent) 30%, transparent)); }
+  .key.metal .ch { background: linear-gradient(180deg, #fff7da 0%, #ffe39a 22%, var(--accent) 44%, #8f5d14 60%, #f6d27a 78%, #b07f26 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .kick { display: flex; align-items: center; gap: 22px; font-size: 42px; color: {{ink}}; }
+  .kick .rule { width: 64px; height: 8px; background: var(--kaccent); flex: none; box-shadow: 0 0 14px color-mix(in srgb, var(--kaccent) 60%, transparent); }
+  .cell.d { display: inline-block; width: var(--dw, 0.56em); text-align: center; }
+  .bgrp { position: relative; display: inline-block; }
+  .bbox { position: absolute; left: -0.03em; right: -0.03em; top: 0.03em; bottom: -0.07em; border: 0.05em solid {{box_color}}; opacity: 0; box-shadow: 0 0 22px color-mix(in srgb, {{box_color}} 55%, transparent); }
+  #src { display: none; }
+
+  #paper { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; will-change: transform; }
+
+  .m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.1em 0.03em 0.06em; margin: -0.1em -0.03em -0.06em; }
+  .mi { display: inline-block; }
+  .hard .glow, .hard .key, .hard .disp, .hard .lab { text-shadow: none !important; filter: none !important; }
+  .hard .rule, .hard .bbox { box-shadow: none !important; }
+  .odo { line-height: 1.1; white-space: nowrap; }
+  .odo .cell { display: inline-block; vertical-align: top; height: 1.1em; }
+  .reel { display: inline-block; overflow: hidden; height: 1.1em; vertical-align: top; width: var(--dw, 0.56em); text-align: center; }
+  .strip { display: block; will-change: transform; }
+  .strip > b { display: block; height: 1.1em; line-height: 1.1em; font-weight: inherit; }
+
+  #cam { position: absolute; inset: 0; }
+  #kick { position: absolute; left: 150px; top: 96px; --kaccent: {{kicker_accent}}; }
+  #chart { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; overflow: visible; }
+  #lbl { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 18px; font-size: 120px; color: {{line}}; --accent: {{line}}; }
+  #lbl-icon { width: 110px; height: 110px; flex: none; }
+  #gl { position: absolute; left: 0; top: 0; font-size: 58px; color: {{ghost}}; letter-spacing: 0.16em; }
+  #q { position: absolute; right: 150px; top: 560px; font-size: 130px; color: {{ink}}; display: flex; flex-direction: column; align-items: flex-end; }
+  #wipe-edge { position: absolute; top: 0; bottom: 0; width: 12px; left: 0; background: {{ink}}; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="{{width}}" data-height="{{height}}" data-motion-blur="{{motion_blur}}" data-motion-blur-events="{{motion_blur}}">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="stage">
+      <div id="paper" data-layout-ignore><svg width="2160" height="1080" viewBox="0 0 2160 1080"><defs>
+  <filter id="crumple" x="0" y="0" width="2160" height="1080" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.0028 0.0042" numOctaves="4" seed="{{seed}}" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="9" diffuseConstant="1" lighting-color="#ffffff" result="lit"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0 0 0 0" result="gg"/>
+    <feComposite in="gg" in2="lit" operator="arithmetic" k1="0" k2="0.12" k3="1" k4="-0.06" result="mix"/>
+    <feColorMatrix in="mix" type="matrix" values="0.15 0 0 0 -0.045  0.15 0 0 0 -0.045  0.155 0 0 0 -0.043  0 0 0 0 1"/>
+  </filter>
+  <radialGradient id="vig" cx="50%" cy="48%" r="72%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.78"/></radialGradient>
+</defs><rect width="2160" height="1080" fill="{{bg}}"/><rect width="2160" height="1080" filter="url(#crumple)" opacity="{{texture}}"/><rect width="2160" height="1080" fill="url(#vig)"/></svg></div>
+      <div id="cam">
+        <svg id="chart" viewBox="0 0 2160 1080" data-layout-ignore>
+          <defs><filter id="lglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g id="grid"></g>
+          <line id="axis" x1="150" y1="930" x2="2010" y2="930" stroke="{{ink}}" stroke-opacity="0.55" stroke-width="3"/>
+          <path id="pline" d="" fill="none" stroke="{{line}}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#lglow)"/>
+          <path id="gline" d="" fill="none" stroke="{{ghost}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="16 12"/>
+          <line id="leader" x1="0" y1="0" x2="0" y2="0" stroke="{{ink}}" stroke-width="3" stroke-opacity="0.8"/>
+          <g id="head"><circle r="24" fill="{{line}}" fill-opacity="0.25"/><circle r="12" fill="{{line}}"/><circle r="5" fill="#ffffff"/></g>
+        </svg>
+        <div id="kick" class="kick lab"><i class="rule" data-layout-ignore></i><span id="ktext">{{kicker}}</span></div>
+        <div id="lbl" class="disp"><span id="lbl-icon" data-layout-ignore></span><span id="lbl-t" class="w key">{{label}}</span></div>
+        <div id="gl" class="lab">{{ghost_label}}</div>
+        <div id="q" class="disp glow"></div>
+      </div>
+      <div id="wipe-edge" data-layout-ignore data-motion-blur="off"></div>
+    </div>
+  </div>
+  <div id="src"><span id="s_q">{{question}}</span></div>
+</div>
+<script>
+  const D = Number("{{duration}}"); const W = Number("{{width}}") || 2160, H = Number("{{height}}") || 1080, S = Math.min(W / 2160, H / 1080); gsap.set("#stage", { scale: S, x: (W - 2160 * S) / 2, y: (H - 1080 * S) / 2 }); const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; }; const list = (v) => String(v).split(",").map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => isFinite(n)); const src = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() : ""; }; const norm = (s) => String(s).toUpperCase().replace(/[^A-Z0-9%$×]/g, ""); const keySet = (k) => new Set(String(k).split(/[\s|]+/).map(norm).filter(Boolean)); function splitChars(el) { const t = el.textContent; el.textContent = ""; const out = []; for (const c of Array.from(t)) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c; el.appendChild(s); out.push(s); } return out; } function buildStack(host, text, keys, extra) { const words = [], lines = []; text.split("|").map(s => s.trim()).filter(Boolean).forEach(lt => { const ln = document.createElement("div"); ln.className = "line disp glow " + (extra || ""); host.appendChild(ln); let hasKey = false; lt.split(/\s+/).filter(Boolean).forEach((w, i) => { if (i > 0) ln.appendChild(document.createTextNode(" ")); const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w; if (keys.has(norm(w))) { sp.classList.add("key"); hasKey = true; } ln.appendChild(sp); splitChars(sp); words.push(sp); }); ln.dataset.key = hasKey ? "1" : ""; lines.push(ln); }); return { words, lines }; } function fitLine(ln, maxW, maxF) { ln.style.fontSize = maxF + "px"; const w = ln.offsetWidth; if (w > maxW) ln.style.fontSize = (maxF * maxW / w) + "px"; } function fitLab(el, maxW, size) { el.style.whiteSpace = ""; el.style.width = ""; el.style.maxWidth = ""; fitLine(el, maxW, size); if (parseFloat(el.style.fontSize) < 40) { el.style.fontSize = "40px"; el.style.whiteSpace = "normal"; el.style.textWrap = "balance"; el.style.maxWidth = maxW + "px"; el.style.width = maxW + "px"; } } function wordTimes(n, given, first, gap) { const out = []; let last = first - gap; for (let i = 0; i < n; i++) { const t = i < given.length ? given[i] : last + gap; out.push(t); last = t; } return out; } function land(tl, w, t, big) { const chs = w.querySelectorAll(".ch"); const n = chs.length; const t0 = Math.max(0, t - 0.05); tl.fromTo(chs, { opacity: 0, y: 30, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power3.out", stagger: Math.min(0.03, 0.16 / Math.max(1, n)) }, t0); if (big) tl.fromTo(w, { scale: 1.16 }, { scale: 1, duration: 0.45, ease: "back.out(1.4)" }, t0); } function typeKicker(tl, el, t) { const chs = el.querySelectorAll(".ch"); const rule = el.querySelector(".rule"); if (rule) tl.fromTo(rule, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.25, ease: "power3.out" }, t); tl.fromTo(chs, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.12, stagger: Math.min(0.022, 0.5 / Math.max(1, chs.length)), ease: "none" }, t + 0.05); } function parseDisp(s) { const m = String(s).match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/); if (!m) return null; return { pre: m[1], num: parseFloat(m[2].replace(/,/g, "")), dec: (m[2].split(".")[1] || "").length, commas: m[2].includes(","), suf: m[3] }; } function fmt(p, v) { let s = Math.max(0, v).toFixed(p.dec); if (p.commas) { const parts = s.split("."); s = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts[1] ? "." + parts[1] : ""); } return p.pre + s + p.suf; } function makeCounter(el, disp, boxText) { const p = parseDisp(disp); if (!p) { el.textContent = disp; return null; } const fin = fmt(p, p.num), N = fin.length; const bi = boxText ? fin.indexOf(boxText) : -1, bl = boxText ? boxText.length : 0; el.innerHTML = ""; const cells = []; let grp = null, bbox = null; for (let i = 0; i < N; i++) { let parent = el; if (bi >= 0 && i >= bi && i < bi + bl) { if (!grp) { grp = document.createElement("span"); grp.className = "bgrp"; el.appendChild(grp); bbox = document.createElement("i"); bbox.className = "bbox"; bbox.setAttribute("data-layout-ignore", ""); grp.appendChild(bbox); } parent = grp; } const c = document.createElement("span"); c.className = "cell"; parent.appendChild(c); cells.push(c); } const state = { v: 0 }; function show(v) { const s = fmt(p, v); const pad = N - s.length; for (let i = 0; i < N; i++) { const ch = i < pad ? "" : (s[i - pad] || ""); const c = cells[i]; if (c.textContent !== ch) c.textContent = ch; c.className = /\d/.test(ch) ? "cell d" : "cell"; c.style.display = ch === "" ? "none" : ""; } } show(p.num); return { p, state, show, bbox }; } function countTo(tl, ctr, fromV, t0, t1) { if (!ctr) return; ctr.state.v = fromV; ctr.show(fromV); tl.fromTo(ctr.state, { v: fromV }, { v: ctr.p.num, duration: Math.max(0.05, t1 - t0), ease: "power2.out", onUpdate: () => ctr.show(ctr.state.v) }, t0); } function snapBox(tl, ctr, t) { if (!ctr || !ctr.bbox || !(t >= 0)) return; tl.fromTo(ctr.bbox, { opacity: 0, scale: 1.45 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(1.5)" }, t); } function digitWidth(sample) { const probe = document.createElement("span"); probe.className = "disp"; probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px;"; document.body.appendChild(probe); let mx = 0; for (const d of "0123456789") { probe.textContent = d; mx = Math.max(mx, probe.getBoundingClientRect().width); } probe.remove(); document.documentElement.style.setProperty("--dw", (mx / 100).toFixed(3) + "em"); } const ICONS = {"chip": {"line": ["M50 40 H150 Q160 40 160 50 V150 Q160 160 150 160 H50 Q40 160 40 150 V50 Q40 40 50 40 Z", "M68 25 V40 M90 25 V40 M112 25 V40 M134 25 V40 M68 160 V175 M90 160 V175 M112 160 V175 M134 160 V175", "M25 68 H40 M25 90 H40 M25 112 H40 M25 134 H40 M160 68 H175 M160 90 H175 M160 112 H175 M160 134 H175"], "accent": ["M72 72 H128 V128 H72 Z", "M86 86 H114 V114 H86 Z"]}, "globe": {"line": ["M100 25 A75 75 0 1 1 99.9 25 Z", "M100 25 C60 55 60 145 100 175 C140 145 140 55 100 25", "M25 100 H175", "M37 62 H163 M37 138 H163"], "accent": ["M100 25 V175"]}, "tulip": {"line": ["M100 112 V178", "M100 160 C78 150 66 132 64 112 C84 116 96 132 100 150", "M100 150 C112 134 126 126 140 124 C136 144 120 156 100 160"], "accent": ["M100 112 C76 112 62 92 64 58 L80 72 L100 44 L120 72 L136 58 C138 92 124 112 100 112 Z"]}, "bubble": {"line": ["M62 76 C68 62 80 54 94 51"], "accent": ["M100 30 A70 70 0 1 1 99.9 30 Z"]}, "up": {"line": [], "accent": ["M100 30 L170 150 H30 Z"]}, "down": {"line": [], "accent": ["M100 170 L170 50 H30 Z"]}, "warn": {"line": ["M100 28 L178 166 H22 Z"], "accent": ["M100 74 V118", "M100 136 V142"]}}; function makeIcon(holder, name, color, fill, sw) { const ic = ICONS[name]; if (!ic) { holder.style.display = "none"; return []; } const ns = "http://www.w3.org/2000/svg"; const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 200 200"); svg.setAttribute("width", "100%"); svg.setAttribute("height", "100%"); svg.style.overflow = "visible"; const paths = []; ic.line.forEach(d => { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "{{ink}}"); p.setAttribute("stroke-width", sw); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); p.setAttribute("pathLength", "1"); p.setAttribute("stroke-dasharray", "1 1"); svg.appendChild(p); paths.push(p); }); ic.accent.forEach(d => { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); p.setAttribute("fill", fill ? color : "none"); p.setAttribute("fill-opacity", "0"); p.setAttribute("stroke", color); p.setAttribute("stroke-width", sw); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); p.setAttribute("pathLength", "1"); p.setAttribute("stroke-dasharray", "1 1"); p.dataset.fill = fill ? "1" : ""; svg.appendChild(p); paths.push(p); }); holder.appendChild(svg); return paths; } function drawIcon(tl, paths, t, dur) { if (!paths.length) return; tl.fromTo(paths, { attr: { "stroke-dashoffset": 1 } }, { attr: { "stroke-dashoffset": 0 }, duration: dur, ease: "power2.inOut", stagger: dur * 0.12 }, t); const fills = paths.filter(p => p.dataset.fill === "1"); if (fills.length) tl.fromTo(fills, { attr: { "fill-opacity": 0 } }, { attr: { "fill-opacity": 1 }, duration: 0.25, ease: "power2.out" }, t + dur + dur * 0.12 * paths.length + 0.02); } function EZ(n) { return gsap.parseEase(n); } function cl(x) { return Math.max(0, Math.min(1, x)); } function seg(t, a, b) { return b > a ? cl((t - a) / (b - a)) : (t >= b ? 1 : 0); } function lerp(a, b, k) { return a + (b - a) * k; } function maskStack(host, text, keys, cls) { const words = [], lines = []; text.split("|").map(s => s.trim()).filter(Boolean).forEach(lt => { const ln = document.createElement("div"); ln.className = "line disp " + (cls || ""); host.appendChild(ln); let hasKey = false; lt.split(/\s+/).filter(Boolean).forEach((w, i) => { if (i > 0) ln.appendChild(document.createTextNode(" ")); const sp = document.createElement("span"); sp.className = "w m"; const inner = document.createElement("span"); inner.className = "mi"; inner.textContent = w; sp.appendChild(inner); if (keys.has(norm(w))) { sp.classList.add("key"); hasKey = true; } ln.appendChild(sp); words.push(sp); }); ln.dataset.key = hasKey ? "1" : ""; lines.push(ln); }); return { words, lines }; } function slideUp(tl, w, t, dur) { const mi = w.querySelector(".mi") || w; const t0 = Math.max(0, t - 0.08); gsap.set(mi, { autoAlpha: 0 }); tl.set(mi, { autoAlpha: 1 }, t0); tl.fromTo(mi, { yPercent: 112 }, { yPercent: 0, duration: dur || 0.42, ease: "expo.out", immediateRender: true }, t0); } function wipeIn(tl, el, t, dur) { gsap.set(el, { autoAlpha: 0 }); tl.set(el, { autoAlpha: 1 }, t); tl.fromTo(el, { clipPath: "inset(-20% 100% -20% 0%)" }, { clipPath: "inset(-20% 0% -20% 0%)", duration: dur || 0.4, ease: "power3.out", immediateRender: true }, t); } function makeOdo(el, disp, boxText) { const p = parseDisp(disp); if (!p) { el.textContent = disp; return null; } const fin = fmt(p, p.num); const chars = Array.from(fin); const bi = boxText ? fin.indexOf(boxText) : -1, bl = boxText ? Array.from(boxText).length : 0; el.innerHTML = ""; el.classList.add("odo"); let grp = null, bbox = null; const cells = []; let place = chars.filter(c => c >= "0" && c <= "9").length; chars.forEach((c, i) => { let parent = el; if (bi >= 0 && i >= bi && i < bi + bl) { if (!grp) { grp = document.createElement("span"); grp.className = "bgrp"; el.appendChild(grp); bbox = document.createElement("i"); bbox.className = "bbox"; bbox.id = (el.id || "odo") + "-box"; bbox.setAttribute("data-layout-ignore", ""); grp.appendChild(bbox); } parent = grp; } if (c >= "0" && c <= "9") { place--; const cell = document.createElement("span"); cell.className = "reel"; cell.setAttribute("data-layout-ignore", ""); const strip = document.createElement("span"); strip.className = "strip"; for (let d = 0; d <= 10; d++) { const b = document.createElement("b"); b.textContent = String(d % 10); strip.appendChild(b); } cell.appendChild(strip); parent.appendChild(cell); cells.push({ kind: "d", el: cell, strip, place }); } else { const s = document.createElement("span"); s.className = "cell"; s.textContent = c; parent.appendChild(s); cells.push({ kind: "s", el: s, ch: c }); } }); const scale = Math.pow(10, p.dec); const state = { v: p.num }; function show(v) { const V = Math.max(0, v) * scale; let top = p.dec; while (Math.pow(10, top + 1) <= V + 1e-6) top++; cells.forEach(c => { if (c.kind !== "d") return; c.el.style.display = c.place <= top ? "" : "none"; const q = V / Math.pow(10, c.place); let off; if (c.place === 0) off = q % 10; else { const base = Math.floor(q + 1e-9) % 10; const lower = (V % Math.pow(10, c.place)) / Math.pow(10, c.place); off = base + Math.max(0, (lower - 0.9) / 0.1); } c.strip.style.transform = "translateY(" + (-off * 1.1).toFixed(4) + "em)"; }); let seen = false; cells.forEach(c => { if (c.kind === "d") { if (c.el.style.display !== "none") seen = true; } else if (c.ch === "," || c.ch === ".") c.el.style.display = seen ? "" : "none"; }); } show(p.num); return { p, state, show, bbox }; } function snapBoxHard(tl, bbox, t) { if (!bbox || !(t >= 0)) return; gsap.set(bbox, { autoAlpha: 0 }); tl.set(bbox, { autoAlpha: 1 }, t); tl.fromTo(bbox, { scale: 1.35 }, { scale: 1, duration: 0.22, ease: "expo.out", immediateRender: true }, t); } function riseShape(seedV, N) { let seed = (Number(seedV) || 11) >>> 0; const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const out = []; for (let i = 0; i <= N; i++) { const x = i / N; let y = 0.05 + 0.12 * x + 0.8 * (Math.exp(4.4 * x) - 1) / (Math.exp(4.4) - 1); y += (rnd() - 0.5) * 0.05 * (0.35 + y); if (i === N) y = 0.96; if (i === 0) y = 0.04; out.push([x, Math.max(0.015, Math.min(0.98, y))]); } return out; } function poly(pts) { const acc = [0]; for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const L = acc[acc.length - 1]; function at(f) { const d = cl(f) * L; let i = 1; while (i < acc.length - 1 && acc[i] < d) i++; const k = (d - acc[i - 1]) / Math.max(1e-9, acc[i] - acc[i - 1]); return [lerp(pts[i - 1][0], pts[i][0], k), lerp(pts[i - 1][1], pts[i][1], k), i]; } const d = "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L"); return { L, at, d, acc }; }
+
+  const X0 = 150, X1 = 2010, Y0 = 330, Y1 = 930; const NS = "http://www.w3.org/2000/svg";
+  let seed = (Number("{{seed}}") || 29) >>> 0;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const N = 120, PK = 0.6, R0 = 0.3, C1 = 0.78; const pts = []; let peakI = 0;
+  for (let i = 0; i <= N; i++) {
+    const x = i / N; let y;
+    if (x < R0) y = 0.07 + (rnd() - 0.5) * 0.02;
+    else if (x <= PK) y = 0.07 + 0.88 * Math.pow((x - R0) / (PK - R0), 2.4) + (rnd() - 0.5) * 0.02 * ((x - R0) / (PK - R0));
+    else if (x <= C1) y = 0.95 - 0.91 * Math.pow((x - PK) / (C1 - PK), 0.65) + (rnd() - 0.5) * 0.03;
+    else y = 0.04 + (rnd() - 0.5) * 0.012;
+    if (Math.abs(x - PK) < 0.5 / N) { y = 0.96; peakI = i; }
+    y = Math.max(0.015, Math.min(0.98, y)); pts.push([X0 + x * (X1 - X0), Y1 - y * (Y1 - Y0)]);
+  }
+  const TP = poly(pts); const pline = document.getElementById("pline"); pline.setAttribute("d", TP.d);
+  pline.style.strokeDasharray = TP.L + " " + (TP.L + 10);
+  const fPk = TP.acc[peakI] / TP.L;
+  // ghost: the NVDA climb (same shape as the 5-year chart) laid over the tulip rise, ending at the peak
+  const gs = riseShape("11", 80); const gx0 = X0 + (R0 - 0.1) * (X1 - X0), gx1 = pts[peakI][0];
+  const gp = gs.map(([x, y]) => [gx0 + x * (gx1 - gx0), Y1 - (0.07 + (y - gs[0][1]) / (0.96 - gs[0][1]) * 0.89) * (Y1 - Y0)]);
+  const GP = poly(gp); const gline = document.getElementById("gline"); gline.setAttribute("d", GP.d);
+  const grid = document.getElementById("grid");
+  for (let k = 1; k <= 4; k++) { const y = Y1 - k * (Y1 - Y0) / 4; const l = document.createElementNS(NS, "line"); l.setAttribute("x1", X0); l.setAttribute("x2", X1); l.setAttribute("y1", y); l.setAttribute("y2", y); l.setAttribute("stroke", "{{ink}}"); l.setAttribute("stroke-opacity", "0.1"); l.setAttribute("stroke-width", "2"); l.setAttribute("stroke-dasharray", "10 14"); grid.appendChild(l); }
+  const kick = document.getElementById("kick"), ktext = document.getElementById("ktext");
+  const hasKick = ktext.textContent.trim() !== ""; if (!hasKick) kick.style.display = "none"; else splitChars(ktext);
+  const lbl = document.getElementById("lbl"), lblT = document.getElementById("lbl-t"); const hasLbl = lblT.textContent.trim() !== "";
+  const iconPaths = hasLbl ? makeIcon(document.getElementById("lbl-icon"), "{{icon}}", "{{line}}", true, 9) : [];
+  if (!hasLbl) lbl.style.display = "none"; else splitChars(lblT);
+  const gl = document.getElementById("gl"); const hasGL = gl.textContent.trim() !== ""; if (!hasGL) gl.style.display = "none";
+  const qs = buildStack(document.getElementById("q"), src("s_q"), keySet(""));
+  const pk = pts[peakI];
+  function fitAll() {
+    qs.lines.forEach(ln => fitLine(ln, 440, 130));
+    if (hasLbl) { const w = lbl.offsetWidth, h = lbl.offsetHeight; let lx = Math.min(X1 - w, pk[0] + 60), ly = Math.max(150, pk[1] - h / 2 + 20); lbl.style.left = lx + "px"; lbl.style.top = ly + "px"; }
+    if (hasGL) { const a = GP.at(0.72); gl.style.left = (a[0] - gl.offsetWidth - 40) + "px"; gl.style.top = (a[1] - 30) + "px"; }
+    document.getElementById("leader").style.display = "none";
+  }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  const td0 = num("{{t_draw_start}}", 0.25), tpk = num("{{t_peak}}", 1.6), tc0 = num("{{t_crash_start}}", 1.8), tc1 = num("{{t_crash_end}}", 2.6);
+  const tg0 = num("{{t_ghost}}", 0.35);
+  const eUp = EZ("power2.in"), eDn = EZ("power3.in"), eG = EZ("power2.in");
+  const head = document.getElementById("head");
+  function render(t) {
+    const f = t < tc0 ? fPk * eUp(seg(t, td0, tpk)) : lerp(fPk, 1, eDn(seg(t, tc0, tc1)));
+    pline.style.strokeDashoffset = (TP.L * (1 - f)).toFixed(2);
+    const H = TP.at(f); head.setAttribute("transform", "translate(" + H[0].toFixed(1) + " " + H[1].toFixed(1) + ")"); head.style.opacity = f > 0.002 ? "1" : "0";
+    const g = eG(seg(t, tg0, tpk - 0.05)); const gEnd = GP.at(g);
+    gline.setAttribute("d", g > 0.001 ? "M" + gp.slice(0, gEnd[2]).map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + " L" + gEnd[0].toFixed(1) + " " + gEnd[1].toFixed(1) : "M0 0");
+  }
+  const tl = gsap.timeline({ paused: true });
+  const clock = { t: 0 };
+  tl.fromTo(clock, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => render(clock.t), immediateRender: true }, 0);
+  render(0);
+  if ("{{intro}}" === "wipe") {
+    tl.fromTo("#stage", { clipPath: "inset(0px 0px 0px 2160px)" }, { clipPath: "inset(0px 0px 0px 0px)", duration: 0.3, ease: "power3.inOut" }, 0);
+    tl.fromTo("#wipe-edge", { x: 2160, opacity: 1 }, { x: 0, opacity: 1, duration: 0.3, ease: "power3.inOut" }, 0);
+    tl.set("#wipe-edge", { opacity: 0 }, 0.3);
+  } else {
+    tl.fromTo("#cam", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0);
+  }
+  tl.fromTo("#grid line", { attr: { "stroke-opacity": 0 } }, { attr: { "stroke-opacity": 0.1 }, duration: 0.4, stagger: 0.05 }, 0.1);
+  if (hasKick) typeKicker(tl, kick, 0.3);
+  if (hasGL) tl.fromTo(gl, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 1.0);
+  if (hasLbl) {
+    const tlb = num("{{t_label}}", 1.52);
+    land(tl, lblT, tlb, true);
+    drawIcon(tl, iconPaths, tlb - 0.1, 0.45);
+  }
+  tl.fromTo("#cam", { y: 0 }, { y: 10, duration: 0.05, yoyo: true, repeat: 5, ease: "none", immediateRender: false }, tc0 + (tc1 - tc0) * 0.55);
+  const tq = num("{{t_question}}", 2.75);
+  qs.words.forEach((w, i) => land(tl, w, tq + i * 0.1, i === qs.words.length - 1));
+  gsap.set("#q", { autoAlpha: 0 }); tl.set("#q", { autoAlpha: 1 }, tq - 0.06);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

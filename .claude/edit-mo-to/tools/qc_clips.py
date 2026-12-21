@@ -236,9 +236,15 @@ def background_blur(frame: Path) -> float:
 
 
 def grab(video: Path, t: float, out: Path) -> Path:
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1",
-                    "-vf", f"scale={OCR_W}:-2", "-q:v", "3", str(out)], check=True)
-    return out
+    # the container can run longer than the video track (audio tail), so a time near the end may hold no
+    # frame: step back a frame at a time (up to ~0.25 s) before giving up
+    for k in range(7):
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, t - k * 0.042):.3f}", "-i", str(video),
+                            "-frames:v", "1", "-vf", f"scale={OCR_W}:-2", "-q:v", "3", str(out)],
+                           capture_output=True)
+        if r.returncode == 0 and out.exists() and out.stat().st_size > 0:
+            return out
+    raise subprocess.CalledProcessError(r.returncode, r.args, r.stdout, r.stderr)
 
 
 def strip(frames: list[tuple[float, Path]], out: Path, thumb_w: int = THUMB_W) -> Path:

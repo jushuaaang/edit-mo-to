@@ -1,0 +1,263 @@
+<!--defaults {"width": "2160", "height": "1080", "font": "Anton", "label_font": "Inter", "ink": "#f4f4f2", "muted": "#b9b9b4", "box_color": "#2f5bff", "kicker": "NVIDIA QUARTERLY NET INCOME", "t_kicker": "0.1", "kicker_accent": "#76b900", "labels": "JUL 2020|JUL 2025", "values": "622|26422", "displays": "$622M|$26.4B", "grow_start": "1.0,2.2", "grow_end": "1.6,3.2", "value_at": "1.6,3.1", "bar_colors": "#d9d9d4|#76b900", "min_h": "6", "max_h": "560", "bars_x0": "200", "bars_x1": "1180", "bar_w": "250", "stamp": "+111%|A YEAR", "stamp_box": "111%", "stamp_sub": "COMPOUND ANNUAL GROWTH RATE", "stamp_color": "#76b900", "title": "", "title_times": "", "title_key": "", "title_accent": "#76b900", "t_title_out": "2.5", "t_stamp": "3.8", "t_box": "4.5", "bg": "#0b0b0c", "texture": "1", "seed": "5", "intro": "fade", "exit": "0", "duration": 8} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width={{width}}, height={{height}}" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}&family={{label_font}}:wght@600;700;800&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{width}}px; height: {{height}}px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #scene { position: absolute; inset: 0; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; transform-origin: 0 0; color: {{ink}}; }
+  .disp { font-family: "{{font}}", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.04; letter-spacing: 0.012em; white-space: nowrap; }
+  .glow { text-shadow: 0 0 16px rgba(255,255,255,0.42), 0 0 48px rgba(255,255,255,0.16); }
+  .lab { font-family: "{{label_font}}", sans-serif; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+  .line { display: block; width: max-content; }
+  .w { display: inline-block; white-space: nowrap; }
+  .ch { display: inline-block; }
+  .key { color: var(--accent); text-shadow: 0 0 3px rgba(0,0,0,0.45), 0 0 40px color-mix(in srgb, var(--accent) 36%, transparent), 0 0 96px color-mix(in srgb, var(--accent) 20%, transparent); }
+  .key.metal { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 60%, transparent)) drop-shadow(0 0 40px color-mix(in srgb, var(--accent) 30%, transparent)); }
+  .key.metal .ch { background: linear-gradient(180deg, #fff7da 0%, #ffe39a 22%, var(--accent) 44%, #8f5d14 60%, #f6d27a 78%, #b07f26 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .kick { display: flex; align-items: center; gap: 22px; font-size: 42px; color: {{ink}}; }
+  .kick .rule { width: 64px; height: 8px; background: var(--kaccent); flex: none; box-shadow: 0 0 14px color-mix(in srgb, var(--kaccent) 60%, transparent); }
+  .cell.d { display: inline-block; width: var(--dw, 0.56em); text-align: center; }
+  .bgrp { position: relative; display: inline-block; }
+  .bbox { position: absolute; left: -0.03em; right: -0.03em; top: 0.03em; bottom: -0.07em; border: 0.05em solid {{box_color}}; opacity: 0; box-shadow: 0 0 22px color-mix(in srgb, {{box_color}} 55%, transparent); }
+  #src { display: none; }
+
+  #paper { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; will-change: transform; }
+
+  #cam { position: absolute; inset: 0; transform-origin: 1080px 540px; }
+  #kick { position: absolute; left: 150px; top: 96px; --kaccent: {{kicker_accent}}; }
+  #title { position: absolute; left: 0; width: 2160px; top: 540px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; --accent: {{title_accent}}; }
+  #base { position: absolute; left: 150px; width: 1130px; top: 900px; height: 4px; background: {{ink}}; opacity: 0.6; transform-origin: 0 50%; }
+  .bar { position: absolute; bottom: 180px; transform-origin: 50% 100%; box-shadow: 0 0 40px color-mix(in srgb, var(--c) 40%, transparent); background: var(--c); }
+  .bar::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: rgba(255,255,255,0.55); }
+  .bval { position: absolute; font-size: 104px; line-height: 1; white-space: nowrap; transform: translateX(-50%); }
+  .blab { position: absolute; top: 930px; font-size: 44px; color: {{ink}}; transform: translateX(-50%); letter-spacing: 0.16em; }
+  #stamp { position: absolute; left: 1330px; width: 700px; top: 540px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; --accent: {{stamp_color}}; }
+  #stamp .line { color: {{stamp_color}}; }
+  #slines { display: flex; flex-direction: column; align-items: center; }
+  #ssub { margin-top: 26px; font-size: 42px; color: {{ink}}; letter-spacing: 0.1em; text-align: center; line-height: 1.25; }
+  #slines .line:first-child { margin-bottom: 0.1em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="{{width}}" data-height="{{height}}">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="stage">
+      <div id="paper" data-layout-ignore><svg width="2160" height="1080" viewBox="0 0 2160 1080"><defs>
+  <filter id="crumple" x="0" y="0" width="2160" height="1080" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.0028 0.0042" numOctaves="4" seed="{{seed}}" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="9" diffuseConstant="1" lighting-color="#ffffff" result="lit"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0 0 0 0" result="gg"/>
+    <feComposite in="gg" in2="lit" operator="arithmetic" k1="0" k2="0.12" k3="1" k4="-0.06" result="mix"/>
+    <feColorMatrix in="mix" type="matrix" values="0.15 0 0 0 -0.045  0.15 0 0 0 -0.045  0.155 0 0 0 -0.043  0 0 0 0 1"/>
+  </filter>
+  <radialGradient id="vig" cx="50%" cy="48%" r="72%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.78"/></radialGradient>
+</defs><rect width="2160" height="1080" fill="{{bg}}"/><rect width="2160" height="1080" filter="url(#crumple)" opacity="{{texture}}"/><rect width="2160" height="1080" fill="url(#vig)"/></svg></div>
+      <div id="cam">
+        <div id="kick" class="kick lab"><i class="rule" data-layout-ignore></i><span id="ktext">{{kicker}}</span></div>
+        <div id="title"></div>
+        <div id="base" data-layout-ignore></div>
+        <div id="bars"></div>
+        <div id="stamp"><div id="slines"></div><div id="ssub" class="lab">{{stamp_sub}}</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="src"><span id="s_lab">{{labels}}</span><span id="s_val">{{values}}</span><span id="s_disp">{{displays}}</span><span id="s_col">{{bar_colors}}</span><span id="s_stamp">{{stamp}}</span><span id="s_title">{{title}}</span></div>
+</div>
+<script>
+
+  const D = Number("{{duration}}");
+  const W = Number("{{width}}") || 2160, H = Number("{{height}}") || 1080, S = Math.min(W / 2160, H / 1080);
+  gsap.set("#stage", { scale: S, x: (W - 2160 * S) / 2, y: (H - 1080 * S) / 2 });
+  const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+  const list = (v) => String(v).split(",").map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => isFinite(n));
+  const src = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() : ""; };
+  const norm = (s) => String(s).toUpperCase().replace(/[^A-Z0-9%$×]/g, "");
+  const keySet = (k) => new Set(String(k).split(/[\s|]+/).map(norm).filter(Boolean));
+  function splitChars(el) {
+    const t = el.textContent; el.textContent = ""; const out = [];
+    for (const c of Array.from(t)) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c; el.appendChild(s); out.push(s); }
+    return out;
+  }
+  // "a b|c d" -> one .line per "|", one .w per word (chars split), key words get .key
+  function buildStack(host, text, keys, extra) {
+    const words = [], lines = [];
+    text.split("|").map(s => s.trim()).filter(Boolean).forEach(lt => {
+      const ln = document.createElement("div"); ln.className = "line disp glow " + (extra || ""); host.appendChild(ln);
+      let hasKey = false;
+      lt.split(/\s+/).filter(Boolean).forEach((w, i) => {
+        if (i > 0) ln.appendChild(document.createTextNode(" "));
+        const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w;
+        if (keys.has(norm(w))) { sp.classList.add("key"); hasKey = true; }
+        ln.appendChild(sp); splitChars(sp); words.push(sp);
+      });
+      ln.dataset.key = hasKey ? "1" : ""; lines.push(ln);
+    });
+    return { words, lines };
+  }
+  function fitLine(ln, maxW, maxF) {
+    ln.style.fontSize = maxF + "px";
+    const w = ln.offsetWidth;
+    if (w > maxW) ln.style.fontSize = (maxF * maxW / w) + "px";
+  }
+  function fitLab(el, maxW, size) {
+    el.style.whiteSpace = ""; el.style.width = ""; el.style.maxWidth = "";
+    fitLine(el, maxW, size);
+    if (parseFloat(el.style.fontSize) < 40) { el.style.fontSize = "40px"; el.style.whiteSpace = "normal"; el.style.textWrap = "balance"; el.style.maxWidth = maxW + "px"; el.style.width = maxW + "px"; }
+  }
+  function wordTimes(n, given, first, gap) {
+    const out = []; let last = first - gap;
+    for (let i = 0; i < n; i++) { const t = i < given.length ? given[i] : last + gap; out.push(t); last = t; }
+    return out;
+  }
+  function land(tl, w, t, big) {
+    const chs = w.querySelectorAll(".ch"); const n = chs.length; const t0 = Math.max(0, t - 0.05);
+    tl.fromTo(chs, { opacity: 0, y: 30, filter: "blur(12px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power3.out", stagger: Math.min(0.03, 0.16 / Math.max(1, n)) }, t0);
+    if (big) tl.fromTo(w, { scale: 1.16 }, { scale: 1, duration: 0.45, ease: "back.out(1.4)" }, t0);
+  }
+  function typeKicker(tl, el, t) {
+    const chs = el.querySelectorAll(".ch"); const rule = el.querySelector(".rule");
+    if (rule) tl.fromTo(rule, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.25, ease: "power3.out" }, t);
+    tl.fromTo(chs, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.12, stagger: Math.min(0.022, 0.5 / Math.max(1, chs.length)), ease: "none" }, t + 0.05);
+  }
+  // counters: display string "+1,300%" / "$26.4B" parsed into prefix, number, suffix
+  function parseDisp(s) {
+    const m = String(s).match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/); if (!m) return null;
+    return { pre: m[1], num: parseFloat(m[2].replace(/,/g, "")), dec: (m[2].split(".")[1] || "").length, commas: m[2].includes(","), suf: m[3] };
+  }
+  function fmt(p, v) {
+    let s = Math.max(0, v).toFixed(p.dec);
+    if (p.commas) { const parts = s.split("."); s = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts[1] ? "." + parts[1] : ""); }
+    return p.pre + s + p.suf;
+  }
+  function makeCounter(el, disp, boxText) {
+    const p = parseDisp(disp);
+    if (!p) { el.textContent = disp; return null; }
+    const fin = fmt(p, p.num), N = fin.length;
+    const bi = boxText ? fin.indexOf(boxText) : -1, bl = boxText ? boxText.length : 0;
+    el.innerHTML = ""; const cells = []; let grp = null, bbox = null;
+    for (let i = 0; i < N; i++) {
+      let parent = el;
+      if (bi >= 0 && i >= bi && i < bi + bl) {
+        if (!grp) { grp = document.createElement("span"); grp.className = "bgrp"; el.appendChild(grp); bbox = document.createElement("i"); bbox.className = "bbox"; bbox.setAttribute("data-layout-ignore", ""); grp.appendChild(bbox); }
+        parent = grp;
+      }
+      const c = document.createElement("span"); c.className = "cell"; parent.appendChild(c); cells.push(c);
+    }
+    const state = { v: 0 };
+    function show(v) {
+      const s = fmt(p, v); const pad = N - s.length;
+      for (let i = 0; i < N; i++) {
+        const ch = i < pad ? "" : (s[i - pad] || ""); const c = cells[i];
+        if (c.textContent !== ch) c.textContent = ch;
+        c.className = /\d/.test(ch) ? "cell d" : "cell"; c.style.display = ch === "" ? "none" : "";
+      }
+    }
+    show(p.num);
+    return { p, state, show, bbox };
+  }
+  function countTo(tl, ctr, fromV, t0, t1) {
+    if (!ctr) return;
+    ctr.state.v = fromV; ctr.show(fromV);
+    tl.fromTo(ctr.state, { v: fromV }, { v: ctr.p.num, duration: Math.max(0.05, t1 - t0), ease: "power2.out", onUpdate: () => ctr.show(ctr.state.v) }, t0);
+  }
+  function snapBox(tl, ctr, t) {
+    if (!ctr || !ctr.bbox || !(t >= 0)) return;
+    tl.fromTo(ctr.bbox, { opacity: 0, scale: 1.45 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(1.5)" }, t);
+  }
+  function digitWidth(sample) {
+    const probe = document.createElement("span"); probe.className = "disp"; probe.style.cssText = "position:absolute;visibility:hidden;font-size:100px;";
+    document.body.appendChild(probe); let mx = 0;
+    for (const d of "0123456789") { probe.textContent = d; mx = Math.max(mx, probe.getBoundingClientRect().width); }
+    probe.remove(); document.documentElement.style.setProperty("--dw", (mx / 100).toFixed(3) + "em");
+  }
+
+  const pipe = (s) => s.split("|").map(x => x.trim());
+  const labs = pipe(src("s_lab")), vals = pipe(src("s_val")).map(Number), disps = pipe(src("s_disp")), cols = pipe(src("s_col"));
+  const n = labs.length; const vmax = Math.max(...vals.filter(isFinite), 1e-9);
+  const maxH = num("{{max_h}}", 560), minH = num("{{min_h}}", 6), bw = num("{{bar_w}}", 250);
+  const bx0 = num("{{bars_x0}}", 200), bx1 = num("{{bars_x1}}", 1180);
+  const gs = list("{{grow_start}}"), ge = list("{{grow_end}}"), va = list("{{value_at}}");
+  const barsEl = document.getElementById("bars"); const items = [];
+  for (let i = 0; i < n; i++) {
+    const cx = n === 1 ? (bx0 + bx1) / 2 : bx0 + bw / 2 + i * ((bx1 - bx0 - bw) / (n - 1));
+    const h = Math.max(minH, maxH * (vals[i] || 0) / vmax);
+    const c = cols[i] || cols[cols.length - 1] || "#76b900";
+    const bar = document.createElement("div"); bar.className = "bar"; bar.setAttribute("data-layout-ignore", ""); bar.style.cssText = "left:" + (cx - bw / 2) + "px;width:" + bw + "px;height:" + h + "px;--c:" + c;
+    const v = document.createElement("div"); v.className = "bval disp glow"; v.style.left = cx + "px"; v.style.top = (900 - h - 128) + "px";
+    const l = document.createElement("div"); l.className = "blab lab"; l.style.left = cx + "px"; l.textContent = labs[i];
+    barsEl.appendChild(bar); barsEl.appendChild(v); barsEl.appendChild(l);
+    const ctr = makeCounter(v, disps[i] || "", "");
+    items.push({ bar, v, l, ctr, h, i });
+  }
+  const kick = document.getElementById("kick"), ktext = document.getElementById("ktext");
+  const hasKick = ktext.textContent.trim() !== ""; if (!hasKick) kick.style.display = "none"; else splitChars(ktext);
+  const stampKeys = keySet(src("s_stamp"));
+  const sl = buildStack(document.getElementById("slines"), src("s_stamp"), stampKeys);
+  // blue box around stamp_box text inside the stamp (wraps the matching word)
+  const sbox = "{{stamp_box}}".trim(); let sbbox = null;
+  if (sbox) sl.words.forEach(w => {
+    if (sbbox) return; const t = w.textContent; const k = t.indexOf(sbox); if (k < 0) return;
+    const chs = Array.from(w.querySelectorAll(".ch")).slice(k, k + Array.from(sbox).length);
+    const g = document.createElement("span"); g.className = "bgrp"; chs[0].before(g); chs.forEach(c => g.appendChild(c));
+    sbbox = document.createElement("i"); sbbox.className = "bbox"; sbbox.setAttribute("data-layout-ignore", ""); g.appendChild(sbbox);
+  });
+  const titleT = src("s_title");
+  const tt = titleT ? buildStack(document.getElementById("title"), titleT, keySet("{{title_key}}")) : { words: [], lines: [] };
+  const ssub = document.getElementById("ssub"); const hasSub = ssub.textContent.trim() !== ""; if (!hasSub) ssub.style.display = "none";
+  function fitAll() {
+    digitWidth();
+    sl.lines.forEach((ln, i) => fitLine(ln, 680, i === 0 ? 260 : 150));
+    items.forEach(it => fitLine(it.v, Math.max(bw + 120, 300), 104));
+    const lw = n > 1 ? Math.min(560, (bx1 - bx0 - bw) / (n - 1) - 40) : 700; items.forEach(it => fitLine(it.l, lw, 44));
+    fitLab(ssub, 720, 42);
+    tt.lines.forEach(ln => fitLine(ln, 1800, 230));
+  }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#cam", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0);
+  const tOut = num("{{t_title_out}}", 2.5);
+  if (tt.words.length) {
+    const ttimes = wordTimes(tt.words.length, list("{{title_times}}"), 0.1, 0.2);
+    tt.words.forEach((w, i) => land(tl, w, ttimes[i], w.classList.contains("key")));
+    // the title shrinks up into the kicker slot, the kicker types in under it
+    tl.to("#title", { y: -444, scale: 0.2, opacity: 0, filter: "blur(6px)", duration: 0.45, ease: "power3.inOut" }, tOut);
+    if (hasKick) typeKicker(tl, kick, tOut + 0.18);
+  } else if (hasKick) typeKicker(tl, kick, num("{{t_kicker}}", 0.1));
+  const tLab = tt.words.length ? tOut + 0.25 : 0.5;
+  tl.fromTo("#base", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, tt.words.length ? tOut + 0.1 : 0.3);
+  items.forEach((it, i) => {
+    const g0 = gs[i] !== undefined ? gs[i] : 0.8 + i, g1 = ge[i] !== undefined ? ge[i] : g0 + 0.8, vt = va[i] !== undefined ? va[i] : g1;
+    tl.fromTo(it.l, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, tLab + i * 0.15);
+    tl.fromTo(it.bar, { scaleY: 0 }, { scaleY: 1, duration: Math.max(0.1, g1 - g0), ease: i === n - 1 ? "power2.inOut" : "power3.out" }, g0);
+    if (it.ctr) {
+      countTo(tl, it.ctr, 0, g0, vt);
+      tl.fromTo(it.v, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2 }, g0);
+      tl.fromTo(it.v, { scale: 1.12 }, { scale: 1, duration: 0.4, ease: "back.out(1.5)", immediateRender: false }, vt);
+      // value rides the bar top while it grows
+      tl.fromTo(it.v, { y: it.h }, { y: 0, duration: Math.max(0.1, g1 - g0), ease: i === n - 1 ? "power2.inOut" : "power3.out", immediateRender: false }, g0);
+    }
+  });
+  tl.to("#cam", { scale: 1.035, duration: Math.max(0.5, D - 1), ease: "none" }, 0.5);
+  const ts = num("{{t_stamp}}", 7.4);
+  sl.words.forEach((w, i) => land(tl, w, ts + i * 0.12, i === 0));
+  tl.fromTo("#stamp", { x: 0 }, { x: 9, duration: 0.04, yoyo: true, repeat: 3, ease: "none" }, ts + 0.05);
+  if (hasSub) tl.fromTo(ssub, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, ts + 0.3);
+  const tb = num("{{t_box}}", -1);
+  if (sbbox && tb >= 0) tl.fromTo(sbbox, { opacity: 0, scale: 1.45 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(1.5)" }, tb);
+  if ("{{exit}}" === "1") tl.to("#cam", { opacity: 0, filter: "blur(12px)", duration: 0.2, ease: "power2.in" }, D - 0.22);
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

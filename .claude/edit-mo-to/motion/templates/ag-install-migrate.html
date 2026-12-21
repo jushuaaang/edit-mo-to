@@ -1,0 +1,384 @@
+<!--defaults {"mode": "all", "t_dl": 1.75, "t_copy": 3.95, "t_paste": 3.0, "t_checks": 5.5, "check_times": "", "t_migrate": 10.5, "t_flip": 1.6, "t_open": 3.65, "t_optc_pill": 6.9, "t_cmd": 13.5, "t_safe": 16.5, "safe_times": "", "t_switch1": 6.5, "t_switch2": 7.65, "t_switch3": 8.5, "repo_url": "github.com/jushuaaang/edit-mo-to", "fresh_label": "Fresh Install", "migrate_label": "Migrate", "option_b_tag": "OPTION B", "option_b_title": "Fresh install in Antigravity", "prompt_line1": "Clone github.com/jushuaaang/edit-mo-to", "prompt_line2": "Set up ~/Video Editing workspace", "prompt_line3": "Install tools, CapCut & Antigravity plugin", "checks": "Git|Python 3.12|ffmpeg|CapCut Backend|Antigravity Plugin", "option_c_tag": "OPTION C · FROM CLAUDE CODE", "option_c_title": "Open Video Editing in Antigravity", "migrate_cmd": ".claude/edit-mo-to/run tools/setup_antigravity.py", "ready_label": "Antigravity Plugin Ready", "safe_kicker": "SHARED WORKSPACE · NOTHING LOST", "safe_title": "Everything stays intact.", "folder_path": "~/Video Editing", "safe_items": "Videos|my-preferences.md|Client Notes|CapCut Projects", "safe_badge": "Intact", "tool_left": "Claude Code", "tool_right": "Antigravity", "bg": "#F5F4F0", "card": "#FFFFFF", "ink": "#111111", "muted": "#5C5852", "dark": "#0E0F12", "surface": "#17191F", "accent": "#E8481C", "ag_blue": "#2563EB", "ag_violet": "#6366F1", "ok": "#22C55E", "ok_dark": "#15803D", "font": "Plus Jakarta Sans", "body": "Inter", "mono": "JetBrains Mono", "cursor": "1", "duration": 22} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@600;700;800&family={{body}}:wght@500;600;700;800&family={{mono}}:wght@500;600;700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "{{body}}", sans-serif; color: {{ink}}; }
+  #scene { position: absolute; inset: 0; background: {{bg}}; overflow: hidden; }
+  #glow-warm { position: absolute; left: 50%; top: 40%; width: 1560px; height: 920px; margin: -460px 0 0 -780px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,72,28,0.08), rgba(232,72,28,0.025) 55%, transparent 100%); pointer-events: none; }
+  #glow-cool { position: absolute; right: -120px; top: 80px; width: 920px; height: 760px; border-radius: 50%; background: radial-gradient(closest-side, rgba(59,130,246,0.065), rgba(99,102,241,0.02) 55%, transparent 100%); pointer-events: none; }
+  #cam { position: absolute; inset: 0; transform-origin: 960px 440px; } .disp { font-family: "{{font}}", sans-serif; } .mono { font-family: "{{mono}}", monospace; }
+  #seg-wrap { position: absolute; left: 960px; top: 34px; width: 620px; height: 68px; margin-left: -310px; background: {{card}}; border-radius: 999px; border: 1px solid rgba(17,17,17,0.09); box-shadow: 0 2px 6px rgba(17,17,17,0.05), 0 12px 30px rgba(17,17,17,0.07); }
+  #seg-ind { position: absolute; left: 6px; top: 6px; width: 304px; height: 56px; border-radius: 999px; background: {{ink}}; box-shadow: 0 4px 12px rgba(17,17,17,0.22); }
+  .seg-btn { position: absolute; top: 0; width: 304px; height: 68px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 28px; letter-spacing: -0.02em; white-space: nowrap; }
+  #seg-0 { left: 6px; color: #FFFFFF; } #seg-1 { left: 310px; color: {{muted}}; }
+  .win { background: {{card}}; border-radius: 26px; border: 1.5px solid rgba(17,17,17,0.09); box-shadow: 0 2px 6px rgba(17,17,17,0.04), 0 20px 52px rgba(17,17,17,0.09); overflow: hidden; }
+  .wbar { height: 58px; padding: 0 22px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid rgba(17,17,17,0.07); background: #FAF9F6; }
+  .dots { display: flex; gap: 8px; flex: none; } .dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #FF5F56; } .dots i:nth-child(2) { background: #FFBD2E; } .dots i:nth-child(3) { background: #27C93F; }
+  .wurl { margin-left: 4px; padding: 5px 14px; border-radius: 999px; background: #EFECE6; color: {{muted}}; font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .wbadge { margin-left: auto; padding: 5px 14px; border-radius: 999px; font-size: 22px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; flex: none; }
+  #part-a, #part-b, #part-c { position: absolute; inset: 0; } #win-gh { position: absolute; left: 90px; top: 120px; width: 845px; height: 486px; } #win-ag { position: absolute; left: 985px; top: 120px; width: 845px; height: 486px; }
+  .gh-body { padding: 20px 26px; }
+  .tag-pill { display: inline-flex; align-items: center; gap: 9px; padding: 6px 15px; border-radius: 999px; background: #FFF0EB; color: #B8330E; font-size: 22px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .tag-pill i { width: 9px; height: 9px; border-radius: 50%; background: {{accent}}; }
+  .gh-title { margin-top: 10px; font-size: 40px; font-weight: 800; letter-spacing: -0.03em; color: {{ink}}; white-space: nowrap; }
+  #prompt-box { margin-top: 16px; border-radius: 18px; background: #F7F5F1; border: 2px solid rgba(17,17,17,0.09); overflow: hidden; }
+  .pb-head { height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(17,17,17,0.07); }
+  .pb-lab { font-size: 22px; font-weight: 700; letter-spacing: 0.08em; color: {{muted}}; text-transform: uppercase; white-space: nowrap; }
+  #btn-copy { height: 46px; padding: 0 20px; border-radius: 999px; background: {{ink}}; color: #FFFFFF; display: inline-flex; align-items: center; gap: 9px; font-size: 25px; font-weight: 800; white-space: nowrap; }
+  .pb-code { padding: 16px 20px; font-size: 25px; line-height: 1.62; color: #1E1D1B; font-weight: 700; }
+  .pb-code .ln { display: flex; gap: 14px; white-space: nowrap; }
+  .pb-code .num { color: #5C5852; flex: none; }
+  .ag-head-id { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 800; color: {{ink}}; white-space: nowrap; }
+  #dl-badge { margin-left: auto; padding: 5px 14px; border-radius: 999px; background: #DCFCE7; color: #166534; font-size: 22px; font-weight: 800; white-space: nowrap; flex: none; }
+  .ag-body { position: relative; height: 428px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  #ag-empty { position: absolute; left: 24px; right: 24px; top: 76px; text-align: center; }
+  #ag-empty .e-title { margin-top: 12px; font-size: 34px; font-weight: 800; letter-spacing: -0.025em; color: {{ink}}; }
+  #ag-empty .e-sub { margin-top: 6px; font-size: 25px; font-weight: 600; color: {{muted}}; }
+  #ag-chat-msgs { display: flex; flex-direction: column; gap: 12px; }
+  #msg-user { align-self: flex-end; max-width: 740px; padding: 14px 20px; border-radius: 18px 18px 6px 18px; background: {{ink}}; color: #FFFFFF; font-size: 23px; line-height: 1.38; font-weight: 700; }
+  #msg-ai { align-self: flex-start; max-width: 740px; padding: 14px 20px; border-radius: 18px 18px 18px 6px; background: #F4F6FB; border: 1.5px solid rgba(37,99,235,0.22); color: {{ink}}; font-size: 23px; line-height: 1.38; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+  .ai-dot { width: 13px; height: 13px; border-radius: 50%; background: {{ag_blue}}; flex: none; }
+  #ag-input-wrap { border-radius: 20px; border: 2px solid rgba(17,17,17,0.12); background: #FAF9F6; padding: 10px 14px 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 84px; }
+  #ag-input-txt { font-size: 23px; font-weight: 600; color: {{muted}}; white-space: nowrap; overflow: hidden; flex: 1; }
+  #btn-send { height: 60px; padding: 0 26px; border-radius: 15px; background: {{ag_blue}}; color: #FFFFFF; display: inline-flex; align-items: center; gap: 9px; font-size: 26px; font-weight: 800; flex: none; }
+  #fly-card { position: absolute; left: 160px; top: 360px; width: 520px; padding: 18px 22px; border-radius: 18px; background: {{card}}; border: 2px solid rgba(37,99,235,0.4); box-shadow: 0 20px 50px rgba(17,17,17,0.18); z-index: 20; }
+  #fly-card .fc-t { font-size: 22px; font-weight: 800; letter-spacing: 0.08em; color: {{ag_blue}}; text-transform: uppercase; }
+  #fly-card .fc-b { margin-top: 4px; font-size: 22px; font-weight: 700; color: {{ink}}; white-space: nowrap; overflow: hidden; }
+  #check-pill { position: absolute; left: 960px; top: 632px; width: 1740px; height: 204px; margin-left: -870px; border-radius: 34px; background: {{dark}}; border: 1.5px solid rgba(255,255,255,0.14); box-shadow: 0 20px 54px rgba(14,15,18,0.28); overflow: hidden; }
+  #check-row { position: absolute; inset: 0; padding: 20px 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 24px; }
+  .chk-item { display: inline-flex; align-items: center; gap: 14px; padding: 13px 28px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.10); font-size: 32px; font-weight: 800; color: #A6ADBC; white-space: nowrap; }
+  .chk-dot { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; flex: none; }
+  #b-head { position: absolute; left: 100px; right: 100px; top: 116px; text-align: center; }
+  #b-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 999px; background: #EEF2FF; color: #3730A3; font-size: 22px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+  #b-title { margin-top: 8px; font-size: 60px; font-weight: 800; letter-spacing: -0.035em; color: {{ink}}; white-space: nowrap; }
+  #win-mig { position: absolute; left: 120px; top: 244px; width: 1680px; height: 468px; }
+  .mig-grid { display: flex; height: 410px; }
+  .mig-side { width: 390px; background: #FAF9F6; border-right: 1px solid rgba(17,17,17,0.07); padding: 22px 20px; flex: none; }
+  .ms-lab { font-size: 22px; font-weight: 800; letter-spacing: 0.1em; color: {{muted}}; text-transform: uppercase; padding: 0 12px; }
+  #ms-folder { margin-top: 14px; padding: 13px 16px; border-radius: 14px; background: #EEF4FF; border: 2px solid transparent; color: #1D4ED8; display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; white-space: nowrap; }
+  .ms-sub { margin-top: 10px; padding-left: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .ms-item { padding: 7px 12px; border-radius: 10px; font-size: 24px; font-weight: 700; color: {{muted}}; display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+  .ms-ok { font-size: 22px; font-weight: 800; color: {{ok_dark}}; opacity: 0; }
+  .mig-main { flex: 1; padding: 26px 36px; display: flex; flex-direction: column; justify-content: center; gap: 20px; background: {{card}}; }
+  .mig-intro-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .mig-intro { font-size: 27px; font-weight: 700; color: {{muted}}; }
+  #optc-pill { padding: 8px 20px; border-radius: 999px; background: #EEF2FF; border: 2px solid {{ag_violet}}; color: #3730A3; font-size: 23px; font-weight: 800; white-space: nowrap; flex: none; }
+  #term-box { border-radius: 24px; background: {{dark}}; border: 1.5px solid rgba(255,255,255,0.14); padding: 28px 34px; box-shadow: 0 20px 50px rgba(14,15,18,0.22); }
+  .term-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .term-lbl { font-size: 22px; font-weight: 700; letter-spacing: 0.12em; color: #A6ADBC; text-transform: uppercase; }
+  .term-chip { padding: 6px 16px; border-radius: 999px; background: rgba(59,130,246,0.22); color: #BFDBFE; font-size: 22px; font-weight: 700; }
+  #term-line { font-size: 34px; font-weight: 700; color: #FFFFFF; white-space: nowrap; display: flex; align-items: center; }
+  .t-prompt { color: {{ok}}; margin-right: 14px; font-weight: 800; }
+  #t-caret { display: inline-block; width: 14px; height: 36px; background: #FFFFFF; margin-left: 4px; vertical-align: middle; }
+  #term-bar-bg { margin-top: 22px; height: 10px; border-radius: 5px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  #term-bar { height: 100%; width: 0%; border-radius: 5px; background: linear-gradient(90deg, {{ag_blue}}, {{ok}}); }
+  #ready-pill { position: absolute; left: 960px; top: 742px; height: 92px; padding: 0 44px; border-radius: 999px; background: {{ok_dark}}; color: #FFFFFF; display: inline-flex; align-items: center; gap: 18px; font-size: 38px; font-weight: 800; letter-spacing: -0.025em; white-space: nowrap; box-shadow: 0 16px 38px rgba(21,128,61,0.34); }
+  #c-head { position: absolute; left: 100px; right: 100px; top: 42px; text-align: center; }
+  #c-kicker { font-size: 23px; font-weight: 800; letter-spacing: 0.16em; color: #C2360F; text-transform: uppercase; }
+  #c-title { margin-top: 6px; font-size: 72px; font-weight: 800; letter-spacing: -0.038em; color: {{ink}}; white-space: nowrap; }
+  #switcher { position: absolute; left: 960px; top: 186px; width: 1020px; height: 98px; margin-left: -510px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+  .tool-pill { width: 430px; height: 98px; border-radius: 26px; background: {{card}}; border: 2.5px solid rgba(17,17,17,0.09); box-shadow: 0 8px 24px rgba(17,17,17,0.06); padding: 0 26px; display: flex; align-items: center; gap: 18px; }
+  .tool-ico { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .tool-name { font-size: 34px; font-weight: 800; letter-spacing: -0.025em; color: {{ink}}; white-space: nowrap; }
+  .tool-sub { font-size: 22px; font-weight: 600; color: {{muted}}; white-space: nowrap; }
+  #bridge-ico { width: 104px; height: 64px; border-radius: 999px; background: {{ink}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 10px 24px rgba(17,17,17,0.2); }
+  #conn-svg { position: absolute; left: 450px; top: 284px; width: 1020px; height: 52px; pointer-events: none; }
+  #hub-card { position: absolute; left: 140px; top: 336px; width: 1640px; height: 500px; border-radius: 32px; background: {{card}}; border: 1.5px solid rgba(17,17,17,0.09); box-shadow: 0 4px 10px rgba(17,17,17,0.04), 0 26px 66px rgba(17,17,17,0.09); padding: 30px 42px; }
+  .hub-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; border-bottom: 1.5px solid rgba(17,17,17,0.08); }
+  .hub-left { display: flex; align-items: center; gap: 22px; }
+  .hub-folder-ico { width: 68px; height: 68px; border-radius: 18px; background: #FFF2ED; display: flex; align-items: center; justify-content: center; }
+  .hub-path { font-size: 40px; font-weight: 800; color: {{ink}}; letter-spacing: -0.025em; }
+  .hub-sub { font-size: 23px; font-weight: 600; color: {{muted}}; margin-top: 2px; }
+  .hub-status { padding: 11px 24px; border-radius: 999px; background: #DCFCE7; color: #166534; font-size: 24px; font-weight: 800; display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .hub-status i { width: 12px; height: 12px; border-radius: 50%; background: {{ok_dark}}; }
+  #safe-grid { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .safe-chip { height: 132px; border-radius: 24px; background: #FAF9F6; border: 2.5px solid rgba(17,17,17,0.08); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .sc-left { display: flex; align-items: center; gap: 20px; min-width: 0; }
+  .sc-ico { width: 64px; height: 64px; border-radius: 18px; background: #FFFFFF; border: 1px solid rgba(17,17,17,0.08); display: flex; align-items: center; justify-content: center; flex: none; }
+  .sc-name { font-size: 34px; font-weight: 800; letter-spacing: -0.025em; color: {{ink}}; white-space: nowrap; }
+  .sc-badge { padding: 10px 22px; border-radius: 999px; background: #DCFCE7; color: #166534; font-size: 24px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
+  #cur { position: absolute; left: 0; top: 0; width: 52px; height: 64px; z-index: 60; pointer-events: none; transform-origin: 6px 5px; }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1920" data-height="1080">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="glow-warm" data-layout-ignore></div>
+    <div id="glow-cool" data-layout-ignore></div>
+    <div id="cam" data-layout-allow-overflow>
+      <div id="seg-wrap" data-layout-allow-overlap>
+        <div id="seg-ind" data-layout-ignore></div>
+        <div id="seg-0" class="seg-btn disp">{{fresh_label}}</div>
+        <div id="seg-1" class="seg-btn disp">{{migrate_label}}</div>
+      </div>
+
+      <div id="part-a" data-layout-allow-overlap data-layout-allow-overflow>
+        <div id="win-gh" class="win">
+          <div class="wbar"><div class="dots"><i></i><i></i><i></i></div><div id="gh-url" class="wurl mono">{{repo_url}}</div><div class="wbadge mono" style="background:#EFECE6;color:#5C5852">README</div></div>
+          <div class="gh-body">
+            <div class="tag-pill mono"><i></i><span>{{option_b_tag}}</span></div>
+            <div id="gh-title" class="gh-title disp">{{option_b_title}}</div>
+            <div id="prompt-box">
+              <div class="pb-head">
+                <span class="pb-lab mono">Setup Prompt</span>
+                <div id="btn-copy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copy-txt">Copy</span></div>
+              </div>
+              <div class="pb-code mono"><div class="ln"><span class="num">01</span><span class="pl">{{prompt_line1}}</span></div><div class="ln"><span class="num">02</span><span class="pl">{{prompt_line2}}</span></div><div class="ln"><span class="num">03</span><span class="pl">{{prompt_line3}}</span></div></div>
+            </div></div></div>
+        <div id="win-ag" class="win">
+          <div class="wbar"><div class="dots"><i></i><i></i><i></i></div><div class="ag-head-id"><svg width="28" height="28" viewBox="0 0 28 28"><defs><linearGradient id="agG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="{{ag_blue}}"/><stop offset="100%" stop-color="{{ag_violet}}"/></linearGradient></defs><rect width="28" height="28" rx="8" fill="url(#agG1)"/><path d="M14 6.5 L16.2 11.8 L21.5 14 L16.2 16.2 L14 21.5 L11.8 16.2 L6.5 14 L11.8 11.8 Z" fill="#fff"/></svg><span class="disp">Antigravity · New Chat</span></div><div id="dl-badge" class="mono">Downloaded ✓</div></div>
+          <div class="ag-body">
+            <div id="ag-empty" data-layout-allow-overlap><svg width="60" height="60" viewBox="0 0 56 56"><rect width="56" height="56" rx="16" fill="#EEF4FF"/><path d="M28 13 L32.2 23.8 L43 28 L32.2 32.2 L28 43 L23.8 32.2 L13 28 L23.8 23.8 Z" fill="{{ag_blue}}"/></svg><div class="e-title disp">New Workspace Chat</div><div class="e-sub">Paste the setup prompt to begin</div></div>
+            <div id="ag-chat-msgs" data-layout-allow-overlap><div id="msg-user" class="mono">{{prompt_line1}} · {{prompt_line2}}</div><div id="msg-ai"><span class="ai-dot"></span><span>Installing Edit Mo To &amp; Antigravity plugin…</span></div></div>
+            <div id="ag-input-wrap"><div id="ag-input-txt" class="mono" data-layout-allow-occlusion>Paste setup prompt…</div><div id="btn-send"><span>Send</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></div></div>
+          </div></div>
+        <div id="fly-card" data-layout-ignore><div class="fc-t mono">Copied Prompt</div><div class="fc-b mono">{{prompt_line1}}</div></div>
+        <div id="check-pill" data-layout-allow-overflow><div id="check-row"></div></div></div>
+      <div id="part-b" data-layout-allow-overlap data-layout-allow-overflow>
+        <div id="b-head"><div id="b-tag" class="mono">{{option_c_tag}}</div><div id="b-title" class="disp">{{option_c_title}}</div></div>
+        <div id="win-mig" class="win">
+          <div class="wbar"><div class="dots"><i></i><i></i><i></i></div><div class="ag-head-id"><svg width="28" height="28" viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="{{ag_violet}}"/><path d="M14 6.5 L16.2 11.8 L21.5 14 L16.2 16.2 L14 21.5 L11.8 16.2 L6.5 14 L11.8 11.8 Z" fill="#fff"/></svg><span class="disp">Antigravity — Video Editing</span></div><div class="wbadge mono" style="background:#ECFDF5;color:#166534">Workspace Open</div></div>
+          <div class="mig-grid">
+            <div class="mig-side"><div class="ms-lab mono">Explorer</div><div id="ms-folder"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Video Editing</span></div><div class="ms-sub"><div class="ms-item"><span>▸ Videos</span><span class="ms-ok">✓</span></div><div class="ms-item"><span>▸ Client Notes</span><span class="ms-ok">✓</span></div><div class="ms-item"><span>▸ .claude</span><span class="ms-ok">✓</span></div><div class="ms-item"><span class="mono" style="font-size:21px">my-preferences.md</span><span class="ms-ok">✓</span></div></div></div>
+            <div class="mig-main"><div class="mig-intro-row"><div class="mig-intro">Run one migration command in your folder:</div><div id="optc-pill">Option C Prompt ✓</div></div><div id="term-box"><div class="term-top"><span class="term-lbl mono">Antigravity Terminal</span><span class="term-chip mono">~/Video Editing</span></div><div id="term-line" class="mono"><span class="t-prompt">$</span><span id="term-typed"></span><span id="t-caret"></span></div><div id="term-bar-bg"><div id="term-bar"></div></div></div></div>
+          </div></div>
+        <div id="ready-pill" class="disp"><svg width="40" height="40" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="rgba(255,255,255,0.22)"/><path id="ready-chk" d="M10.5 18.5 L15.5 23.5 L25.5 13" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="34" stroke-dashoffset="34"/></svg><span>{{ready_label}}</span></div></div>
+
+      <div id="part-c" data-layout-allow-overlap data-layout-allow-overflow>
+        <div id="c-head"><div id="c-kicker" class="mono">{{safe_kicker}}</div><div id="c-title" class="disp">{{safe_title}}</div></div>
+        <div id="switcher">
+          <div id="tool-l" class="tool-pill"><div class="tool-ico" style="background:#FFF0EB"><svg width="34" height="34" viewBox="0 0 28 28"><path d="M14 4 L16.6 10.6 L23.5 9.2 L18.4 14 L23.5 18.8 L16.6 17.4 L14 24 L11.4 17.4 L4.5 18.8 L9.6 14 L4.5 9.2 L11.4 10.6 Z" fill="{{accent}}"/></svg></div><div><div class="tool-name disp">{{tool_left}}</div><div class="tool-sub">Original setup</div></div></div>
+          <div id="bridge-ico"><svg width="44" height="30" viewBox="0 0 36 26" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9 H30 M24 4 L30 9 L24 14"/><path d="M30 17 H6 M12 12 L6 17 L12 22"/></svg></div>
+          <div id="tool-r" class="tool-pill"><div class="tool-ico" style="background:#EEF4FF"><svg width="34" height="34" viewBox="0 0 28 28"><path d="M14 4 L17 11 L24 14 L17 17 L14 24 L11 17 L4 14 L11 11 Z" fill="{{ag_blue}}"/></svg></div><div><div class="tool-name disp">{{tool_right}}</div><div class="tool-sub">Same workspace</div></div></div>
+        </div>
+        <svg id="conn-svg" viewBox="0 0 1020 52" data-layout-ignore><path d="M215 0 C215 34 510 16 510 50" fill="none" stroke="rgba(232,72,28,0.48)" stroke-width="3.5" stroke-dasharray="7 6"/><path d="M805 0 C805 34 510 16 510 50" fill="none" stroke="rgba(37,99,235,0.58)" stroke-width="3.5" stroke-dasharray="7 6"/></svg>
+        <div id="hub-card">
+          <div class="hub-top">
+            <div class="hub-left"><div class="hub-folder-ico"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><div class="hub-path mono">{{folder_path}}</div><div class="hub-sub">Shared folder hub · Switch tools anytime</div></div></div>
+            <div class="hub-status"><i></i><span>Shared Hub · Active</span></div>
+          </div>
+          <div id="safe-grid"></div>
+        </div>
+      </div>
+
+      <svg id="cur" viewBox="0 0 46 56" data-layout-ignore><path d="M6 4 L6 42 L15 33 L22 49 L29 46 L22 30 L36 30 Z" fill="#111111" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div id="src"><span id="s_mode">{{mode}}</span><span id="s_checks">{{checks}}</span><span id="s_check_times">{{check_times}}</span><span id="s_cmd">{{migrate_cmd}}</span><span id="s_safe_items">{{safe_items}}</span><span id="s_safe_times">{{safe_times}}</span><span id="s_safe_badge">{{safe_badge}}</span><span id="s_p1">{{prompt_line1}}</span></div>
+</div>
+<script>
+  const D = Number("{{duration}}"), N = s => Number(s), $ = id => document.getElementById(id), txt = id => $(id).textContent.trim();
+  const list = id => txt(id).split("|").map(s => s.trim()).filter(Boolean);
+  const nums = id => txt(id).split(",").map(s => s.trim()).filter(Boolean).map(Number).filter(n => !isNaN(n));
+  const MODE = (txt("s_mode") || "all").toLowerCase(), SHOW_CUR = "{{cursor}}" !== "0", SPR = "back.out(1.15)";
+  function fitW(el, maxW) { el.style.fontSize = ""; const w = el.scrollWidth; if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px"; }
+
+  const chkEls = list("s_checks").map(name => {
+    const item = document.createElement("div"); item.className = "chk-item";
+    item.innerHTML = `<span class="chk-dot"><svg width="20" height="20" viewBox="0 0 18 18"><path class="ckp" d="M4 9.5 L7.5 13 L14.5 5.5" fill="none" stroke="#072312" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22" stroke-dashoffset="22"/></svg></span><span>${name}</span>`;
+    $("check-row").appendChild(item); return item;
+  });
+  const safeIcons = [
+    `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2.5"/><path d="M17 10l5-3v10l-5-3z"/></svg>`,
+    `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="{{ag_blue}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>`,
+    `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="{{ag_violet}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12a4 4 0 0 1-4 4H4z"/><path d="M8 9h8M8 13h6"/></svg>`,
+    `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="{{ok_dark}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v6M15 4v6"/></svg>`
+  ];
+  const safeBadge = txt("s_safe_badge") || "Intact";
+  const safeChipEls = list("s_safe_items").map((name, i) => {
+    const c = document.createElement("div"); c.className = "safe-chip";
+    c.innerHTML = `<div class="sc-left"><div class="sc-ico">${safeIcons[i % safeIcons.length]}</div><div class="sc-name ${name.includes('.') ? 'mono' : 'disp'}">${name}</div></div><div class="sc-badge"><svg width="20" height="20" viewBox="0 0 18 18"><path class="sck" d="M3.5 9.5 L7.2 13.2 L14.5 5.2" fill="none" stroke="#166534" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22" stroke-dashoffset="22"/></svg><span>${safeBadge}</span></div>`;
+    $("safe-grid").appendChild(c); return c;
+  });
+
+  const CMD = txt("s_cmd"), P1 = txt("s_p1"), cTimes = nums("s_check_times"), sTimes = nums("s_safe_times");
+  function layout() {
+    fitW($("gh-url"), 540); fitW($("gh-title"), 780);
+    document.querySelectorAll(".pb-code .pl").forEach(e => fitW(e, 690));
+    fitW($("b-title"), 1680); fitW($("c-title"), 1680);
+    $("term-typed").textContent = CMD; fitW($("term-line"), 1140); $("term-typed").textContent = "";
+    document.querySelectorAll(".sc-name").forEach(e => fitW(e, 470));
+    gsap.set("#ready-pill", { xPercent: -50 });
+  }
+  layout();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); paint(clock.t); });
+
+  const rawDl = N("{{t_dl}}"), rawCopy = N("{{t_copy}}"), rawPaste = N("{{t_paste}}"), rawChecks = N("{{t_checks}}"),
+        rawMig = N("{{t_migrate}}"), rawFlip = N("{{t_flip}}"), rawOpen = N("{{t_open}}"), rawOptC = N("{{t_optc_pill}}"),
+        rawCmd = N("{{t_cmd}}"), rawSafe = N("{{t_safe}}"), rawSw1 = N("{{t_switch1}}"), rawSw2 = N("{{t_switch2}}"), rawSw3 = N("{{t_switch3}}");
+  const tl = gsap.timeline({ paused: true }), clock = { t: 0 };
+  let copyAt = 9999, pasteLandAt = 9999, sendAt = 9999, cmdStart = 9999, cmdDur = 1.2;
+
+  gsap.set(["#part-a", "#part-b", "#part-c", "#seg-wrap", "#cur"], { autoAlpha: 0 });
+
+  function addFresh(t0, tEnd) {
+    let tPaste = MODE === "fresh" ? (rawPaste < D * 0.78 ? rawPaste : D * 0.34) : rawPaste;
+    let tChecks = MODE === "fresh" ? (rawChecks < D * 0.9 && rawChecks > tPaste + 0.6 ? rawChecks : D * 0.56) : rawChecks;
+    tPaste = Math.max(t0 + 1.2, Math.min(tEnd - 1.5, tPaste));
+    tChecks = Math.max(tPaste + 1.0, Math.min(tEnd - 1.1, tChecks));
+    const tCopy = (rawCopy > t0 + 0.4 && rawCopy < tPaste - 0.35) ? rawCopy : Math.max(t0 + 0.85, tPaste - 0.95);
+    const tDl = (rawDl > t0 + 0.3 && rawDl < tCopy - 0.3) ? rawDl : Math.max(t0 + 0.25, tCopy * 0.45);
+    const tSend = Math.min(tChecks - 0.25, tPaste + 0.9);
+    copyAt = tCopy + 0.08; pasteLandAt = tPaste + 0.6; sendAt = tSend + 0.1;
+
+    gsap.set(["#part-a", "#seg-wrap", "#ag-empty"], { autoAlpha: 1 });
+    gsap.set("#seg-ind", { left: 6, width: 304 }); gsap.set("#seg-0", { color: "#FFFFFF" }); gsap.set("#seg-1", { color: "{{muted}}" });
+    gsap.set(["#fly-card", "#msg-user", "#msg-ai", "#check-row", "#dl-badge"], { autoAlpha: 0 });
+    gsap.set("#check-pill", { autoAlpha: 0, width: 160, marginLeft: -80 });
+
+    tl.fromTo("#seg-wrap", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: SPR }, t0);
+    tl.to("#seg-ind", { scale: 1.04, duration: 0.2, yoyo: true, repeat: 1 }, t0 + 0.55);
+    tl.fromTo("#win-gh", { y: 36, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: SPR }, t0 + 0.08);
+    tl.fromTo("#win-ag", { y: 40, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: SPR }, tDl);
+    tl.fromTo("#dl-badge", { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: SPR }, tDl + 0.25);
+
+    if (SHOW_CUR) {
+      tl.fromTo("#cur", { x: 1120, y: 760, autoAlpha: 0 }, { x: 816, y: 342, autoAlpha: 1, duration: 0.6, ease: "power3.inOut" }, tCopy - 0.6);
+      tl.to("#cur", { scale: 0.84, duration: 0.07 }, tCopy).to("#cur", { scale: 1, duration: 0.18, ease: SPR }, tCopy + 0.07);
+      tl.to("#cur", { x: 1718, y: 542, duration: Math.min(0.75, Math.max(0.35, tSend - tPaste)), ease: "power3.inOut" }, tPaste + 0.04);
+      tl.to("#cur", { scale: 0.84, duration: 0.07 }, tSend).to("#cur", { scale: 1, duration: 0.18, ease: SPR }, tSend + 0.07);
+    }
+    tl.to("#btn-copy", { scale: 0.93, duration: 0.07 }, tCopy).to("#btn-copy", { scale: 1, backgroundColor: "{{ok_dark}}", duration: 0.25, ease: SPR }, tCopy + 0.07);
+    tl.to("#prompt-box", { borderColor: "{{ok_dark}}", duration: 0.22 }, tCopy + 0.05).to("#prompt-box", { borderColor: "rgba(17,17,17,0.09)", duration: 0.35 }, tPaste);
+    tl.fromTo("#fly-card", { x: 0, y: 0, scale: 0.9, rotation: -3, autoAlpha: 0 }, { x: 180, y: -36, scale: 1.02, rotation: 2, autoAlpha: 1, duration: 0.26, ease: "power2.out" }, tPaste - 0.12);
+    tl.to("#fly-card", { x: 890, y: 165, scale: 0.82, rotation: 0, duration: 0.52, ease: "power3.inOut" }, tPaste + 0.12);
+    tl.to("#fly-card", { autoAlpha: 0, scale: 0.65, duration: 0.16, ease: "power2.in" }, pasteLandAt);
+    tl.to("#ag-input-wrap", { borderColor: "{{ag_blue}}", backgroundColor: "#FFFFFF", duration: 0.2 }, pasteLandAt);
+    tl.to("#btn-send", { scale: 0.92, duration: 0.07 }, tSend).to("#btn-send", { scale: 1, duration: 0.22, ease: SPR }, tSend + 0.07);
+    tl.to("#ag-empty", { autoAlpha: 0, y: -12, duration: 0.22 }, tSend + 0.05);
+    tl.fromTo("#msg-user", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: SPR }, sendAt);
+    tl.fromTo("#msg-ai", { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.38, ease: SPR }, tSend + 0.36);
+    tl.to("#check-pill", { autoAlpha: 1, width: 1740, marginLeft: -870, duration: 0.5, ease: SPR }, tChecks);
+    tl.to("#check-row", { autoAlpha: 1, duration: 0.25 }, tChecks + 0.2);
+
+    const stepDur = Math.min(0.55, Math.max(0.28, (tEnd - tChecks - 1.0) / Math.max(1, chkEls.length)));
+    chkEls.forEach((item, idx) => {
+      const ti = cTimes[idx] != null ? Math.min(tEnd - 0.25, t0 + cTimes[idx]) : (tChecks + 0.38 + idx * stepDur);
+      tl.to(item, { color: "#FFFFFF", backgroundColor: "rgba(34,197,94,0.18)", borderColor: "rgba(34,197,94,0.62)", scale: 1.06, duration: 0.16, ease: "power2.out" }, ti);
+      tl.to(item, { scale: 1, duration: 0.26, ease: SPR }, ti + 0.16);
+      tl.to(item.querySelector(".chk-dot"), { backgroundColor: "{{ok}}", duration: 0.16 }, ti);
+      tl.to(item.querySelector(".ckp"), { strokeDashoffset: 0, duration: 0.24, ease: "power2.out" }, ti + 0.06);
+    });
+  }
+
+  function addMigrate(t0, tEnd, fromFresh) {
+    let tCmd = MODE === "migrate" ? (rawCmd < D * 0.88 ? rawCmd : D * 0.52) : rawCmd;
+    tCmd = Math.max(t0 + 1.0, Math.min(tEnd - 1.5, tCmd));
+    cmdStart = tCmd; cmdDur = Math.min(1.2, Math.max(0.7, (tEnd - tCmd) * 0.44));
+    const tFlip = MODE === "migrate" ? Math.min(tCmd - 1.6, Math.max(0.4, rawFlip < D * 0.4 ? rawFlip : 1.0)) : t0;
+    const tOpen = MODE === "migrate" ? Math.min(tCmd - 1.0, Math.max(tFlip + 0.65, rawOpen < D * 0.65 ? rawOpen : tFlip + 0.8)) : t0 + 0.28;
+    const tOptC = MODE === "migrate" ? Math.min(tCmd - 0.35, Math.max(tOpen + 0.6, rawOptC < D * 0.8 ? rawOptC : tCmd - 0.8)) : Math.max(tOpen + 0.4, tCmd - 0.8);
+
+    gsap.set(["#ready-pill", "#optc-pill"], { autoAlpha: 0, scale: 0.86, y: 14 });
+    if (fromFresh) {
+      if (SHOW_CUR) {
+        tl.to("#cur", { x: 1110, y: 68, autoAlpha: 1, duration: 0.55, ease: "power3.inOut" }, t0 - 0.55);
+        tl.to("#cur", { scale: 0.84, duration: 0.07 }, t0).to("#cur", { scale: 1, duration: 0.2, ease: SPR }, t0 + 0.07);
+        tl.to("#cur", { x: 1680, y: 780, duration: 0.6, ease: "power3.inOut" }, t0 + 0.3);
+      }
+      tl.to("#seg-ind", { width: 608, duration: 0.18, ease: "power2.out" }, t0 + 0.02);
+      tl.to("#seg-ind", { left: 310, width: 304, duration: 0.36, ease: SPR }, t0 + 0.16);
+      tl.to("#seg-0", { color: "{{muted}}", duration: 0.18 }, t0 + 0.05);
+      tl.to("#seg-1", { color: "#FFFFFF", duration: 0.18 }, t0 + 0.08);
+      tl.to("#part-a", { autoAlpha: 0, scale: 0.96, filter: "blur(10px)", duration: 0.32, ease: "power2.in" }, t0 + 0.05);
+      tl.fromTo("#part-b", { autoAlpha: 0, y: 30, scale: 0.97, filter: "blur(8px)" }, { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.5, ease: SPR }, tOpen);
+    } else {
+      gsap.set("#seg-wrap", { autoAlpha: 1 }); gsap.set("#seg-ind", { left: 6, width: 304 });
+      gsap.set("#seg-0", { color: "#FFFFFF" }); gsap.set("#seg-1", { color: "{{muted}}" });
+      gsap.set("#part-b", { autoAlpha: 1 }); gsap.set(["#b-head", "#win-mig"], { autoAlpha: 0 });
+      tl.fromTo("#seg-wrap", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: SPR }, t0);
+      if (SHOW_CUR) {
+        tl.fromTo("#cur", { x: 1320, y: 420, autoAlpha: 0 }, { x: 1110, y: 68, autoAlpha: 1, duration: 0.55, ease: "power3.inOut", immediateRender: false }, Math.max(0.05, tFlip - 0.55));
+        tl.to("#cur", { scale: 0.84, duration: 0.07 }, tFlip).to("#cur", { scale: 1, duration: 0.2, ease: SPR }, tFlip + 0.07);
+        tl.to("#cur", { x: 1680, y: 780, autoAlpha: 0, duration: 0.55, ease: "power2.in" }, tFlip + 0.45);
+      }
+      tl.to("#seg-ind", { width: 608, duration: 0.18, ease: "power2.out" }, tFlip + 0.02);
+      tl.to("#seg-ind", { left: 310, width: 304, duration: 0.36, ease: SPR }, tFlip + 0.16);
+      tl.to("#seg-0", { color: "{{muted}}", duration: 0.18 }, tFlip + 0.05);
+      tl.to("#seg-1", { color: "#FFFFFF", duration: 0.18 }, tFlip + 0.08);
+      tl.fromTo("#b-head", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: SPR }, tFlip + 0.22);
+      tl.fromTo("#win-mig", { autoAlpha: 0, y: 36, scale: 0.95 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.52, ease: SPR }, tOpen);
+    }
+
+    // Folder highlight + live check ticks on workspace open
+    tl.to("#ms-folder", { borderColor: "{{ag_blue}}", scale: 1.03, duration: 0.22, ease: "power2.out" }, tOpen + 0.2).to("#ms-folder", { scale: 1, duration: 0.26, ease: SPR }, tOpen + 0.42);
+    document.querySelectorAll(".ms-ok").forEach((ok, i) => tl.to(ok, { opacity: 1, duration: 0.2 }, tOpen + 0.45 + i * 0.18));
+    // Option C Prompt pill highlight before command runs
+    tl.to("#optc-pill", { autoAlpha: 1, scale: 1, y: 0, duration: 0.4, ease: SPR }, tOptC);
+
+    tl.to("#cam", { scale: 1.035, duration: 0.65, ease: "power3.inOut" }, tCmd);
+    const tRun = tCmd + cmdDur + 0.1, tReady = Math.min(tEnd - 0.55, tRun + 0.55);
+    tl.to("#term-bar", { width: "100%", duration: 0.58, ease: "power2.inOut" }, tRun);
+    tl.to("#cam", { scale: 1, duration: 0.5, ease: "power3.inOut" }, tReady);
+    tl.to("#ready-pill", { autoAlpha: 1, scale: 1, y: 0, duration: 0.45, ease: SPR }, tReady);
+    tl.to("#ready-chk", { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, tReady + 0.12);
+  }
+
+  function addSafe(t0, tEnd, fromPrev) {
+    if (fromPrev) {
+      tl.to(["#part-b", "#seg-wrap"], { autoAlpha: 0, y: -20, filter: "blur(10px)", duration: 0.32, ease: "power2.in" }, t0);
+      if (SHOW_CUR) tl.to("#cur", { autoAlpha: 0, duration: 0.2 }, t0);
+    }
+    gsap.set(safeChipEls, { y: 26, opacity: 0 });
+    gsap.set("#tool-l", { borderColor: "{{accent}}" }); gsap.set("#tool-r", { borderColor: "rgba(17,17,17,0.09)" });
+    const sIn = fromPrev ? t0 + 0.24 : t0 + 0.05;
+    tl.fromTo("#part-c", { autoAlpha: 0, y: 26, filter: "blur(8px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: SPR }, sIn);
+    tl.fromTo("#hub-card", { y: 32, scale: 0.97 }, { y: 0, scale: 1, duration: 0.52, ease: SPR }, sIn + 0.05);
+    safeChipEls.forEach((chip, i) => {
+      const tc = sTimes[i] != null ? Math.min(tEnd - 0.6, t0 + sTimes[i]) : (sIn + 0.32 + i * 0.25);
+      tl.to(chip, { y: 0, opacity: 1, scale: 1.03, borderColor: "{{ok}}", duration: 0.26, ease: "power2.out" }, tc);
+      tl.to(chip, { scale: 1, borderColor: "rgba(34,197,94,0.45)", duration: 0.28, ease: SPR }, tc + 0.26);
+      tl.to(chip.querySelector(".sck"), { strokeDashoffset: 0, duration: 0.28, ease: "power2.out" }, tc + 0.12);
+    });
+    const span = tEnd - sIn;
+    const tSw1 = MODE === "safe" && rawSw1 < D - 1.4 ? rawSw1 : Math.min(tEnd - 1.9, sIn + span * 0.45);
+    const tSw2 = MODE === "safe" && rawSw2 < D - 0.8 ? rawSw2 : Math.min(tEnd - 1.2, tSw1 + 0.7);
+    const tSw3 = MODE === "safe" && rawSw3 < D - 0.3 ? rawSw3 : Math.min(tEnd - 0.55, tSw2 + 0.7);
+    if (SHOW_CUR) {
+      tl.fromTo("#cur", { x: 1440, y: 460, autoAlpha: 0 }, { x: 685, y: 235, autoAlpha: 1, duration: 0.55, ease: "power3.inOut", immediateRender: false }, Math.max(sIn + 0.2, tSw1 - 0.5));
+      tl.to("#cur", { scale: 0.84, duration: 0.07 }, tSw2).to("#cur", { scale: 1, duration: 0.18, ease: SPR }, tSw2 + 0.07);
+      tl.to("#cur", { x: 1255, y: 235, duration: Math.max(0.32, tSw3 - tSw2 - 0.15), ease: "power3.inOut" }, tSw2 + 0.12);
+      tl.to("#cur", { scale: 0.84, duration: 0.07 }, tSw3).to("#cur", { scale: 1, duration: 0.18, ease: SPR }, tSw3 + 0.07);
+      tl.to("#cur", { x: 1520, y: 380, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, Math.min(tEnd - 0.2, tSw3 + 0.5));
+    }
+    tl.to("#tool-l", { scale: 0.96, duration: 0.07 }, tSw2).to("#tool-l", { scale: 1, borderColor: "{{accent}}", boxShadow: "0 10px 30px rgba(232,72,28,0.22)", duration: 0.3, ease: SPR }, tSw2 + 0.07);
+    tl.to("#bridge-ico", { rotation: 180, scale: 1.08, duration: 0.34, ease: SPR }, tSw2 + 0.04).to("#bridge-ico", { scale: 1, duration: 0.2 }, tSw2 + 0.38);
+    tl.to("#tool-r", { scale: 0.96, duration: 0.07 }, tSw3).to("#tool-r", { scale: 1, borderColor: "{{ag_blue}}", boxShadow: "0 10px 30px rgba(37,99,235,0.22)", duration: 0.3, ease: SPR }, tSw3 + 0.07);
+    tl.to("#bridge-ico", { rotation: 360, scale: 1.08, duration: 0.34, ease: SPR }, tSw3 + 0.04).to("#bridge-ico", { scale: 1, duration: 0.2 }, tSw3 + 0.38);
+  }
+
+  if (MODE === "fresh") addFresh(0, D);
+  else if (MODE === "migrate") addMigrate(0, D, false);
+  else if (MODE === "safe") addSafe(0, D, false);
+  else {
+    const tMig = Math.max(4.0, Math.min(D - 4.0, rawMig)), tSafe = Math.max(tMig + 3.0, Math.min(D - 2.5, rawSafe));
+    addFresh(0, tMig); addMigrate(tMig, tSafe, true); addSafe(tSafe, D, true);
+  }
+
+  function paint(t) {
+    $("copy-txt").textContent = t >= copyAt ? "Copied" : "Copy";
+    if (t >= sendAt) { $("ag-input-txt").textContent = "Running setup agent…"; $("ag-input-txt").style.color = "{{muted}}"; }
+    else if (t >= pasteLandAt) { $("ag-input-txt").textContent = P1 + "…"; $("ag-input-txt").style.color = "{{ink}}"; }
+    else { $("ag-input-txt").textContent = "Paste setup prompt…"; $("ag-input-txt").style.color = "{{muted}}"; }
+    if (t >= cmdStart) {
+      const p = Math.min(1, (t - cmdStart) / Math.max(0.2, cmdDur));
+      $("term-typed").textContent = CMD.slice(0, Math.floor(p * CMD.length + 1e-6));
+      $("t-caret").style.opacity = (p < 1 || Math.floor(t * 2.6) % 2 === 0) ? "1" : "0";
+    } else { $("term-typed").textContent = ""; $("t-caret").style.opacity = Math.floor(t * 2.6) % 2 === 0 ? "1" : "0"; }
+  }
+  tl.to(clock, { t: D, duration: D, ease: "none", onUpdate: () => paint(clock.t) }, 0);
+  tl.set({}, {}, D);
+  window.__timelines["main"] = tl;
+  paint(0);
+  tl.seek(0);
+</script>
+</body>
+</html>

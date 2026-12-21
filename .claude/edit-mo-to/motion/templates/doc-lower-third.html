@@ -1,0 +1,76 @@
+<!--defaults {"name": "Dr. Jane Doe", "title": "Founder, Company Name", "x": 120, "y": 860, "accent": "#2EC5E8", "font": "Inter", "color": "#FFFFFF", "muted": "rgba(255,255,255,.8)", "name_size": 44, "title_size": 28, "max_w": 820, "bar_w": 56, "edge": 0.8, "duration": 4.5} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@400;500&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* Documentary name super (Neuralink-film style): a short accent hairline draws on, the name and title rise
+     out of masks, hold, then sink back into them. No box, no pill, no blur shadow: legibility comes from a
+     crisp 1-2 px dark under-edge only (a soft shadow turns into a halo in CapCut). x = left edge,
+     y = BOTTOM of the block (the title's lower edge), so it grows upward and stays above a caption band. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  #root { position: absolute; inset: 0; overflow: hidden; font-family: "{{font}}", -apple-system, "Helvetica Neue", sans-serif;
+          -webkit-font-smoothing: antialiased; }
+  #blk { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  #bar { width: {{bar_w}}px; height: 2px; margin-bottom: 18px; }
+  #barin { width: 100%; height: 100%; background: {{accent}}; transform-origin: 0 50%; }
+  /* masks: padded so descenders and the under-edge never clip, pulled back with negative margins */
+  .m { overflow: hidden; padding: 4px 12px 10px 4px; margin: -4px -12px -10px -4px; }
+  .t { display: block; white-space: nowrap; }
+  #name { color: {{color}}; font-weight: 500; font-size: {{name_size}}px; line-height: 1.12; letter-spacing: -0.005em; }
+  #title { color: {{muted}}; font-weight: 400; font-size: {{title_size}}px; line-height: 1.2; letter-spacing: 0.01em; }
+  #tm { margin-top: 6px; }
+  #title:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1920" data-height="1080">
+  <div id="lt" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="blk">
+      <div id="bar"><div id="barin"></div></div>
+      <div class="m" id="nm"><span class="t" id="name">{{name}}</span></div>
+      <div class="m" id="tm"><span class="t" id="title">{{title}}</span></div>
+    </div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}"), X = Number("{{x}}"), Y = Number("{{y}}"), MAXW = Number("{{max_w}}");
+  const E = Math.max(0, Math.min(1, Number("{{edge}}") || 0));
+  const blk = document.getElementById("blk"), nameEl = document.getElementById("name"), titleEl = document.getElementById("title");
+  if (E > 0) {
+    const c = `rgba(0,0,0,${E})`, c2 = `rgba(0,0,0,${(E * 0.6).toFixed(2)})`;
+    const sh = `0 1px 0 ${c}, 0 2px 0 ${c2}, 1px 0 0 ${c2}, -1px 0 0 ${c2}`;
+    nameEl.style.textShadow = sh; titleEl.style.textShadow = sh;
+    document.getElementById("barin").style.boxShadow = `0 1px 0 ${c2}`;
+  }
+  function fitW(el, maxW) {
+    el.style.fontSize = "";
+    const w = el.getBoundingClientRect().width / (gsap.getProperty(el, "scaleX") || 1);
+    if (w > maxW) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+  }
+  const place = () => {
+    fitW(nameEl, MAXW); fitW(titleEl, MAXW);
+    blk.style.left = Math.round(X) + "px";
+    blk.style.top = Math.round(Y - blk.offsetHeight) + "px";
+  };
+  place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+
+  const tl = gsap.timeline({ paused: true });
+  // in: hairline draws (0.10-0.55), name rises (0.30), title follows (0.45)
+  tl.fromTo("#barin", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, 0.1);
+  tl.fromTo("#name", { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: "power3.out" }, 0.3);
+  tl.fromTo("#title", { yPercent: 115, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0.45);
+  // out: text sinks back into its masks, hairline retracts to the left, last ~0.55 s
+  const tOut = Math.max(1.4, D - 0.6);
+  tl.to("#title", { yPercent: 115, opacity: 0, duration: 0.4, ease: "power2.in" }, tOut);
+  tl.to("#name", { yPercent: 110, duration: 0.42, ease: "power2.in" }, tOut + 0.05);
+  tl.to("#barin", { scaleX: 0, duration: 0.35, ease: "power2.in" }, tOut + 0.15);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

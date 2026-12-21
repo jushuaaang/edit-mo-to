@@ -1,0 +1,169 @@
+<!--defaults {"text": "They say take 2. / I took ^3.", "style": "boxed", "font": "Montserrat", "font2": "Playfair Display", "weight": "", "italic": "", "fg": "#ffffff", "accent": "#FFD23F", "accent_bg": "", "box": "#9E1B2F", "box_opacity": "0.92", "rule": "#1E1B1A", "stroke": "#000000", "stroke_w": "10", "case": "none", "size": 96, "size2": 0, "line_gap": "0.04", "align": "center", "x": 504, "y": 300, "max_width": 760, "count": "", "dots": "", "dot_color": "", "dot_size": 46, "t_line": 0.22, "t_count": 0.7, "count_step": 0.24, "outro": "fade", "height": 1920, "duration": 3} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height={{height}}" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700;1,800;1,900&family={{font2}}:ital,wght@1,400;1,500;1,600;1,700&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: {{height}}px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; font-family: "{{font}}", sans-serif; }
+  #wrap { position: absolute; top: {{y}}px; left: 0; width: 1080px; }
+  #blk { position: absolute; top: 0; white-space: nowrap; }
+  #bg { position: absolute; inset: 0; }
+  #bg .in { position: absolute; inset: 0; }
+  #bg .hair { position: absolute; inset: 12px; border: 2px solid {{rule}}; opacity: .55; }
+  #lines { position: relative; }
+  .ln { display: block; width: max-content; line-height: 1.04; }
+  .ln + .ln { margin-top: calc({{line_gap}} * 1em); }
+  .w { display: inline-block; position: relative; }
+  .acc { color: {{accent}}; }
+  .ser { font-family: "{{font2}}", serif; font-style: italic; font-weight: 600; letter-spacing: 0; }
+  .ab { padding: 0 .16em; border-radius: .14em; background: {{accent_bg}}; -webkit-text-stroke: 0 !important; }
+  .cnt { position: relative; display: inline-block; }
+  .cnt .d { position: absolute; left: 0; top: 0; }
+  .cnt .d.last { position: relative; }
+  .rule { display: block; height: 2px; width: 120px; background: {{rule}}; opacity: .6; margin: 18px auto 16px; }
+  #dots { display: flex; gap: calc({{dot_size}}px * .48); margin-top: calc({{dot_size}}px * .5); }
+  .dot { width: {{dot_size}}px; height: {{dot_size}}px; border-radius: calc({{dot_size}}px * .33); }
+  /* styles */
+  .s-bold .ln { color: {{fg}}; font-weight: 900; -webkit-text-stroke: {{stroke_w}}px {{stroke}}; paint-order: stroke fill; letter-spacing: 0.01em; }
+  .s-editorial #blk { padding: 44px 64px 46px; }
+  .s-editorial .ln { color: {{fg}}; font-weight: 600; letter-spacing: -0.01em; }
+  .s-editorial .ser { font-weight: 500; }
+  .s-boxed #blk { padding: 20px 36px 24px; }
+  .s-boxed .ln { color: {{fg}}; font-weight: 800; font-style: italic; letter-spacing: -0.01em; }
+  .s-boxed #bg .in { border-radius: 12px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="{{height}}">
+  <div id="wrap" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="blk"><div id="bg"><div class="in"></div><div class="hair"></div></div><div id="lines"></div><div id="dots"></div></div>
+  </div>
+</div>
+<script>
+  const D = {{duration}};
+  const STYLE = "{{style}}".trim() || "boxed";
+  // values arrive HTML-escaped; decode entities (e.g. &#x27;) before building text nodes
+  const RAW = (() => { const t = document.createElement("textarea"); t.innerHTML = "{{text}}"; return t.value; })();
+  const SIZE = Number("{{size}}"), SIZE2 = Number("{{size2}}") || 0;
+  const X = Number("{{x}}"), MAXW = Number("{{max_width}}"), ALIGN = "{{align}}".trim() || "center";
+  const COUNT = parseInt("{{count}}", 10) || 0, NDOTS = parseInt("{{dots}}", 10) || 0;
+  const TL_LINE = Number("{{t_line}}"), T_COUNT = Number("{{t_count}}"), STEP = Number("{{count_step}}");
+  const CASE = "{{case}}".trim();
+  const root = document.getElementById("root");
+  root.classList.add("s-" + STYLE);
+  const blk = document.getElementById("blk"), linesEl = document.getElementById("lines");
+  const bgIn = document.querySelector("#bg .in"), hair = document.querySelector("#bg .hair");
+  // background per style
+  if (STYLE === "bold") { bgIn.style.display = "none"; hair.style.display = "none"; }
+  else { bgIn.style.background = "{{box}}"; bgIn.style.opacity = "{{box_opacity}}"; if (STYLE !== "editorial") hair.style.display = "none"; }
+  const textAlign = ALIGN === "left" ? "left" : (ALIGN === "right" ? "right" : "center");
+  linesEl.style.textAlign = textAlign;
+
+  // build lines: " / " splits lines, ^word = accent, *word = serif italic (font2)
+  const lineStrs = RAW.split(/\s+\/\s+/).map(s => s.trim()).filter(Boolean);
+  const lineEls = [];
+  let counterEl = null;
+  lineStrs.forEach((ls, i) => {
+    if (STYLE === "editorial" && i > 0) { const r = document.createElement("span"); r.className = "rule"; linesEl.appendChild(r); }
+    const ln = document.createElement("span"); ln.className = "ln";
+    if ("{{weight}}".trim()) ln.style.fontWeight = "{{weight}}";
+    if ("{{italic}}".trim() === "0") ln.style.fontStyle = "normal"; else if ("{{italic}}".trim() === "1") ln.style.fontStyle = "italic";
+    ln.style.fontSize = ((i === lineStrs.length - 1 && SIZE2) ? SIZE2 : SIZE) + "px";
+    ln.style.marginLeft = textAlign === "left" ? "0" : "auto"; ln.style.marginRight = textAlign === "right" ? "0" : "auto";
+    ls.split(/\s+/).forEach((tok, j) => {
+      let acc = false, ser = false;
+      while (/^[\^*]/.test(tok)) { if (tok[0] === "^") acc = true; else ser = true; tok = tok.slice(1); }
+      let txt = tok;
+      if (CASE === "upper") txt = txt.toUpperCase(); else if (CASE === "lower") txt = txt.toLowerCase();
+      const w = document.createElement("span"); w.className = "w" + (acc ? " acc" : "") + (ser ? " ser" : "");
+      if (acc && "{{accent_bg}}".trim()) w.classList.add("ab");
+      const m = txt.match(/^(\D*)(\d+)(\D*)$/);
+      if (acc && COUNT > 1 && m && parseInt(m[2], 10) === COUNT && !counterEl) {
+        // a counting number: digits 1..N stacked in one slot, swapped on the timeline (seek-safe)
+        w.appendChild(document.createTextNode(m[1]));
+        const c = document.createElement("span"); c.className = "cnt";
+        for (let k = 1; k <= COUNT; k++) { const d = document.createElement("span"); d.className = "d" + (k === COUNT ? " last" : ""); d.textContent = String(k); c.appendChild(d); }
+        w.appendChild(c); w.appendChild(document.createTextNode(m[3])); counterEl = c;
+      } else w.textContent = txt;
+      if (j) ln.appendChild(document.createTextNode(" "));
+      ln.appendChild(w);
+    });
+    linesEl.appendChild(ln); lineEls.push(ln);
+  });
+  // dots: a 1-2-3 count row, the last dot takes the accent
+  const dotsEl = document.getElementById("dots"), dotEls = [];
+  if (NDOTS > 0) {
+    dotsEl.style.justifyContent = textAlign === "left" ? "flex-start" : (textAlign === "right" ? "flex-end" : "center");
+    for (let k = 0; k < NDOTS; k++) {
+      const d = document.createElement("span"); d.className = "dot";
+      const base = "{{dot_color}}".trim() || "{{fg}}";
+      d.style.background = k === NDOTS - 1 ? "{{accent}}" : base;
+      if (STYLE === "bold") d.style.boxShadow = "0 0 0 5px {{stroke}}";
+      dotsEl.appendChild(d); dotEls.push(d);
+    }
+  } else dotsEl.style.display = "none";
+
+  // auto-fit: shrink text that would run past the safe width (measured with the real font)
+  function fitW(el, maxW) {
+    el.style.fontSize = el.dataset.fs || el.style.fontSize; el.dataset.fs = el.style.fontSize;
+    const w = el.getBoundingClientRect().width / (gsap.getProperty(el, "scaleX") || 1);
+    if (w > maxW) {
+      el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * maxW / w) + "px";
+      // a shrunk bold line keeps its stroke in proportion (a fixed stroke clogs small letters)
+      if (STYLE === "bold") el.style.webkitTextStroke = (Number("{{stroke_w}}") * maxW / w).toFixed(2) + "px {{stroke}}";
+    } else if (STYLE === "bold") el.style.webkitTextStroke = "";
+  }
+  function place() {
+    const padX = STYLE === "editorial" ? 128 : (STYLE === "boxed" ? 72 : 0);
+    lineEls.forEach(l => fitW(l, MAXW - padX));
+    const bw = blk.getBoundingClientRect().width / (gsap.getProperty(blk, "scaleX") || 1);
+    let left = textAlign === "left" ? X : (textAlign === "right" ? X - bw : X - bw / 2);
+    left = Math.max(40, Math.min(1040 - bw, left));
+    blk.style.left = left + "px";
+  }
+  place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+
+  const tl = gsap.timeline({ paused: true });
+  const originX = textAlign === "left" ? "0% 50%" : (textAlign === "right" ? "100% 50%" : "50% 50%");
+  if (STYLE === "bold") {
+    lineEls.forEach((l, i) => tl.fromTo(l, { opacity: 0, scale: 1.45, y: -18, filter: "blur(8px)" },
+      { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.24, ease: "expo.out" }, 0.04 + i * TL_LINE));
+    tl.fromTo(blk, { x: 0 }, { x: 5, duration: 0.04, yoyo: true, repeat: 3, ease: "none" }, 0.04 + (lineEls.length - 1) * TL_LINE + 0.12);
+  } else if (STYLE === "editorial") {
+    tl.fromTo("#bg", { clipPath: "inset(0% 50% 0% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.out" }, 0);
+    lineEls.forEach((l, i) => tl.fromTo(l, { opacity: 0, y: 26, filter: "blur(6px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "power3.out" }, 0.22 + i * TL_LINE));
+    if (document.querySelector(".rule")) tl.fromTo(".rule", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.out" }, 0.3);
+  } else {
+    tl.fromTo("#bg", { scaleX: 0, transformOrigin: originX }, { scaleX: 1, duration: 0.3, ease: "power3.out" }, 0);
+    lineEls.forEach((l, i) => tl.fromTo(l, { opacity: 0, x: textAlign === "right" ? 30 : -30 },
+      { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 0.1 + i * TL_LINE));
+  }
+  // accent words: a small settle with a tiny overshoot
+  if (document.querySelector(".acc")) tl.fromTo(".acc", { scale: 0.7 }, { scale: 1, duration: 0.3, ease: "back.out(1.4)" }, 0.04 + (lineEls.length - 1) * TL_LINE + 0.06);
+  if (counterEl) {
+    const ds = counterEl.querySelectorAll(".d");
+    ds.forEach((d, k) => tl.set(d, { opacity: k === 0 ? 1 : 0 }, 0));
+    for (let k = 1; k < ds.length; k++) {
+      const t = T_COUNT + (k - 1) * STEP;
+      tl.set(ds[k - 1], { opacity: 0 }, t); tl.set(ds[k], { opacity: 1 }, t);
+      tl.fromTo(ds[k], { scale: 1.25 }, { scale: 1, duration: 0.18, ease: "power3.out" }, t);
+    }
+  }
+  if (dotEls.length) {
+    dotEls.forEach((d, k) => {
+      const t = COUNT > 1 ? T_COUNT + (k - 1) * STEP : 0.3 + k * 0.12;
+      tl.fromTo(d, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(1.4)" }, Math.max(0.05, t));
+    });
+  }
+  if ("{{outro}}".trim() !== "none") tl.to(blk, { opacity: 0, y: -16, duration: 0.18, ease: "power2.in" }, D - 0.2);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

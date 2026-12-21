@@ -1,0 +1,194 @@
+<!--defaults {"style": "label", "text": "Built-in collar", "x": 560, "y": 880, "card_x": 50, "card_y": 1250, "card_w": 430, "lines": "auto", "italic": "auto", "navy": "#14213D", "ivory": "#F5F0E6", "font": "Cormorant Garamond", "size": 60, "ring": "on", "t_in": "0", "outro": "fade", "duration": 2.0} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,500;0,600;0,700;1,500;1,600&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* Three flat, premium detail callouts that share one ring + leader:
+     label     = the garment's own woven label (navy, fine weave, ivory stitched inner border, ivory serif)
+     editorial = no box: magazine type on the footage (upright + italic pair) under a hairline rule
+     hangtag   = solid ivory tag, near-square corners, navy inset hairline, punched hole; the leader is its string
+     Nothing soft outside the design (no outer shadow, glow or blur halo): CapCut shows those as a coloured halo. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; }
+  #layer { position: absolute; inset: 0; }
+  #lead { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: visible; }
+  #card { position: absolute; left: 0; top: 0; }
+  #bg { position: absolute; left: 0; top: 0; overflow: visible; }
+  #t { position: absolute; left: 0; top: 0; font-family: "{{font}}", serif; font-weight: 600; color: {{ivory}}; }
+  .ln { display: block; white-space: nowrap; line-height: 1.04; }
+  .ln > span { display: inline-block; }
+  .editorial .ln { overflow: hidden; padding: 0.04em 0.18em 0.14em 0; margin-bottom: -0.12em; }
+  .editorial #t { font-weight: 500; text-shadow: 0 1px 0 rgba(0,0,0,.42); }
+  .hangtag #t { color: {{navy}}; text-align: center; }
+  .label #t { text-align: center; letter-spacing: 0.01em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="layer" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="card">
+      <svg id="bg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="t"></div>
+    </div>
+    <svg id="lead" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+      <g id="leadg">
+        <path id="under" d="M 0 0" fill="none" stroke="{{navy}}" stroke-opacity="0.85" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path id="path" d="M 0 0" fill="none" stroke="{{ivory}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <g id="ringg">
+        <circle cx="{{x}}" cy="{{y}}" r="14" fill="none" stroke="{{navy}}" stroke-opacity="0.85" stroke-width="2" />
+        <circle cx="{{x}}" cy="{{y}}" r="11" fill="{{navy}}" stroke="{{ivory}}" stroke-width="2.5" />
+        <circle cx="{{x}}" cy="{{y}}" r="3.5" fill="{{ivory}}" />
+      </g>
+    </svg>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}"), T0 = Number("{{t_in}}") || 0;
+  const STYLE = ["label", "editorial", "hangtag"].includes("{{style}}") ? "{{style}}" : "label";
+  const X = Number("{{x}}"), Y = Number("{{y}}"), CX = Number("{{card_x}}"), CY = Number("{{card_y}}");
+  const CW = Number("{{card_w}}") || 430, SZ = Number("{{size}}") || 60;
+  const NAVY = "{{navy}}", IVORY = "{{ivory}}", HELD = "{{outro}}" === "none";
+  const RING = "{{ring}}" !== "none" && "{{ring}}" !== "off";
+  const LINES = "{{lines}}" === "1" ? 1 : "{{lines}}" === "2" ? 2 : (STYLE === "label" ? 1 : 2);
+  const ITAL = "{{italic}}" === "auto" ? (STYLE === "editorial" ? "last" : "none") : "{{italic}}";   // none / last / all
+  const layer = document.getElementById("layer"), card = document.getElementById("card"), bg = document.getElementById("bg");
+  const t = document.getElementById("t");
+  const lead = document.getElementById("lead");
+  layer.classList.add(STYLE);
+  if (!RING) document.getElementById("ringg").style.display = "none";
+  // hangtag: the leader is the tag's string, so it sits on top and ends in the hole; otherwise it runs under the card
+  lead.style.zIndex = STYLE === "hangtag" ? 2 : 0; card.style.zIndex = 1;
+
+  // text is set in 1-3 balanced lines (fewest lines that keep the type at least 80% of its size)
+  const TEXT = "{{text}}".trim(), words = TEXT.split(/\s+/);
+  function splitN(n) {
+    n = Math.min(n, words.length);
+    if (n <= 1) return [TEXT];
+    let best = null, bd = 1e9;
+    const rec = (start, k, acc) => {
+      if (k === 1) { const parts = [...acc, words.slice(start).join(" ")], m = Math.max(...parts.map(p => p.length));
+        if (m < bd) { bd = m; best = parts; } return; }
+      for (let i = start + 1; i <= words.length - k + 1; i++) rec(i, k - 1, [...acc, words.slice(start, i).join(" ")]);
+    };
+    rec(0, n, []);
+    return best;
+  }
+  let LN = [];
+  function setLines(parts) {
+    t.innerHTML = "";
+    LN = parts.map(p => { const d = document.createElement("div"); d.className = "ln";
+      const sp = document.createElement("span"); sp.textContent = p; d.appendChild(sp); t.appendChild(d); return sp; });
+    LN.forEach((sp, i) => { sp.style.fontStyle = ITAL === "all" || (ITAL === "last" && i === LN.length - 1) ? "italic" : "normal"; });
+  }
+  function fitW(el, maxW, base) {        // shrink a line until it fits; never grow past its base size
+    el.style.fontSize = base + "px";
+    const w = el.getBoundingClientRect().width;
+    if (w > maxW) el.style.fontSize = (base * maxW / w) + "px";
+  }
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || bg).appendChild(e); return e; }
+
+  let JX = 0, JY = 0, RULE = null;
+  function layout() {
+    bg.innerHTML = "";
+    const PX = STYLE === "label" ? Math.round(SZ * 0.44) : STYLE === "hangtag" ? Math.round(SZ * 0.6) : 0;
+    const big = STYLE === "editorial" ? SZ * 1.4 : STYLE === "hangtag" ? SZ * 1.08 : SZ;
+    const avail = CW - 2 * PX, lastK = STYLE === "editorial" ? 1.06 : 1;
+    for (let n = LINES; n <= 3; n++) {
+      setLines(splitN(n));
+      LN.forEach((sp, i) => fitW(sp, avail, i === LN.length - 1 && LN.length > 1 ? big * lastK : big));
+      if (STYLE !== "editorial") {         // all lines share one size
+        const m = Math.min(...LN.map(sp => parseFloat(sp.style.fontSize)));
+        LN.forEach(sp => { sp.style.fontSize = m + "px"; });
+      } else if (LN.length > 1) {          // editorial: upright lines share one size; the italic last line runs a touch larger
+        const up = LN.slice(0, -1), m = Math.min(...up.map(sp => parseFloat(sp.style.fontSize))), last = LN[LN.length - 1];
+        up.forEach(sp => { sp.style.fontSize = m + "px"; });
+        last.style.fontSize = Math.min(parseFloat(last.style.fontSize), m * lastK) + "px";
+      }
+      if (Math.min(...LN.map(sp => parseFloat(sp.style.fontSize))) >= big * 0.8 || n >= Math.min(3, words.length)) break;
+    }
+    const l1 = LN[0], TW = Math.max(...LN.map(sp => sp.getBoundingClientRect().width));
+    if (STYLE === "label") {
+      const s = parseFloat(l1.style.fontSize), PY = Math.round(s * 0.46);
+      t.style.lineHeight = "1"; const th = t.getBoundingClientRect().height;
+      const W = Math.round(Math.max(260, TW + 2 * PX)), H = Math.round(th + 2 * PY);
+      Object.assign(card.style, { left: CX + "px", top: CY + "px", width: W + "px", height: H + "px" });
+      Object.assign(t.style, { left: "0px", width: W + "px", top: Math.round((H - th) / 2 - s * 0.03) + "px" });
+      bg.setAttribute("width", W); bg.setAttribute("height", H);
+      const defs = el("defs", {});
+      const p = el("pattern", { id: "weave", width: 4, height: 4, patternUnits: "userSpaceOnUse" }, defs);
+      el("rect", { x: 0, y: 0, width: 4, height: 1, fill: "rgba(255,255,255,0.045)" }, p);
+      el("rect", { x: 0, y: 2, width: 4, height: 1, fill: "rgba(0,0,0,0.10)" }, p);
+      el("rect", { x: 1, y: 0, width: 1, height: 4, fill: "rgba(255,255,255,0.025)" }, p);
+      el("rect", { x: 0, y: 0, width: W, height: H, rx: 3, fill: NAVY });
+      el("rect", { x: 0, y: 0, width: W, height: H, rx: 3, fill: "url(#weave)" });
+      el("rect", { x: 0.5, y: 0.5, width: W - 1, height: H - 1, rx: 2.5, fill: "none", stroke: "rgba(245,240,230,0.22)", "stroke-width": 1 });
+      el("rect", { x: 10, y: 10, width: W - 20, height: H - 20, rx: 1.5, fill: "none", stroke: IVORY, "stroke-opacity": 0.72, "stroke-width": 1.6, "stroke-dasharray": "7 5" });
+      JX = CX + W - Math.min(84, W * 0.24); JY = CY;
+    } else if (STYLE === "hangtag") {
+      const s = parseFloat(l1.style.fontSize), HOLE = 9, HY = Math.round(26 + HOLE), TOP = HY + HOLE + Math.round(s * 0.34);
+      t.style.lineHeight = "1"; const th = t.getBoundingClientRect().height;
+      const W = Math.round(Math.max(300, TW + 2 * PX)), H = Math.round(TOP + th + s * 0.5);
+      Object.assign(card.style, { left: CX + "px", top: CY + "px", width: W + "px", height: H + "px" });
+      Object.assign(t.style, { left: "0px", width: W + "px", top: TOP + "px" });
+      bg.setAttribute("width", W); bg.setAttribute("height", H);
+      const hx = W / 2;
+      // tag with a real punched hole (evenodd: the footage shows through it), navy inset hairline, hole reinforcement ring
+      el("path", { d: `M3 0 H${W - 3} Q${W} 0 ${W} 3 V${H - 3} Q${W} ${H} ${W - 3} ${H} H3 Q0 ${H} 0 ${H - 3} V3 Q0 0 3 0 Z ` +
+        `M${hx - HOLE} ${HY} a${HOLE} ${HOLE} 0 1 0 ${2 * HOLE} 0 a${HOLE} ${HOLE} 0 1 0 ${-2 * HOLE} 0 Z`, fill: IVORY, "fill-rule": "evenodd" });
+      el("rect", { x: 12, y: 12, width: W - 24, height: H - 24, rx: 1.5, fill: "none", stroke: NAVY, "stroke-width": 1.5 });
+      el("circle", { cx: hx, cy: HY, r: HOLE + 5, fill: "none", stroke: NAVY, "stroke-width": 1.5 });
+      JX = CX + hx; JY = CY + HY;
+    } else {   // editorial: hairline rule at CY, type straight on the footage under it
+      const s1 = parseFloat(l1.style.fontSize);
+      Object.assign(card.style, { left: CX + "px", top: (CY + Math.round(s1 * 0.16)) + "px", width: (TW + 40) + "px" });
+      Object.assign(t.style, { left: "0px", top: "0px" });
+      RULE = Math.round(Math.min(TW + Math.max(24, s1 * 0.35), CW));
+      JX = CX + RULE; JY = CY;
+    }
+    const dx = JX - X, dy = JY - Y, len = Math.hypot(dx, dy) || 1, r = RING ? 17 : 0;
+    const sx = X + dx / len * r, sy = Y + dy / len * r;
+    const d = STYLE === "editorial" ? `M ${sx} ${sy} L ${JX} ${JY} L ${CX} ${JY}` : `M ${sx} ${sy} L ${JX} ${JY}`;
+    document.getElementById("path").setAttribute("d", d); document.getElementById("under").setAttribute("d", d);
+  }
+  layout();
+
+  const tl = gsap.timeline({ paused: true });
+  function build() {
+    tl.clear();
+    const paths = [document.getElementById("under"), document.getElementById("path")];
+    const L = paths[1].getTotalLength();
+    gsap.set(paths, { strokeDasharray: (L + 2) + " " + (L + 40), strokeDashoffset: L + 20 });   // the round cap stays hidden until the draw starts
+    tl.fromTo("#ringg", { opacity: 0, scale: 0.8, svgOrigin: X + " " + Y }, { opacity: 1, scale: 1, duration: 0.32, ease: "power2.out" }, T0);
+    if (STYLE === "label") {
+      tl.to(paths, { strokeDashoffset: 0, duration: 0.36, ease: "power2.inOut" }, T0 + 0.04);
+      // the label unfolds downward from where the leader meets it, settling a few px
+      tl.fromTo(card, { clipPath: "inset(0% 0% 100% 0%)", y: -6 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.5, ease: "power3.inOut" }, T0 + 0.16);
+      tl.fromTo(t, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, T0 + 0.26);
+    } else if (STYLE === "hangtag") {
+      tl.to(paths, { strokeDashoffset: 0, duration: 0.36, ease: "power2.inOut" }, T0 + 0.04);
+      // the tag settles onto its string: a short drop, no swing
+      tl.fromTo(card, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, T0 + 0.12);
+      tl.fromTo(t, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, T0 + 0.24);
+    } else {
+      tl.to(paths, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, T0 + 0.04);
+      // each line rises through its own mask
+      tl.fromTo(LN, { yPercent: 112 }, { yPercent: 0, duration: 0.5, ease: "power3.out", stagger: 0.07 }, T0 + 0.14);
+    }
+    if (!HELD) {
+      const out = Math.max(T0 + 1.1, D - 0.45);
+      tl.to(["#leadg", "#ringg", card], { opacity: 0, duration: 0.4, ease: "power1.in" }, out);
+    } else tl.to({}, { duration: 0.01 }, D - 0.01);
+  }
+  build();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { tl.seek(T0 + 0.95); layout(); build(); tl.seek(0); });
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

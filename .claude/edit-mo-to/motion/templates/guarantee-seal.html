@@ -1,0 +1,135 @@
+<!--defaults {"big": "45-DAY", "small": "RISK-FREE TRIAL", "x": 760, "y": 760, "size": 280, "style": "toy", "rim": "#D8B977", "centre": "#1B2238", "ribbon": "#127C77", "font": "Baloo 2", "duration": 2.2} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:wght@800&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* Round guarantee seal, three directions (style var), matching name-tag:
+     toy (chunky extruded gold coin, pops up with squash), sticker (scalloped die-cut badge + ribbon banner, slaps on),
+     plaque (milled-edge gold coin, text on the lower arc, spins in like a flipped coin and lands).
+     Built at 600x600 and scaled to `size`. Depth = solid layers only (no blur, no rgba), so CapCut keeps clean edges. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; font-family: "{{font}}", sans-serif; font-weight: 800; }
+  #anchor { position: absolute; left: {{x}}px; top: {{y}}px; width: 0; height: 0; }
+  #seal { position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; }
+  #bob, #coin, #sq { position: absolute; inset: 0; }
+  svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .line { position: absolute; left: 50%; white-space: nowrap; line-height: 1; text-align: center; }
+  #big { top: 300px; color: var(--bigc); font-size: 150px; letter-spacing: -0.01em; }
+  #small { top: 392px; color: #ffffff; font-size: 50px; letter-spacing: 0.02em; }
+  .s-sticker #big { top: 258px; font-size: 140px; }
+  .s-sticker #small { top: 420px; font-size: 56px; }
+  .s-plaque #big { top: 290px; font-size: 140px; }
+  .s-plaque #small { display: none; }
+  #arc { font-size: 46px; letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<div id="root" class="s-{{style}}" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="anchor" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="seal" data-layout-allow-overflow><div id="bob"><div id="coin"><div id="sq">
+      <svg id="art" width="600" height="600" viewBox="0 0 600 600"></svg>
+      <div id="big" class="line" data-layout-allow-overlap data-layout-allow-overflow>{{big}}</div>
+      <div id="small" class="line" data-layout-allow-overlap data-layout-allow-overflow>{{small}}</div>
+    </div></div></div></div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}"), STYLE = "{{style}}", SIZE = Number("{{size}}");
+  const RIM = "{{rim}}", CEN = "{{centre}}", RIB = "{{ribbon}}", SMALL = "{{small}}";
+  function hex(c) { c = c.replace("#", ""); if (c.length === 3) c = c.split("").map(s => s + s).join(""); const n = parseInt(c, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function mix(c, t, k) { const a = hex(c), b = hex(t); return "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",") + ")"; }
+  const root = document.getElementById("root");
+  const rimHi = mix(RIM, "#ffffff", .42), rimLo = mix(RIM, "#000000", .42), rimDk = mix(RIM, "#000000", .62);
+  const ink = mix(CEN, "#000000", .35), ribLo = mix(RIB, "#000000", .35);
+  root.style.setProperty("--bigc", mix(RIM, "#ffffff", .3));
+  const NS = "http://www.w3.org/2000/svg", art = document.getElementById("art");
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || art).appendChild(e); return e; }
+  function circle(r, fill, extra) { return el("circle", Object.assign({ cx: 300, cy: 300, r: r, fill: fill }, extra || {})); }
+  function scallop(n, r1, r2) { // rounded scallop edge: n bumps between radius r1 (valley) and r2 (peak)
+    let d = ""; for (let i = 0; i < n; i++) {
+      const a0 = i / n * 2 * Math.PI, am = (i + .5) / n * 2 * Math.PI, a1 = (i + 1) / n * 2 * Math.PI;
+      const p = (a, r) => (300 + r * Math.cos(a)).toFixed(1) + " " + (300 + r * Math.sin(a)).toFixed(1);
+      d += (i ? " L" : "M") + p(a0, r1) + " Q" + p(am, r2 * 1.06) + " " + p(a1, r1);
+    } return d + "Z";
+  }
+  function teeth(n, r1, r2) { let d = ""; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * 2 * Math.PI, r = i % 2 ? r1 : r2;
+      d += (i ? "L" : "M") + (300 + r * Math.cos(a)).toFixed(1) + " " + (300 + r * Math.sin(a)).toFixed(1); } return d + "Z"; }
+  function star(cx, cy, r, fill) { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r;
+      d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1); } return el("path", { d: d + "Z", fill: fill }); }
+  // glint band (lighter solid gold), clipped to the coin; swept once after landing
+  const defs = el("defs", {}); const cp = el("clipPath", { id: "cc" }, defs); el("circle", { cx: 300, cy: 300, r: 268 }, cp);
+
+  if (STYLE === "sticker") {
+    el("path", { d: scallop(18, 268, 284), fill: "#14182a", transform: "translate(16 16)" });
+    el("path", { d: scallop(18, 268, 284), fill: "#ffffff" });
+    el("path", { d: scallop(18, 250, 264), fill: RIM });
+    circle(204, CEN, { id: "cen" }); circle(186, "none", { stroke: RIM, "stroke-width": 6, "stroke-dasharray": "2 16", "stroke-linecap": "round" });
+    star(300, 138, 22, RIM); star(240, 150, 14, RIM); star(360, 150, 14, RIM);
+    // ribbon banner across the lower half: notched tails behind, flat band in front
+    el("path", { d: "M10 392 L80 392 L80 482 L10 482 L40 437 Z", fill: ribLo, transform: "translate(-18 22)" });
+    el("path", { d: "M590 392 L520 392 L520 482 L590 482 L560 437 Z", fill: ribLo, transform: "translate(18 22)" });
+    el("rect", { x: 34, y: 382, width: 532, height: 96, rx: 10, fill: "#ffffff" });
+    el("rect", { x: 44, y: 390, width: 512, height: 80, rx: 6, fill: RIB });
+  } else if (STYLE === "plaque") {
+    el("path", { d: teeth(72, 270, 284), fill: rimLo });
+    circle(270, RIM); circle(270, "none", { stroke: rimHi, "stroke-width": 6, "stroke-dasharray": "420 1300", transform: "rotate(200 300 300)" });
+    circle(244, "none", { stroke: rimLo, "stroke-width": 5 });
+    circle(176, CEN, { id: "cen" }); circle(176, "none", { stroke: rimLo, "stroke-width": 8 }); circle(162, "none", { stroke: RIM, "stroke-width": 3 });
+    star(300, 92, 20, rimDk); star(236, 104, 13, rimDk); star(364, 104, 13, rimDk);
+    el("path", { id: "arcp", d: "M 90 300 A 210 210 0 0 0 510 300", fill: "none" }, defs);
+    const t = el("text", { id: "arc", fill: CEN, "text-anchor": "middle", "font-family": "{{font}}", "font-weight": 800, "dominant-baseline": "middle" });
+    const tp = el("textPath", { href: "#arcp", startOffset: "50%" }, t); tp.textContent = SMALL;
+  } else {
+    // toy: chunky extruded coin
+    circle(270, rimDk, { transform: "translate(0 30)" });
+    circle(270, rimLo, { transform: "translate(0 18)" });
+    circle(270, RIM, { stroke: rimDk, "stroke-width": 8 });
+    circle(248, "none", { stroke: rimHi, "stroke-width": 10, "stroke-dasharray": "300 1300", transform: "rotate(190 300 300)" });
+    circle(212, ink, { id: "cen" }); circle(206, CEN);
+    el("path", { d: "M150 205 Q175 150 235 122", stroke: "#ffffff", "stroke-width": 18, "stroke-linecap": "round", fill: "none" });
+    star(300, 205, 20, RIM);
+  }
+  const glint = el("rect", { x: -200, y: -100, width: 70, height: 800, fill: rimHi, "clip-path": "url(#cc)", transform: "rotate(25 300 300)" });
+  art.insertBefore(glint, document.getElementById("cen"));
+
+  // auto-fit text into the face (measured with the real font)
+  const big = document.getElementById("big"), small = document.getElementById("small"), arc = document.getElementById("arc");
+  function fitW(e, maxW) { e.style.fontSize = ""; const w = e.offsetWidth;
+    if (w > maxW) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * maxW / w) + "px"; }
+  function fit() {
+    gsap.set([big, small], { xPercent: -50, yPercent: -50 });
+    fitW(big, STYLE === "plaque" ? 300 : 360); fitW(small, STYLE === "sticker" ? 470 : 340);
+    if (arc) { arc.style.fontSize = ""; const L = arc.getComputedTextLength ? arc.getComputedTextLength() : 0; if (L > 560) arc.style.fontSize = (46 * 560 / L) + "px"; }
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  // one code path, per-style numbers
+  const P = {
+    toy:     { r0: -20, r1: 0,  y0: 90, ry0: 0,   ein: "back.out(2.2)", sx: [1.14, 0.94, 1.03, 1], sy: [0.86, 1.07, 0.98, 1], idleR: 3,  idleY: -7 },
+    sticker: { r0: -80, r1: -6, y0: 0,  ry0: 0,   ein: "back.out(2.6)", sx: [1.06, 0.98, 1, 1],    sy: [1.06, 0.98, 1, 1],    idleR: -2, idleY: -5 },
+    plaque:  { r0: 0,   r1: 0,  y0: 0,  ry0: 540, ein: "power3.out",    sx: [1.1, 0.96, 1.02, 1],  sy: [1.1, 0.96, 1.02, 1],  idleR: 2,  idleY: -4 }
+  };
+  const M = P[STYLE] || P.toy;
+  const seal = document.getElementById("seal"), bob = document.getElementById("bob"), coin = document.getElementById("coin"), sq = document.getElementById("sq");
+  const OUT = D - 0.2, LAND = M.ry0 ? 0.5 : 0.3, IDLE = Math.max(0.2, OUT - 1.0);
+  const tl = gsap.timeline({ paused: true });
+  gsap.set(seal, { transformOrigin: "50% 50%" });
+  gsap.set(coin, { transformPerspective: 1400 });
+  gsap.set(sq, { transformOrigin: "50% 90%" });
+  tl.fromTo(seal, { scale: 0, rotation: M.r0, y: M.y0 }, { scale: SIZE / 600, rotation: M.r1, y: 0, duration: LAND + 0.05, ease: M.ein, immediateRender: true }, 0);
+  tl.fromTo(coin, { rotationY: M.ry0 }, { rotationY: 0, duration: LAND, ease: "power2.out" }, 0);
+  tl.to(sq, { keyframes: M.sx.map((v, i) => ({ scaleX: v, scaleY: M.sy[i], duration: [0.1, 0.1, 0.08, 0.08][i] })) }, LAND - 0.04);
+  tl.fromTo([big, small], { scale: 0.3 }, { scale: 1, duration: 0.24, stagger: 0.07, ease: "back.out(3)" }, LAND - 0.12);
+  tl.fromTo(glint, { attr: { x: -200 } }, { attr: { x: 760 }, duration: 0.5, ease: "power2.inOut" }, LAND + 0.25);
+  tl.to(bob, { rotation: M.idleR, y: M.idleY, duration: IDLE / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.0);
+  tl.to(seal, { scale: 0, rotation: M.r1 + 25, duration: 0.15, ease: "back.in(2)" }, OUT);
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

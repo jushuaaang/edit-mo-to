@@ -1,0 +1,9 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#card", "bySec": {{t_cut}} },
+    { "kind": "appearsBy", "selector": "#kw", "bySec": {{t_key}} },
+    { "kind": "before", "a": "#card", "b": "#kw" },
+    { "kind": "staysInFrame", "selector": "#ql" },
+    { "kind": "staysInFrame", "selector": "#kw" }
+  ]
+}

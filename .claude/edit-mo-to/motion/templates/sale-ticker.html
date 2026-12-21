@@ -1,0 +1,131 @@
+<!--defaults {"text1": "CHRISTMAS SALE", "text2": "BUY 1 GET 1 FREE", "bg1": "#0C0C0E", "bg2": "#C81018", "fg1": "#FFFFFF", "fg2": "#FFFFFF", "top": 196, "height": 80, "speed": 165, "font": "Barlow Condensed", "size": 44, "slant": 14, "italic": "1", "direction": "left", "intro": "none", "outro": "none", "duration": 4} -->
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}:ital,wght@0,700;0,800;1,700;1,800&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; font-family: "{{font}}", sans-serif; }
+  #bar { position: absolute; left: 0; top: {{top}}px; width: 1080px; height: {{height}}px; overflow: hidden; }
+  #barInner { position: relative; width: 100%; height: 100%; background: {{bg1}}; overflow: hidden;
+              border-top: 2px solid rgba(255,255,255,0.12); border-bottom: 2px solid rgba(255,255,255,0.12); }
+  #track { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center;
+           white-space: nowrap; will-change: transform; }
+  .unit { display: flex; align-items: center; height: 100%; flex: 0 0 auto; }
+  .seg { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+         font-size: {{size}}px; font-weight: 800; letter-spacing: 0.03em; line-height: 1;
+         text-transform: uppercase; white-space: nowrap; }
+  .seg.ital { font-style: italic; }
+  .seg1 { height: 100%; padding: 0 28px; color: {{fg1}}; background: {{bg1}}; }
+  .seg2 { height: calc(100% - 14px); padding: 0 34px; color: {{fg2}}; background: {{bg2}}; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="1080" data-height="1920">
+  <div id="bar" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0">
+    <div id="barInner">
+      <div id="track" data-layout-allow-overflow></div>
+    </div>
+  </div>
+</div>
+<script>
+  const D = Number("{{duration}}");
+  const SPEED = Math.max(10, Number("{{speed}}") || 165);
+  const SLANT = Math.max(0, Math.min(28, Number("{{slant}}") || 0));
+  const ITAL = "{{italic}}" !== "0";
+  const DIR = "{{direction}}" === "right" ? "right" : "left";
+  const INTRO = "{{intro}}";
+  const OUTRO = "{{outro}}";
+  const BAR_H = Math.max(40, Number("{{height}}") || 80);
+  const TEXT1 = "{{text1}}".trim();
+  const TEXT2 = "{{text2}}".trim();
+
+  const track = document.getElementById("track");
+  const inner = document.getElementById("barInner");
+
+  // Keep font size cleanly inside bar height even if caller changes height without size.
+  const maxFont = Math.floor((BAR_H - 18) * 0.78);
+  const baseFont = Math.min(Number("{{size}}") || 44, maxFont);
+
+  function makeUnit() {
+    const u = document.createElement("div");
+    u.className = "unit";
+    u.setAttribute("data-layout-allow-overflow", "");
+
+    const s1 = document.createElement("div");
+    s1.className = "seg seg1" + (ITAL ? " ital" : "");
+    s1.setAttribute("data-layout-allow-overflow", "");
+    s1.style.fontSize = baseFont + "px";
+    s1.textContent = TEXT1 || TEXT2;
+    u.appendChild(s1);
+
+    const s2 = document.createElement("div");
+    s2.className = "seg seg2" + (ITAL ? " ital" : "");
+    s2.setAttribute("data-layout-allow-overflow", "");
+    s2.style.fontSize = baseFont + "px";
+    if (SLANT > 0) {
+      s2.style.clipPath = `polygon(${SLANT}px 0, 100% 0, calc(100% - ${SLANT}px) 100%, 0 100%)`;
+      s2.style.paddingLeft = (26 + SLANT) + "px";
+      s2.style.paddingRight = (26 + SLANT) + "px";
+    }
+    s2.textContent = TEXT2 || TEXT1;
+    u.appendChild(s2);
+    return u;
+  }
+
+  let unitW = 480;
+  const state = { t: 0 };
+
+  function renderAt(t) {
+    if (!unitW || unitW < 10) return;
+    const dist = ((t * SPEED) % unitW + unitW) % unitW;
+    const x = DIR === "right" ? (-unitW + dist) : -dist;
+    gsap.set(track, { x });
+  }
+
+  function buildTrack() {
+    track.innerHTML = "";
+    const first = makeUnit();
+    track.appendChild(first);
+    // Measure exact unit width, then tile enough copies to always span 1080px + 2 full units.
+    unitW = Math.max(80, first.getBoundingClientRect().width);
+    const copies = Math.max(4, Math.ceil(1080 / unitW) + 2);
+    for (let i = 1; i < copies; i++) track.appendChild(makeUnit());
+    renderAt(state.t);
+  }
+
+  buildTrack();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      buildTrack();
+    });
+  }
+
+  const tl = gsap.timeline({ paused: true });
+  tl.to(state, {
+    t: D,
+    duration: D,
+    ease: "none",
+    onUpdate: () => renderAt(state.t)
+  }, 0);
+
+  if (INTRO === "slide") {
+    tl.fromTo(inner, { yPercent: -100 }, { yPercent: 0, duration: Math.min(0.28, D * 0.25), ease: "power3.out" }, 0);
+  } else if (INTRO === "fade") {
+    tl.fromTo(inner, { opacity: 0 }, { opacity: 1, duration: Math.min(0.22, D * 0.2), ease: "power2.out" }, 0);
+  }
+
+  if (OUTRO === "fade") {
+    tl.to(inner, { opacity: 0, duration: Math.min(0.2, D * 0.2), ease: "power2.in" }, Math.max(0, D - 0.2));
+  } else if (OUTRO === "slide") {
+    tl.to(inner, { yPercent: -100, duration: Math.min(0.24, D * 0.2), ease: "power2.in" }, Math.max(0, D - 0.24));
+  }
+
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

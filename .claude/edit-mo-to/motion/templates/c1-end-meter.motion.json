@@ -1,0 +1,17 @@
+{
+  "assertions": [
+    { "kind": "appearsBy", "selector": "#lL", "bySec": {{t_left}} },
+    { "kind": "appearsBy", "selector": "#lR", "bySec": {{t_left}} },
+    { "kind": "appearsBy", "selector": "#tag", "bySec": {{t_left}} },
+    { "kind": "before", "a": "#tag", "b": "#mark" },
+    { "kind": "appearsBy", "selector": "#chipL", "bySec": {{t_left_chip}} },
+    { "kind": "appearsBy", "selector": "#chipR", "bySec": {{t_right_chip}} },
+    { "kind": "before", "a": "#chipR", "b": "#mark" },
+    { "kind": "staysInFrame", "selector": "#chipL" },
+    { "kind": "staysInFrame", "selector": "#chipR" },
+    { "kind": "staysInFrame", "selector": "#tag" },
+    { "kind": "staysInFrame", "selector": "#lL" },
+    { "kind": "staysInFrame", "selector": "#lR" },
+    { "kind": "keepsMoving", "withinSelector": "#meter" }
+  ]
+}

@@ -1,0 +1,180 @@
+<!--defaults {"width": "2160", "height": "1080", "font": "Anton", "label_font": "Inter", "ink": "#f4f4f2", "rule_color": "#76b900", "q_kicker": "WILL NVIDIA'S GROWTH", "t_q_kicker": "0.1", "q_line": "EXPLODE FOR YEARS TO COME…", "q_times": "1.9,2.26,2.52,2.7,2.9", "q_size": "150", "q_x": "150", "q_bottom": "120", "t_cut": "3.55", "kicker": "CAN NVIDIA KEEP THIS UP?", "kicker_accent": "#e63a2e", "lines": "OR THE|BIGGEST BUBBLE?", "times": "3.58,4.58,5.48,5.74", "key": "BUBBLE?", "t_key": "5.74", "accent": "#e63a2e", "max_size": "230", "key_max": "300", "bg": "#0b0b0c", "texture": "1", "seed": "23", "duration": 6.4} -->
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width={{width}}, height={{height}}" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{font}}&family={{label_font}}:wght@600;700;800&display=block" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: {{width}}px; height: {{height}}px; overflow: hidden; background: transparent; }
+  #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #scene { position: absolute; inset: 0; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; transform-origin: 0 0; color: {{ink}}; }
+  .disp { font-family: "{{font}}", sans-serif; font-weight: 400; text-transform: uppercase; line-height: 1.04; letter-spacing: 0.012em; white-space: nowrap; }
+  .lab { font-family: "{{label_font}}", sans-serif; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+  .ch { display: inline-block; }
+  .w { display: inline-block; white-space: nowrap; }
+  /* part 1: TRANSPARENT over the host, hard edges only (no shadow, glow, blur, scrim) */
+  #q { position: absolute; left: {{q_x}}px; bottom: {{q_bottom}}px; }
+  #qk { display: flex; align-items: center; gap: 22px; font-size: 44px; margin-bottom: 14px; }
+  #qk .rule { width: 64px; height: 10px; background: {{rule_color}}; flex: none; }
+  #ql { display: block; width: max-content; }
+  #caret { display: inline-block; width: 0.09em; height: 0.82em; background: {{rule_color}}; margin-left: 0.06em; vertical-align: -0.04em; }
+  /* part 2: FULL-FRAME card (opaque) after the cut; glow allowed here */
+  #card { position: absolute; inset: 0; opacity: 0; }
+  #stack { display: flex; flex-direction: column; align-items: center; }
+  #paper { position: absolute; left: 0; top: 0; width: 2160px; height: 1080px; }
+  #cam { position: absolute; inset: 0; transform-origin: 1080px 560px; }
+  #content { position: absolute; left: 0; top: 560px; width: 2160px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; --accent: {{accent}}; }
+  #ck { display: flex; align-items: center; gap: 22px; font-size: 46px; margin-bottom: 34px; width: max-content; }
+  #ck .rule { width: 64px; height: 8px; background: {{kicker_accent}}; flex: none; box-shadow: 0 0 14px color-mix(in srgb, {{kicker_accent}} 60%, transparent); }
+  .line { display: block; width: max-content; }
+  .glow { text-shadow: 0 0 16px rgba(255,255,255,0.42), 0 0 48px rgba(255,255,255,0.16); }
+  .key { color: var(--accent); text-shadow: 0 0 3px rgba(0,0,0,0.45), 0 0 40px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 96px color-mix(in srgb, var(--accent) 22%, transparent); }
+  #src { display: none; }
+</style>
+</head>
+<body>
+<div id="root" data-motion-blur="on" data-composition-id="main" data-start="0" data-duration="{{duration}}" data-width="{{width}}" data-height="{{height}}">
+  <div id="scene" class="clip" data-start="0" data-duration="{{duration}}" data-track-index="0" data-layout-allow-overflow>
+    <div id="stage">
+      <div id="q" data-motion-blur="off">
+        <div id="qk" class="lab"><i class="rule" data-layout-ignore></i><span id="qkt">{{q_kicker}}</span></div>
+        <div id="ql" class="disp"></div>
+      </div>
+      <div id="card">
+        <div id="paper" data-layout-ignore><svg width="2160" height="1080" viewBox="0 0 2160 1080"><defs>
+  <filter id="crumple" x="0" y="0" width="2160" height="1080" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feTurbulence type="turbulence" baseFrequency="0.0028 0.0042" numOctaves="4" seed="{{seed}}" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="9" diffuseConstant="1" lighting-color="#ffffff" result="lit"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.33 0 0 0 0" result="gg"/>
+    <feComposite in="gg" in2="lit" operator="arithmetic" k1="0" k2="0.12" k3="1" k4="-0.06" result="mix"/>
+    <feColorMatrix in="mix" type="matrix" values="0.15 0 0 0 -0.045  0.15 0 0 0 -0.045  0.155 0 0 0 -0.043  0 0 0 0 1"/>
+  </filter>
+  <radialGradient id="vig" cx="50%" cy="48%" r="72%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.78"/></radialGradient>
+</defs><rect width="2160" height="1080" fill="{{bg}}"/><rect width="2160" height="1080" filter="url(#crumple)" opacity="{{texture}}"/><rect width="2160" height="1080" fill="url(#vig)"/></svg></div>
+        <div id="cam">
+          <div id="content">
+            <div id="ck" class="lab"><i class="rule" data-layout-ignore></i><span id="ckt">{{kicker}}</span></div>
+            <div id="stack"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="src"><span id="s_q">{{q_line}}</span><span id="s_lines">{{lines}}</span></div>
+</div>
+<script>
+  const D = Number("{{duration}}");
+  const W = Number("{{width}}") || 2160, H = Number("{{height}}") || 1080, S = Math.min(W / 2160, H / 1080);
+  gsap.set("#stage", { scale: S, x: (W - 2160 * S) / 2, y: (H - 1080 * S) / 2 });
+  const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+  const list = (v) => String(v).split(",").map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => isFinite(n));
+  const src = (id) => { const e = document.getElementById(id); return e ? e.textContent.trim() : ""; };
+  const norm = (s) => String(s).toUpperCase().replace(/[^A-Z0-9%$×]/g, "");
+  const keys = new Set(String("{{key}}").split(/[\s|]+/).map(norm).filter(Boolean));
+  function splitChars(el) {
+    const t = el.textContent; el.textContent = ""; const out = [];
+    for (const c of Array.from(t)) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? " " : c; el.appendChild(s); out.push(s); }
+    return out;
+  }
+  function wordTimes(n, given, first, gap) {
+    const out = []; let last = first - gap;
+    for (let i = 0; i < n; i++) { const t = i < given.length ? given[i] : last + gap; out.push(t); last = t; }
+    return out;
+  }
+  function fitLine(ln, maxW, maxF) { ln.style.fontSize = maxF + "px"; const w = ln.offsetWidth; if (w > maxW) ln.style.fontSize = (maxF * maxW / w) + "px"; }
+
+  // ---- part 1: typed question line (chars switch on hard, no fades) ----
+  const qx = num("{{q_x}}", 150), qMaxW = 2160 - qx - 120;
+  const qk = document.getElementById("qk"), qkt = document.getElementById("qkt");
+  const hasQK = qkt.textContent.trim() !== ""; if (!hasQK) qk.style.display = "none";
+  const qkChars = hasQK ? splitChars(qkt) : [];
+  const ql = document.getElementById("ql"); const qWords = [];
+  src("s_q").split(/\s+/).filter(Boolean).forEach((w, i) => {
+    if (i > 0) ql.appendChild(document.createTextNode(" "));
+    const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w; ql.appendChild(sp); splitChars(sp); qWords.push(sp);
+  });
+  const caret = document.createElement("i"); caret.id = "caret"; caret.setAttribute("data-layout-ignore", ""); ql.appendChild(caret);
+
+  // ---- part 2: card stack ----
+  const stack = document.getElementById("stack"); const cWords = [], cLines = [];
+  src("s_lines").split("|").map(s => s.trim()).filter(Boolean).forEach(lt => {
+    const ln = document.createElement("div"); ln.className = "line disp glow"; stack.appendChild(ln); let hasKey = false;
+    lt.split(/\s+/).filter(Boolean).forEach((w, i) => {
+      if (i > 0) ln.appendChild(document.createTextNode(" "));
+      const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w;
+      if (keys.has(norm(w))) { sp.classList.add("key"); if (!document.getElementById("kw")) sp.id = "kw"; hasKey = true; }
+      ln.appendChild(sp); splitChars(sp); cWords.push(sp);
+    });
+    ln.dataset.key = hasKey ? "1" : ""; cLines.push(ln);
+  });
+  const ckt = document.getElementById("ckt"); const hasCK = ckt.textContent.trim() !== "";
+  if (!hasCK) document.getElementById("ck").style.display = "none"; else splitChars(ckt);
+  function fitAll() {
+    fitLine(ql, qMaxW, num("{{q_size}}", 150));
+    if (hasQK) fitLine(qk, qMaxW, 44);
+    cLines.forEach(ln => fitLine(ln, 1720, ln.dataset.key ? num("{{key_max}}", 300) : num("{{max_size}}", 230)));
+    if (hasCK) fitLine(document.getElementById("ck"), 1900, 46);
+  }
+  fitAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+
+  const tl = gsap.timeline({ paused: true });
+  const tCut = num("{{t_cut}}", 3.55);
+  // kicker: rule wipes (clip-path), letters switch on hard
+  if (hasQK) {
+    const t0 = num("{{t_q_kicker}}", 0.1);
+    tl.fromTo("#qk .rule", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.2, ease: "power3.out" }, t0);
+    gsap.set(qkChars, { opacity: 0 });
+    qkChars.forEach((c, i) => tl.set(c, { opacity: 1 }, t0 + 0.12 + i * Math.min(0.035, 0.9 / qkChars.length)));
+  }
+  const qT = wordTimes(qWords.length, list("{{q_times}}"), 1.9, 0.2);
+  const allQ = qWords.map(w => Array.from(w.querySelectorAll(".ch")));
+  gsap.set(allQ.flat(), { opacity: 0 });
+  allQ.forEach((chs, i) => {
+    const span = Math.min(0.16, Math.max(0.06, (i + 1 < qT.length ? qT[i + 1] - qT[i] : 0.2) * 0.8));
+    chs.forEach((c, j) => tl.set(c, { opacity: 1 }, Math.max(0, qT[i] - 0.03) + j * span / Math.max(1, chs.length)));
+  });
+  // caret: hard blink (on/off), deterministic
+  gsap.set(caret, { opacity: 0 });
+  const cStart = Math.max(0, qT[0] - 0.2);
+  for (let t = cStart, k = 0; t < tCut; t += 0.27, k++) tl.set(caret, { opacity: k % 2 === 0 ? 1 : 0 }, t);
+  // whip cut to the full-frame card: it smears in from the right (render-time motion blur) and sharpens
+  gsap.set("#card", { opacity: 0 }); gsap.set("#q", { opacity: 1 });
+  const tW0 = Math.max(0, tCut - 0.1);
+  tl.set("#card", { opacity: 1 }, tW0);
+  tl.fromTo("#card", { x: 2160 }, { x: 0, duration: 0.26, ease: "expo.out" }, tW0);
+  tl.set("#q", { opacity: 0 }, tW0 + 0.22);
+  if (hasCK) {
+    const chs = ckt.querySelectorAll(".ch");
+    tl.fromTo("#ck .rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.4, ease: "expo.out" }, tCut + 0.1);
+    tl.fromTo(chs, { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: Math.min(0.02, 0.45 / Math.max(1, chs.length)), ease: "none" }, tCut + 0.12);
+  }
+  const cT = wordTimes(cWords.length, list("{{times}}"), tCut + 0.05, 0.25);
+  const tKey = num("{{t_key}}", NaN);
+  cWords.forEach((w, i) => {
+    const isKey = w.classList.contains("key");
+    const t = (isKey && w.id === "kw" && isFinite(tKey)) ? tKey : cT[i];
+    const t0 = Math.max(tCut + 0.08, t - 0.06);
+    const line0 = w.parentElement === cLines[0];
+    if (isKey) {            // the payoff word slams in on its syllable, lands on a long tail, frame shudders
+      const tk = Math.max(tCut + 0.08, t - 0.08);
+      tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: 0.04, ease: "none" }, tk);
+      tl.fromTo(w, { scale: 1.4 }, { scale: 1, duration: 0.55, ease: "expo.out" }, tk);
+      tl.fromTo("#cam", { x: 0 }, { x: 10, duration: 0.04, yoyo: true, repeat: 3, ease: "none", immediateRender: false }, t);
+    } else if (line0) {     // per word: blur 6px -> 0, no translate
+      tl.fromTo(w, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "none" }, t0);
+    } else {                // per word: grey -> ink, no movement
+      tl.set(w, { opacity: 0 }, 0);
+      tl.fromTo(w, { opacity: 1, color: "#8d8d88" }, { color: "{{ink}}", duration: 0.1, ease: "none", immediateRender: false }, t0);
+    }
+  });
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>
