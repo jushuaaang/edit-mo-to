@@ -186,9 +186,9 @@ def test_two_speakers_in_one_shot(board, direction):
 
 
 def test_words_per_shot_budget(board, direction):
-    _beat(board, "SB-5")["direction"]["duration_s"] = 1.5   # 6 words in 1.5 s
+    _beat(board, "SB-5")["direction"]["duration_s"] = 1.2   # 6 words in 1.2 s = 5/s, over the realistic floor's 4.0
     errs = dc.check_storyboard(board, direction)["errors"]
-    assert any(e.startswith("SB-5: 6 words in 1.5 s") for e in errs)
+    assert any(e.startswith("SB-5: 6 words in 1.2 s") for e in errs)
 
 
 def test_side_swap_needs_axis_change(board, direction):

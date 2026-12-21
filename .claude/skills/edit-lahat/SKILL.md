@@ -24,6 +24,7 @@ Every `/edit-mo-to` rule, agent, tool and table applies (`.claude/skills/edit-mo
 
 ## Overrides of edit-mo-to
 - **Drama and Pixar:** the director path stays whole (Pixar also keeps its look gate): `mode: direction` (you pick the genre from the brief and references and note it for the hand-over), then the directed storyboard (always, with `direction` on every beat) and its keyframes, each passing `director_check.py` and its self-critique before any clip is queued. The drama agent writes the script (never the main session); the script stop, only when the brief has none, shows the treatment summary with it. No other stop is added.
+- **Realistic drama: the film method** (`director/looks/realistic.md`), on autopilot: the same gates as edit-mo-to's realistic drama (world lock, shot table, prop plan, `drama_lock.py`, prompt lint, `judge_brief.py` + a FRESH `qa` gate `judge`), all clean before any clip is queued. The generator comes from the start answer (Flow by default; Seedance through the Higgsfield loop below, with each speaker's 10–15 s voice sample as the audio reference, the scene anchor plus extensions, every video reference muted). Generate the **pilot** first (~15–30 s, the hook + first scene; on Flow one clip tests 2–3 in-clip hard cuts), build it and self-gate it with the `qa` build gate (film-level verdict first) before queueing the rest; if Flow did not hold the in-clip cuts, switch to one clip per board shot and say so in the hand-over. Every clip runs `take_check.py`; a FAIL take is retried (one change per retry, `takes.py` cap), never cut in.
 - No ⛔ gates except the stops above. Where edit-mo-to asks, you decide and note the call for the hand-over: style, graphics (from `motion/CATALOGUE.md`, as a "Pick the graphics" table in chat, no wait), storyboard yes/no, B-roll source, captions, music.
 - Captions move from step 10 into the build. The "no captions before step 10" rule doesn't apply here.
 - "Approve before generating" is replaced by the start answer. Every other generation rule stays: x1 outputs, shortest length, reuse takes first, no slow-mo fixes, no repeated shots.
@@ -49,7 +50,7 @@ Every `/edit-mo-to` rule, agent, tool and table applies (`.claude/skills/edit-mo
 - When a clip is settled (a pass, or the third fail and `takes.py best`), copy that take to `<clips folder>/<expected name>.mp4`: the plan uses this file.
 - A regeneration requested in the review loop uses a new id `<id>-r<k>` (k = the revision round: `V01_L02-r1`), with its own 3-take cap and its takes named `<expected stem>-r<k>_t<n>`: the ledger refuses a record on an id that already passed.
 - The site blocks a prompt and no clip comes out: that is not a take (record nothing); the Got flagged rewrite (edit-mo-to Hard rules) is the next take.
-- While clips render: the music first (Suno in the browser; prompt as edit-mo-to step 11), saved in the video folder **before** the edit-plan dispatch; then the edit plan and the overlays.
+- While clips render: the music first (Suno in the browser; prompt as edit-mo-to step 11), saved in the video folder **before** the edit-plan dispatch; then the edit plan and the overlays. **Realistic drama: no Suno and plan2 `music: null`** unless the brief asks for music (the reference films carry no score).
 - Higgsfield: the same loop on its site.
 
 ## Strict QC checklist

@@ -32,3 +32,8 @@ Every cut needs a reason the viewer can feel. Plan it on the board, not in the e
 - Generate a wide **master frame** per set first; build every single from it ("same scene, closer camera on the same side, nothing else changes").
 - One fixed background plate per character per set, attached instead of the full set on singles.
 - Chain clips by true last frame for at most ~3 clips, then back to the master frame.
+
+## Realistic look (film method, `looks/realistic.md` §3-4)
+- `sets[]` add `walls` {N, E, S, W}, `floor`, `light` (physical words), `cameras` [{id, faces, behind, not}] and, outside, `world_map`; every prompt of that set pastes the FLOOR and LIGHT words verbatim.
+- Board beats add `camera_id`, `eyeline`, `others`, `start` (= the previous beat's `last_frame`, word for word) and `last_frame`; action-chain links carry `chain` {id, link, sound}.
+- Every action to its end; the next shot opens on that end state. Props move only by a `prop_action` naming them.

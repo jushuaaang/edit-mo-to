@@ -1,0 +1,11 @@
+{
+ "Wanderlink": {
+  "say": "Wanderlink",
+  "hear": [
+   "wanderlink",
+   "wander link"
+  ],
+  "speaker": "CHAR-1",
+  "status": "watch"
+ }
+}

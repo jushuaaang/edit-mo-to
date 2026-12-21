@@ -78,7 +78,7 @@ Characters act a scripted scene and speak their own lines (each clip's own voice
 - **Script is law:** every line word for word, in order, by its character, names as the script has them. The reference gives pacing, layout and energy, never its shots: design your own staging.
 - **Hook:** the first 2 s land on the conflict, a sharp reaction or the strongest line the script allows; never a slow open or logo. **Hook versions follow the brief:** make them only if the brief asks, the way it says; otherwise one hook. Never add words the client didn't write.
 - **Arc:** setup → conflict → the product as the turning point or resolution, never a jarring interruption.
-- **Pacing:** shots about 1.5–3 s; pauses over 0.3 s cut to ~0.15 s (~0.1 s before and ~0.15 s after each line); no dead air.
+- **Pacing:** shots about 1.5–3 s (realistic: the floor below); pauses over 0.3 s cut to ~0.15 s (~0.1 s before and ~0.15 s after each line); no dead air.
 - **A visual change every 3–5 s** by angle, shot size or a listener reaction, **never a zoom or punch-in**. Jump cuts inside the same shot get a short soft Dissolve (~5 f).
 - **J/L cuts by reaction overlays:** plan reaction clips of the listener (mouth closed, reacting to the line) and lay them muted over part of the speaker's line; the voice always comes from the speaker's own clip, so lips never drift.
 
@@ -94,16 +94,18 @@ Characters act a scripted scene and speak their own lines (each clip's own voice
 
 **Sound and delivery (both looks)**
 - Clear, forward dialogue at one level; light SFX for script actions and tension (room tone, risers, impacts, door, footsteps), never theatrical.
-- **Music:** none until step 11; if the editor adds it there, low and ducked under the voices.
+- **Music:** none until step 11; if the editor adds it there, low and ducked under the voices. Realistic look: no score at all unless the brief asks.
 - Captions at step 10 as usual; a caption-free twin timeline only if the brief asks.
 - Graphics (title card, offer, badge, end card) only when the brief, script or reference has them.
 
-**Realistic look**
-- **Both characters in every medium and wide shot** (change the angle, never drop the other person); nobody hidden behind props.
-- **Close-ups:** true close-ups of the speaker looking off-camera at the other character; attach only that character's sheet plus their fixed background plate (cropped from the avatar or establishing frame).
-- **No over-the-shoulder shots** with someone's back in the foreground.
+**Realistic look** (the film method, `director/looks/realistic.md`; the floor = the six reference films, 2026-12-22)
+- **Film method gates before credits:** script lock → world lock (every set: four walls, floor, light, cameras with what is behind and NOT behind) → beat map + shot table (each shot starts where the last ended) → prop plan → board → cast, voice and hard-word locks → prompt lint + a fresh outside judge → a short pilot approved → the rest. Per clip, `take_check.py` picks or rejects the take; a failing take is never cut in.
+- **Coverage like the films:** dirty singles / over-the-shoulder (a soft foreground shoulder) are the default dialogue coverage; clean singles for the decisive line; inserts on every concrete noun, cut on the word; wides about 5–15 % and only with a purpose (scene entry, geography, loneliness). Nobody hidden behind props.
+- **Pace:** shots about 1.5–2 s (median), talking up to ~4 words/s inside a shot, ~2.3–2.8 words/s over the film; reaction takes ~1.5 s; no pause between lines unless the beat map names a hold; the first line inside 2 s.
+- **Close-ups:** true close-ups of the speaker looking just off-lens toward the other character (camera side = eyeline side), never into the lens.
 - Clips play at 1.0x with their own audio and **no `audio_lead`** (Flow's own lip/voice pairing); never slow a flawed clip down.
-- Ultra-realistic look per the brief; no text, logos or watermarks in frame.
+- **Sound:** no score unless the brief asks (none of the six films has one); native room / site sound and an effect on every action; room tone under every cut, never digital silence; master −14 LUFS, true peak ≤ −1 dBTP.
+- Photoreal daylight / practical-light look per the brief; no text, logos or watermarks in frame.
 
 **Cartoon look**
 - **Layout (letterbox frame):** 9:16 canvas with a full-width picture panel (about 1080×885, top edge near y 620, lower than centre), a bold white two-line title hook above it (heavy sans, caps), and a dark textured background filling the rest. Clips are generated **16:9 landscape** and scaled to fill the panel height (sides cropped by the canvas); the frame (background with a transparent panel window) and the title sit on top tracks for the whole video.

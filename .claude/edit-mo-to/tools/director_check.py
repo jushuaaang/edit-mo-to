@@ -92,6 +92,23 @@ def check_profiles(reg: dict | None = None, director: Path = DIRECTOR) -> list[s
     return errors
 
 
+def look_floor(reg: dict, look: str | None) -> dict | None:
+    """The look-scoped floor from genres.json `looks` (realistic drama = the reference films); None for other looks."""
+    return (reg.get("looks") or {}).get(look or "realistic")
+
+
+def shot_range(g: dict, floor: dict | None) -> tuple[float, float]:
+    """The usual shot length range: the genre's, widened (never narrowed) by the look floor."""
+    lo, hi = g["shot_s"]
+    if floor:
+        lo, hi = min(lo, floor["shot_s"][0]), max(hi, floor["shot_s"][1])
+    return lo, hi
+
+
+def _job_look(sb: dict | None, direction: dict | None) -> str:
+    return (sb or {}).get("look") or (direction or {}).get("look") or "realistic"
+
+
 def _empty(v) -> bool:
     return v is None or (isinstance(v, (str, list, dict)) and not v)
 
@@ -128,6 +145,21 @@ def _genre(reg: dict, gid, errors: list, label: str = "genre") -> dict | None:
     return g
 
 
+OVERRIDABLE = ("wps",)   # per-job genre allowances the editor approved (direction.json -> genre_overrides)
+
+
+def _overrides(g: dict | None, direction: dict | None, warnings: list) -> dict | None:
+    """A job's editor-approved allowance on the genre limits: {"wps": 3.0, "why": "..."}; always reported."""
+    ov = (direction or {}).get("genre_overrides") or {}
+    keep = {k: v for k, v in ov.items() if k in OVERRIDABLE and isinstance(v, (int, float))}
+    if not g or not keep:
+        return g
+    if _empty(ov.get("why")):
+        warnings.append("genre_overrides has no 'why' (the editor's reason for the allowance)")
+    warnings.append(f"genre_overrides in use: {keep} instead of {({k: g.get(k) for k in keep})} ({ov.get('why', '')})")
+    return {**g, **keep}
+
+
 def _critique(c, errors: list, warnings: list, where: str) -> None:
     check_footage_claims(c, where, errors)
     if not isinstance(c, dict):
@@ -147,10 +179,55 @@ def _critique(c, errors: list, warnings: list, where: str) -> None:
                           f"(or ask the editor) — {e.get('notes', '')}")
 
 
+WALLS = ("N", "E", "S", "W")
+MOOD_LIGHT = ("dramatic", "moody", "cinematic", "atmospheric", "beautiful", "epic", "magical")
+STOCK_PHRASES = ("a lot of", "get it", "kind of", "sort of", "you know")
+
+
+def _film_on(d: dict | None) -> bool:
+    return (d or {}).get("method") == "film"
+
+
+def _film_direction(d: dict, reg: dict, errors: list, warnings: list) -> None:
+    """Realistic look: the world lock (looks/realistic.md §3 stage 2) and script risks (stage 1)."""
+    sink = errors if _film_on(d) else warnings
+    mood = tuple(reg.get("vague_phrases", [])) + MOOD_LIGHT
+    for s in d.get("sets") or []:
+        sid = s.get("id", "?")
+        walls = s.get("walls") or {}
+        miss = [w for w in WALLS if _empty(walls.get(w))]
+        if miss:
+            sink.append(f"{sid}: walls missing {', '.join(miss)} (name all four walls; an unnamed wall gets invented)")
+        if _empty(s.get("floor")):
+            sink.append(f"{sid}: floor missing (one FLOOR phrase, the same words in every prompt of this set)")
+        light = str(s.get("light") or "")
+        if not light.strip():
+            sink.append(f"{sid}: light missing (one LIGHT record in physical words: source, side, warm/cool, contrast)")
+        elif any(m in light.lower() for m in mood):
+            sink.append(f"{sid}: light {light!r} uses mood words: write it in physical words (source, side, warm/cool, contrast)")
+        cams = s.get("cameras") or []
+        if not cams:
+            sink.append(f"{sid}: no registered camera (cameras [{{id, faces, behind, not}}])")
+        for c in cams:
+            for k in ("id", "faces", "behind", "not"):
+                if _empty(c.get(k)):
+                    sink.append(f"{sid}: camera {c.get('id', '?')} missing {k!r} (what is behind the subject and what is NOT there)")
+    risky = {r.get("n") for r in d.get("script_risks") or []}
+    for row in d.get("script") or []:
+        if row.get("character") is None or row.get("n") in risky:
+            continue
+        low = " " + " ".join(words(row.get("text"))) + " "
+        hit = next((p for p in STOCK_PHRASES if f" {p} " in low), None)
+        if hit:
+            warnings.append(f"script line {row.get('n')}: {hit!r} is a stock phrase the generator tends to rewrite; "
+                            "list it in script_risks and ask the editor at the script gate")
+
+
 def check_direction(d: dict, reg: dict | None = None) -> dict:
     reg = reg or load_registry()
     errors, warnings = [], []
     g = _genre(reg, d.get("genre"), errors)
+    g = _overrides(g, d, warnings)
     if d.get("ad_format"):
         af = _genre(reg, d["ad_format"], errors, "ad_format")
         if af and af["family"] != "commercial":
@@ -228,9 +305,11 @@ def check_direction(d: dict, reg: dict | None = None) -> dict:
     if dur and g:
         need = round(spoken / dur, 2)
         stats["words_per_s"] = need
-        if spoken > g["wps"] * dur:
+        fl = look_floor(reg, _job_look(None, d))
+        film_wps = max(g["wps"], fl["film_wps"]) if fl else g["wps"]
+        if spoken > film_wps * dur:
             errors.append(f"script has {spoken} spoken words for {dur} s ({need}/s): over {d['genre']}'s "
-                          f"{g['wps']}/s. Cut lines or show them as action (engines/dialogue.md)")
+                          f"{film_wps}/s. Cut lines or show them as action (engines/dialogue.md)")
         elif spoken > AVG_WPS * dur * 0.9:
             warnings.append(f"script is dense ({need} words/s): leave room for reactions and the product moment")
     if len(chars) > 2 and dur and dur <= 15:
@@ -240,6 +319,8 @@ def check_direction(d: dict, reg: dict | None = None) -> dict:
     if not isinstance(dec, dict):
         errors.append("decisions missing ({made, alternatives, questions})")
     _critique(d.get("critique"), errors, warnings, "direction")
+    if _job_look(None, d) == "realistic":
+        _film_direction(d, reg, errors, warnings)
     warnings += _vague({k: d.get(k) for k in ("story", "characters", "sets", "script")}, reg, "direction")
     return {"ok": not errors, "errors": errors, "warnings": warnings, "stats": stats}
 
@@ -268,12 +349,84 @@ def _overlay(b: dict) -> bool:
     return bool(dr.get("overlay")) or b.get("role") == "reaction"
 
 
+SIZE_RANK = {"establishing": 0, "wide": 0, "two-shot": 1, "medium": 1, "ots": 2, "mcu": 2, "close-up": 3, "ecu": 4}
+CHAIN_LINKS = ("cause", "motion", "landing", "notice", "attempt", "help", "completion", "reaction")
+
+
+def _norm(t) -> str:
+    return " ".join(words(t)).lower()
+
+
+def _film_board(beats: list, sb: dict, direction: dict, errors: list, warnings: list) -> None:
+    """Realistic look: beat map + shot table + action chains (looks/realistic.md §3 stage 3)."""
+    sink = errors if _film_on(direction) else warnings
+    cams = {s.get("id"): {c.get("id") for c in s.get("cameras") or []} for s in direction.get("sets") or []}
+    main = [b for b in beats if not _overlay(b)]
+    prev_last = {}
+    chains: dict[str, list[str]] = {}
+    for b in beats:
+        bid, dr = b.get("id", "?"), b.get("direction") or {}
+        scene = dr.get("scene")
+        skey = dr.get("scene_id") or scene      # a story scene; two scenes may share one set
+        cam = dr.get("camera_id")
+        if cam and scene in cams and cams[scene] and cam not in cams[scene]:
+            sink.append(f"{bid}: camera_id {cam!r} is not registered on {scene} ({', '.join(sorted(cams[scene]))})")
+        if _overlay(b):
+            continue
+        for k in ("camera_id", "eyeline", "start", "last_frame"):
+            if _empty(dr.get(k)):
+                sink.append(f"{bid}: shot table field {k!r} missing (looks/realistic.md §3)")
+        if skey in prev_last and dr.get("start") and _norm(dr["start"]) != _norm(prev_last[skey][1]):
+            sink.append(f"{bid}: start {dr['start']!r} must copy {prev_last[skey][0]}'s last_frame "
+                        f"{prev_last[skey][1]!r} word for word (each shot opens on the end state of the last)")
+        if dr.get("last_frame"):
+            prev_last[skey] = (bid, dr["last_frame"])
+        ch = dr.get("chain") or {}
+        if ch.get("id") and ch.get("link") in CHAIN_LINKS:
+            chains.setdefault(ch["id"], []).append(ch["link"])
+    for cid, links in chains.items():
+        idx = sorted({CHAIN_LINKS.index(x) for x in links})
+        gap = [CHAIN_LINKS[i] for i in range(idx[0], idx[-1] + 1) if i not in idx]
+        if gap:
+            sink.append(f"chain {cid!r}: link(s) {', '.join(gap)} missing between {CHAIN_LINKS[idx[0]]} and "
+                        f"{CHAIN_LINKS[idx[-1]]} (every link on screen, with its sound)")
+    for sc, m in (sb.get("scenes") or {}).items():
+        turn = m.get("turn")
+        tb = next((b for b in main if b.get("id") == turn), None)
+        if not tb:
+            sink.append(f"scene {sc}: turn {turn!r} is not a shot on the board")
+            continue
+        set_id = m.get("set") or (tb.get("direction") or {}).get("scene")
+        by_id = [b for b in main if (b.get("direction") or {}).get("scene_id") == sc]
+        inscene = by_id or [b for b in main if (b.get("direction") or {}).get("scene") == set_id]
+        tr = SIZE_RANK.get((tb.get("direction") or {}).get("shot"))
+        if tr is not None:
+            for b in inscene:
+                r = SIZE_RANK.get((b.get("direction") or {}).get("shot"))
+                if r is not None and r > tr:
+                    sink.append(f"{b.get('id')}: {b['direction']['shot']} is tighter than the turn {turn} "
+                                f"({tb['direction']['shot']}): save the tightest size for the turn")
+        if (tb.get("direction") or {}).get("dialogue"):
+            i = beats.index(tb)
+            nxt = beats[i + 1] if i + 1 < len(beats) else None
+            if not (nxt and _overlay(nxt)):
+                sink.append(f"{turn}: the turn line needs the listener's reaction (a reaction beat right after it)")
+    n = len(main) or 1
+    ins = sum((b.get("direction") or {}).get("shot") == "insert" for b in main) / n
+    wide = sum((b.get("direction") or {}).get("shot") in ("wide", "establishing") for b in main) / n
+    if len(main) >= 10 and ins < 0.05:
+        warnings.append(f"inserts are {ins:.0%} of shots: the reference films cut to an insert on every concrete noun (~10-15 %)")
+    if len(main) >= 10 and wide > 0.15:
+        warnings.append(f"wides are {wide:.0%} of shots: keep them to ~5-15 % and each with a purpose")
+
+
 def check_storyboard(sb: dict, direction: dict | None = None, reg: dict | None = None) -> dict:
     reg = reg or load_registry()
     direction = direction or {}
     errors, warnings = [], []
     gid = sb.get("genre") or direction.get("genre")
     g = _genre(reg, gid, errors)
+    g = _overrides(g, direction, warnings)
     af = reg["genres"].get(sb.get("ad_format") or direction.get("ad_format") or "")
     target = sb.get("duration_s") or direction.get("duration_s")
     char_ids = {c.get("id") for c in direction.get("characters") or []} or None
@@ -281,6 +434,7 @@ def check_storyboard(sb: dict, direction: dict | None = None, reg: dict | None =
     moves = set((g or {}).get("moves", ["static"])) | set((af or {}).get("moves", []))
     dlg_moves = set((g or {}).get("dialogue_moves", ["static"]))
     all_moves = {m for x in reg["genres"].values() for m in x.get("moves", [])}
+    floor = look_floor(reg, _job_look(sb, direction))
     banned = reg.get("banned_moves", [])
     push_words = reg.get("push_words", [])
 
@@ -332,13 +486,14 @@ def check_storyboard(sb: dict, direction: dict | None = None, reg: dict | None =
         for x in spoken_all:
             board_tokens += [(x.get("char"), w) for w in words(x.get("text"))]
         if g and dur:
-            if n > g["wps"] * dur + 1e-9:
-                errors.append(f"{bid}: {n} words in {dur} s ({round(n / dur, 2)}/s): over {gid}'s {g['wps']}/s; "
+            shot_wps = max(g["wps"], floor["talk_wps"]) if floor else g["wps"]
+            if n > shot_wps * dur + 1e-9:
+                errors.append(f"{bid}: {n} words in {dur} s ({round(n / dur, 2)}/s): over {gid}'s {shot_wps}/s; "
                               "lengthen the shot or split the line")
             hold = dr.get("hold_s")
             if isinstance(hold, (int, float)) and hold > g["pause_s"] + 1e-9:
                 errors.append(f"{bid}: hold_s {hold} s is over {gid}'s pause_s {g['pause_s']} s")
-            lo, hi = g["shot_s"]
+            lo, hi = shot_range(g, floor)
             if af:   # an ad format widens the usual range (its product moments are often shorter)
                 lo, hi = min(lo, af["shot_s"][0]), max(hi, af["shot_s"][1])
             if not lo <= dur <= hi and dr.get("shot") not in ("insert", "reaction"):
@@ -417,6 +572,8 @@ def check_storyboard(sb: dict, direction: dict | None = None, reg: dict | None =
             errors.append(f"board dialogue differs from the script at word {i + 1}: got {got}, script has {want} "
                           "(script is law: every line verbatim, in order, by its character)")
     _extra_storyboard_checks(beats, sb, direction, reg, g, gid, errors, warnings)
+    if _job_look(sb, direction) == "realistic" and (_film_on(direction) or sb.get("scenes")):
+        _film_board(beats, sb, direction, errors, warnings)
     _critique(sb.get("critique"), errors, warnings, "storyboard")
     stats = {"shots": len(beats), "total_s": round(total, 2), "target_s": target, "spoken_words": spoken}
     return {"ok": not errors, "errors": errors, "warnings": warnings, "stats": stats}
@@ -659,10 +816,127 @@ def check_footage_claims(crit, where: str, errors: list) -> None:
                           "score what is planned, mark visual checks open")
 
 
-def check_prompts(spec: dict, sb: dict, direction: dict | None = None, reg: dict | None = None) -> dict:
+POLISH = re.compile(r"\b(cinematic|hyper-?real(istic)?|hyper-detailed|rim light|85 ?mm|pores and sweat|dramatic lighting)\b", re.I)
+NEGATED = re.compile(r"\b(no|without|never an?|not an?)\s+(smile|smiling|beard|moustache|mustache|glasses|hat|tattoos?|freckles|makeup|wrinkles|scar)\b|\b(wrinkle|blemish|spot|scar|acne|line|freckle|beard|hair|stubble)-free\b", re.I)
+OWNERLESS = re.compile(r"\bthe (hand|hands|arm|arms|finger|fingers|foot|feet)\b"
+                       r"(?!\s+(cream|lotion|soap|sanitizer|towel|rail|rest|of)\b)", re.I)
+FINGERS = re.compile(r"\bcounts? on (his|her|their) fingers\b", re.I)
+CAM_SIDE = re.compile(r"\bat (his|her|their) (left|right) side\b", re.I)
+EYE_SIDE = re.compile(r"\bscreen-(left|right)\b", re.I)
+QUEUE = re.compile(r"\b(in line|in a line|queue|joins the line)\b", re.I)
+SOFT_BG = re.compile(r"\b(soft|blurr?(ed|y)|out of focus)\b[^.]{0,40}\bbackground\b|\bbackground\b[^.]{0,40}\b(soft|blurr?(ed|y)|out of focus)\b", re.I)
+SHOUT = re.compile(r"\b(shouts?|shouting|screams?|screaming|yells?|yelling|panicking)\b", re.I)
+FLOW_MAX_CHARS = 900
+
+
+def _film_prompt_lint(p: dict, pbeats: list, text: str, direction: dict, generator: str | None,
+                      errors: list, warnings: list) -> None:
+    """Realistic look prompt rules (looks/realistic.md §5): generator-independent ones are errors under the film
+    method, Seedance-proven ones are warnings."""
+    pid = p.get("id", "?")
+    sink = errors if _film_on(direction) else warnings
+    m = POLISH.search(text)
+    if m:
+        sink.append(f"{pid}: polish word {m.group(0)!r} reads as AI slop: describe ordinary real footage")
+    m = NEGATED.search(text)
+    if m:
+        sink.append(f"{pid}: {m.group(0)!r} names a feature by negating it (renders it): state the feature positively")
+    for m in OWNERLESS.finditer(text):
+        before = text[max(0, m.start() - 30):m.start()].lower()
+        if not re.search(r"\b(his|her|their|its)\b|'s\b", before):
+            sink.append(f"{pid}: {m.group(0).lower()!r} has no owner (adds a person): write whose it is ('his left hand')")
+            break
+    if FINGERS.search(text):
+        sink.append(f"{pid}: 'counts on fingers' renders a raised middle finger: write 'taps her fingertips one by one'")
+    for part in re.split(r"hard cut", text, flags=re.I):
+        cs, es = CAM_SIDE.search(part), EYE_SIDE.search(part)
+        if cs and es and cs.group(2).lower() != es.group(1).lower():
+            sink.append(f"{pid}: camera side ({cs.group(2)}) and eyeline side (screen-{es.group(1)}) disagree: a camera at "
+                        "his LEFT sees him look screen-LEFT")
+            break
+    spk = {x.get("char") for b in pbeats for x in (b.get("direction") or {}).get("dialogue") or []
+           if x.get("char") and x.get("char") != NARRATOR}
+    if len(spk) > 2:
+        sink.append(f"{pid}: {len(spk)} speakers in one clip: at most 2 speakers per clip")
+    if _film_on(direction):
+        low = f" {_norm(text)} "
+        for b in pbeats:
+            for prop, where in ((b.get("direction") or {}).get("props") or {}).items():
+                if f" {_norm(where)} " not in low:
+                    errors.append(f"{pid}: {b.get('id')} prop state {prop!r}: {where!r} is not in the prompt word for word")
+    m = QUEUE.search(text)
+    if m:
+        warnings.append(f"{pid}: {m.group(0)!r} pulls in a queue of strangers: 'stands one step behind him, waiting his turn' [Seedance-proven]")
+    if SOFT_BG.search(text) and "empty" not in text.lower():
+        warnings.append(f"{pid}: a soft background without 'EMPTY' fills with strangers [Seedance-proven]")
+    m = SHOUT.search(text)
+    if m:
+        warnings.append(f"{pid}: {m.group(0)!r} moves the voice: 'forceful and firm, in his own full voice, never shouting' [Seedance-proven]")
+    if (generator or "").startswith("google-flow") and len(text) > FLOW_MAX_CHARS:
+        warnings.append(f"{pid}: prompt is {len(text)} characters: Flow may policy-block long prompts (keep under ~{FLOW_MAX_CHARS})")
+
+
+def _multi_beat_prompt(p: dict, beats: dict, direction: dict, look: str, generator: str | None,
+                       covered: set, errors: list, warnings: list, words_map: dict | None = None) -> None:
+    """One clip carrying several board shots with hard cuts (looks/realistic.md §6, the Flow in-clip-cuts test)."""
+    pid = p.get("id", "?")
+    pbeats = []
+    for bid in p["beats"]:
+        b = beats.get(bid)
+        if not b:
+            errors.append(f"{pid}: beat {bid!r} is not on the storyboard")
+            continue
+        covered.add(bid)
+        pbeats.append(b)
+    if not pbeats:
+        return
+    action = str(p.get("action") or "")
+    text = " ".join(str(p.get(k) or "") for k in ("subject", "setting", "action", "camera", "look", "dialogue"))
+    if len(re.findall(r"hard cut", action, re.I)) < len(pbeats) - 1:
+        errors.append(f"{pid}: {len(pbeats)} shots in one clip need {len(pbeats) - 1} 'Hard cut.' between them in the action")
+    want = " ".join(x.get("text", "") for b in pbeats for x in (b.get("direction") or {}).get("dialogue") or []
+                    if x.get("char") != NARRATOR)
+    said = p.get("dialogue") or " ".join(re.findall(r'"([^"]+)"', action))
+    _hard_word_lint(pid, said, words_map, errors)
+    if words(_unsay(said, words_map)) != words(want):
+        errors.append(f"{pid}: spoken words {said!r} differ from the shots' lines {want!r} (script is law)")
+    for b in pbeats:
+        lf = (b.get("direction") or {}).get("last_frame")
+        if lf and _norm(lf) not in _norm(action):
+            errors.append(f"{pid}: {b.get('id')} last_frame {lf!r} is not in the action (each shot ends on its LAST FRAME)")
+        if (b.get("direction") or {}).get("product") and not p.get("attach"):
+            errors.append(f"{pid}: {b.get('id')} is a product shot without the real product photo attached")
+    if look == "realistic":
+        _film_prompt_lint(p, pbeats, text, direction, generator, errors, warnings)
+
+
+def _unsay(text: str, words_map: dict | None) -> str:
+    """Map each locked `say` spelling back to its script word, so a respelled hard word still matches the script."""
+    out = str(text or "")
+    for w, v in (words_map or {}).items():
+        say = (v or {}).get("say") if isinstance(v, dict) else None
+        if not say or w.startswith("_"):
+            continue
+        out = re.sub(rf"(?<![\w-]){re.escape(say)}(?![\w-])", w, out, flags=re.I)
+    return out
+
+
+def _hard_word_lint(pid: str, said: str, words_map: dict | None, errors: list) -> None:
+    import drama_lock
+    for w, v in (words_map or {}).items():
+        say = (v or {}).get("say") if isinstance(v, dict) else None
+        if not say or w.startswith("_") or drama_lock.normalise(say) == drama_lock.normalise(w):
+            continue
+        if drama_lock.has_word(said, w):
+            errors.append(f"{pid}: hard word {w!r} written plain: use the locked spelling {say!r} inside the quotes (cast/words.json)")
+
+
+def check_prompts(spec: dict, sb: dict, direction: dict | None = None, reg: dict | None = None,
+                  word_locks: dict | None = None) -> dict:
     """The drama clip and keyframe prompts against the directed board, before anything is generated."""
     reg = reg or load_registry()
     direction = direction or {}
+    words_map = word_locks
     errors, warnings = [], []
     beats = {b.get("id"): b for b in sb.get("beats") or []}
     gid = sb.get("genre") or direction.get("genre")
@@ -678,6 +952,9 @@ def check_prompts(spec: dict, sb: dict, direction: dict | None = None, reg: dict
         kind = p.get("kind", "video")
         if kind in ("client", "character"):
             continue
+        if isinstance(p.get("beats"), list) and p["beats"]:
+            _multi_beat_prompt(p, beats, direction, look, spec.get("generator"), covered, errors, warnings, words_map)
+            continue
         bid = p.get("beat")
         if not bid:
             warnings.append(f"{pid}: no 'beat' (the SB-n it films): it cannot be checked against the board")
@@ -690,6 +967,8 @@ def check_prompts(spec: dict, sb: dict, direction: dict | None = None, reg: dict
         dr = b.get("direction") or {}
         text = " ".join(str(p.get(k) or "") for k in ("subject", "setting", "action", "camera", "look", "dialogue"))
         low = text.lower()
+        if look == "realistic" and (_film_on(direction) or sb.get("scenes")):
+            _film_prompt_lint(p, [b], text, direction, spec.get("generator"), errors, warnings)
         plocks = p.get("locks") or []
         for k in plocks:
             if k not in locks and k not in (p.get("lock_overrides") or {}):
@@ -701,7 +980,8 @@ def check_prompts(spec: dict, sb: dict, direction: dict | None = None, reg: dict
             if dlg:
                 want = " ".join(x.get("text", "") for x in dlg)
                 said = p.get("dialogue") or " ".join(re.findall(r'"([^"]+)"', str(p.get("action") or "")))
-                if words(said) != words(want):
+                _hard_word_lint(pid, said, words_map, errors)
+                if words(_unsay(said, words_map)) != words(want):
                     errors.append(f"{pid}: spoken words {said!r} differ from {bid}'s line {want!r} (script is law)")
                 if not re.search(r"\d+(\.\d+)?\s*[–-]\s*\d+(\.\d+)?\s*s", str(p.get("action") or "")):
                     errors.append(f"{pid}: talking clip without second windows in action (0.0–1.6s: … says: \"…\")")
@@ -759,6 +1039,28 @@ def check_prompts(spec: dict, sb: dict, direction: dict | None = None, reg: dict
             "stats": {"prompts": len(spec.get("prompts") or []), "beats_covered": len(covered), "beats": len(beats)}}
 
 
+def _judge_ok(folder: Path, prompts: Path) -> str | None:
+    """The fresh outside judge's verdict for this prompts2.json (storyboard/judge_<key>.json, or the older
+    storyboard/judge.json); None when it is a GO for the file as it is now."""
+    import judge_brief
+    sha = judge_brief.sha1_of(Path(prompts))
+    found = [p for p in (judge_brief.verdict_path(folder, prompts), Path(folder) / "storyboard" / "judge.json") if p.exists()]
+    if not found:
+        return ("no outside-judge verdict for this prompts2.json: run judge_brief.py \"<folder>\" --prompts <file> and "
+                "dispatch a FRESH judge (never a fork) before any clip")
+    for vf in found:
+        try:
+            v = json.loads(vf.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            return f"{vf.name} is not valid JSON ({e}): judge again"
+        if v.get("prompts_sha1") != sha:
+            continue
+        if v.get("verdict") != "GO" or v.get("must"):
+            return f"outside judge says {v.get('verdict')} with {len(v.get('must') or [])} MUST item(s): apply them and judge again"
+        return None
+    return "outside-judge verdict is stale: prompts2.json changed after the GO; judge again"
+
+
 def check_all(folder: Path, prompts: Path | None = None, reg: dict | None = None) -> dict:
     """Every director check whose files exist: the pre-generation gate in one call."""
     reg = reg or load_registry()
@@ -772,7 +1074,19 @@ def check_all(folder: Path, prompts: Path | None = None, reg: dict | None = None
     if sbp.exists():
         checks["storyboard"] = check_storyboard(_load(str(sbp)), direction, reg)
         if prompts and Path(prompts).exists():
-            checks["prompts"] = check_prompts(_load(str(prompts)), _load(str(sbp)), direction, reg)
+            wj = folder / "cast" / "words.json"
+            checks["prompts"] = check_prompts(_load(str(prompts)), _load(str(sbp)), direction, reg,
+                                              word_locks=_load(str(wj)) if wj.exists() else None)
+            if _film_on(direction) and _job_look(_load(str(sbp)), direction) == "realistic":
+                j = _judge_ok(folder, Path(prompts))
+                if j:
+                    checks["prompts"]["errors"].append(j)
+                    checks["prompts"]["ok"] = False
+    if (direction is not None and _film_on(direction) and _job_look(None, direction) == "realistic"
+            and sbp.exists() and not (prompts and Path(prompts).exists())):
+        checks.setdefault("prompts", {"ok": False, "errors": [], "warnings": [], "stats": {}})["errors"].append(
+            "film method: no prompts2.json found; pass --prompts <file> (edit-mo-to keeps it in {tmp}/reports/<job>/), "
+            "or nothing has been linted or judged")
     errors = [f"{k}: {e}" for k, r in checks.items() for e in r["errors"]]
     warnings = [f"{k}: {w}" for k, r in checks.items() for w in r["warnings"]]
     if not checks:
@@ -798,6 +1112,7 @@ def main(argv: list[str]) -> int:
     pr = sub.add_parser("prompts")
     pr.add_argument("file")
     pr.add_argument("--storyboard", required=True)
+    pr.add_argument("--words", help="cast/words.json (default: <video_folder>/cast/words.json beside the storyboard folder)")
     pr.add_argument("--direction")
     al = sub.add_parser("all")
     al.add_argument("folder")
@@ -813,7 +1128,9 @@ def main(argv: list[str]) -> int:
     elif a.cmd == "prompts":
         dpath = a.direction or (Path(a.storyboard).parent / "direction.json")
         direction = _load(str(dpath)) if Path(dpath).exists() else None
-        out = check_prompts(_load(a.file), _load(a.storyboard), direction, reg)
+        wp = Path(a.words) if getattr(a, "words", None) else Path(a.storyboard).resolve().parent.parent / "cast" / "words.json"
+        out = check_prompts(_load(a.file), _load(a.storyboard), direction, reg,
+                            word_locks=_load(str(wp)) if wp.exists() else None)
     elif a.cmd == "all":
         out = check_all(Path(a.folder), Path(a.prompts) if a.prompts else None, reg)
     else:

@@ -1,5 +1,26 @@
 {
  "_doc": "Genre registry for the drama agent's director modules. Each id has a profile section `### <id>` in director/genres/<family>.md. Numbers are planning limits that director_check.py enforces: shot_s = usual shot length range in seconds (warning outside it), wps = max spoken words per second a shot may carry (error above it), pause_s = longest held silence this genre may keep in the edit (exception to the Drama pacing rule's ~0.15 s; a beat's hold_s is checked against it), hook_s = the conflict, joke set-up or strongest image lands by this second, never later than 2 s (editor, Dec 2026; warning only), laughs = audience laughter allowed (edit-plan SFX only, never in a generated clip), moves = camera moves this genre may use (each non-static move needs a move_intent); dialogue_moves = the moves allowed on a shot with dialogue (lip-sync is safest static); slow-push is a generated optical dolly-in, allowed only where listed; banned_moves (zoom, crash zoom, punch-in, digital zoom, crop) are never allowed in any genre. family_checks and a genre's checks = static genre-authenticity checks (lighting words, first shot, reaction ratio, laughs).",
+ "looks": {
+  "_doc": "Look-scoped floors (spec 2026-12-22 realistic drama film method): measured on the six reference films. Per-shot words/s while talking (talk_wps), whole-film words/s (film_wps), usual shot length, reaction take length, share of wide shots, master loudness. A floor only relaxes the genre limits, never tightens them.",
+  "realistic": {
+   "shot_s": [
+    1.0,
+    3.0
+   ],
+   "talk_wps": 4.0,
+   "film_wps": 2.9,
+   "reaction_s": [
+    1.0,
+    2.0
+   ],
+   "wide_share": [
+    0.05,
+    0.15
+   ],
+   "lufs": -14,
+   "true_peak": -1
+  }
+ },
  "families": {
   "drama": {
    "name": "Drama",
@@ -634,6 +655,27 @@
    ],
    "dialogue_moves": [
     "static"
+   ]
+  },
+  "supplement-transformation": {
+   "family": "commercial",
+   "name": "Supplement transformation drama",
+   "shot_s": [
+    1.0,
+    3.0
+   ],
+   "wps": 2.9,
+   "pause_s": 1.5,
+   "hook_s": 2.0,
+   "laughs": false,
+   "moves": [
+    "static",
+    "handheld-soft",
+    "slow-push"
+   ],
+   "dialogue_moves": [
+    "static",
+    "handheld-soft"
    ]
   }
  },

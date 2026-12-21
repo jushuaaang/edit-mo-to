@@ -1,0 +1,20 @@
+{
+ "CHAR-1": {
+  "profile": "Dad: breezy, upbeat, a bit too loud, American 90s dad",
+  "ref": null,
+  "ref_s": null,
+  "generator": "flow"
+ },
+ "CHAR-2": {
+  "profile": "Officer: flat, slow, dry",
+  "ref": null,
+  "ref_s": null,
+  "generator": "flow"
+ },
+ "CHAR-3": {
+  "profile": "Teen: quick, flat teenage put-down",
+  "ref": null,
+  "ref_s": null,
+  "generator": "flow"
+ }
+}

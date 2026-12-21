@@ -34,6 +34,8 @@ The drama and pixar agents' creative brain: genre profiles, directing engines an
 | 12 quality assurance | critique in every mode + `director_check.py` + `qa` gates |
 | 13 final review | step 8–9 build review |
 
+**Realistic look, film method** (`looks/realistic.md` §3): the same steps with gates added before credits: world lock + beat map + shot table + prop plan (`director_check.py`), cast / voice / word locks (`drama_lock.py`), prompt lint + a fresh outside judge (`judge_brief.py`, `qa` gate `judge`), a pilot approved before the rest, and `take_check.py` on every clip.
+
 ## Decisions: decide, propose, or ask
 - **Decide alone:** shot sizes, angles, blocking, lighting, performance, sound plan, coverage, pacing inside the genre's limits; fixing its own critique fails.
 - **Propose for approval** (`decisions.alternatives`, max 3, each with why): genre or ad format when the brief does not name one; a story concept when the brief gives creative freedom; script changes when the client wrote the script; anything that changes the brief's identity (a new setting, a cast change).
@@ -51,6 +53,9 @@ The drama and pixar agents' creative brain: genre profiles, directing engines an
 | Both characters in every medium and wide shot (realistic) | every comedy-family genre: one-person medium singles built from the approved master frame, ideally dirty singles (editor, Dec 2026, after the sitcom run); other genres keep both characters in medium and wide shots | comedy.md family base |
 | Script is law | unchanged: dialogue engine changes are suggestions when the client wrote the script | dialogue.md |
 | Safe wording (no blood, weapons, violence) | unchanged: thriller and horror profiles are brand-safe by design | thriller.md |
+| Both characters in every medium and wide shot; no over-the-shoulder (realistic) | realistic drama follows the reference films: dirty singles / over-the-shoulder are the default dialogue coverage, wides 5–15 % with a purpose | `looks/realistic.md`, preferences.md Realistic look (editor 2026-12-22) |
+| Every shot holds at least 3 s (my-preferences) | realistic drama: shots ~1.5–2 s median, talking up to `looks.realistic.talk_wps` inside a shot | genres.json `looks.realistic` (a floor only relaxes genre limits) |
+| Music at step 11 / edit-lahat Suno bed | realistic drama: no score unless the brief asks | `looks/realistic.md`, edit-lahat |
 | Flow prompts stay short | unchanged: the rich direction lives in `direction.json` and the board; prompts carry only the visible, physical parts | performance.md |
 
 ## Checker

@@ -30,3 +30,6 @@ Spoken lines run about 2.5 words/s (the genre's `wps` is the hard cap per shot).
 - Escalate: each beat raises the stakes or the absurdity a step.
 - Pay off what you set up (a prop, a line, a look). Cut what you do not pay off.
 - With the client's script: the words stay exactly; story work goes into staging, behaviour and reactions. A weak spot gets a suggestion in `decisions.alternatives`, never a silent rewrite.
+
+## Realistic supplement ads
+With no client script, the `supplement-transformation` ad format's structure (`genres/commercial.md`, `looks/realistic.md` §2). List lines the generator is likely to "correct" in `direction.json` `script_risks` and ask the editor at the script gate.

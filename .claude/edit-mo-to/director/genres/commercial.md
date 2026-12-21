@@ -98,3 +98,18 @@ These are ad formats. Use one alone (a cinematic product ad with no story) or as
 - **Emotion:** the narrative genre's arc, landing on the brand.
 - **Ending:** resolution frame with the product, then the end card and CTA.
 - **Rules:** the story must collapse if the product is removed; if it would not, redesign the turn.
+
+### supplement-transformation
+- **Visual identity:** photoreal everyday life of a working person (site, truck, kitchen, gas station) in golden-hour or blue-hour daylight and warm practicals at night; 1–3 hero locations reused across the film (realistic look module, reference films).
+- **Camera:** dirty singles past a soft foreground shoulder for talk, clean single for the decisive line, inserts on every concrete noun, 5–15 % purposeful wides (scene entry, geography, a walk-away); locked off with a faint drift.
+- **Lighting:** natural low sun or a named practical light in physical words, the same light record in every shot of a scene.
+- **Grade:** warm, soft contrast, natural skin; no teal-orange, no glossy skin.
+- **Performance:** grounded and specific; every line rides on a physical action (getting up, pouring, buttoning); the hero never describes his own change.
+- **Behaviour:** the vice is shown concretely and repeated (the snack, the energy drink, the gas-station run), then visibly skipped after the change.
+- **Dialogue:** a conflict line nobody would normally say in the first 2 s; stakes and a deadline repeated by others; a mentor explains one hidden mechanism; a sceptic's objection answered by a bet or a guarantee.
+- **Structure:** hook → stakes + deadline → failed fixes under time cards → mentor and mechanism → product at ~20–45 % → objection + guarantee → time-card montage where other people notice → a public payoff that mirrors the hook → offer → end card.
+- **Editing:** shot median ~1.5–2 s, a cut on nearly every line, reaction takes ~1.5 s, silent sets only on the emotional beats and the product demo.
+- **Sound:** no score; dialogue, native room / site sound and an effect on every action; room tone under every cut; −14 LUFS.
+- **Emotion:** shame or humiliation → doubt → hope → pride, carried by a family witness who returns for the payoff.
+- **Ending:** the payoff line inverts a setup line, said by the original witness; then the offer and the end card on a calm frame.
+- **Rules:** the product as a hand-held item, a pour or next to the rival product, the real photo attached and the label never invented; price per day; claims only from the brief; time cards never over a face; captions never over the product.

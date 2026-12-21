@@ -1,0 +1,11 @@
+{
+ "verdict": "GO",
+ "prompts_sha1": "310f2060809fb90c0f3903f73845d894db60bae9",
+ "must": [],
+ "should": [
+  "example verdict, written by hand for the worked example"
+ ],
+ "not_checked": [
+  "everything: this is the worked example's placeholder verdict"
+ ]
+}

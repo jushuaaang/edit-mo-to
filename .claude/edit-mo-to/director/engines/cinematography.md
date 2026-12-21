@@ -37,3 +37,8 @@ Camera movement is a genre decision with a story reason, not a blanket rule:
 
 ## Lighting language (use concrete words)
 key / fill / back (rim), hard vs soft, high-key vs low-key, motivated source (window, lamp, phone, neon), colour temperature (warm 3200 K tungsten, neutral daylight, cool blue night), contrast ratio (flat sitcom vs 4:1 drama vs deep thriller shadows). Faces always readable.
+
+## Realistic look (film method, `looks/realistic.md` §1, §4)
+- Dialogue coverage = dirty singles past a soft foreground shoulder; a clean single for the decisive line; matched shot/reverse pairs (size, height, light).
+- Size ladder to the scene's turn; the tightest size once, on the turn. Inserts on every concrete noun, cut on the word. Wides 5–15 %, each with a purpose.
+- Camera side = eyeline side; eyeline just off-lens, never into it.

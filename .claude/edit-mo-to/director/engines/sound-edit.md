@@ -22,3 +22,6 @@ Sound is storytelling. Plan it per shot in `beat.direction.sound`:
 
 ## Transitions (`beat.transition`)
 Hard cut by default. Match cut on action or shape; L-cut / J-cut through reaction overlays; a sting or whoosh between scenes (sitcom bumper); a dissolve only for time passing in drama. Never a flashy transition inside a dialogue scene.
+
+## Realistic look (`looks/realistic.md` §1)
+No score unless the brief asks; native room / site sound and an effect on every action link; room tone under every cut, never digital silence; no pause between lines unless the beat map names a hold; master −14 LUFS, true peak ≤ −1 dBTP.

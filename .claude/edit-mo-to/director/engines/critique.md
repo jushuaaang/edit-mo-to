@@ -23,3 +23,6 @@ Characters, wardrobe, props, sets and sides consistent (continuity bible)? Does 
 
 ## When a category fails
 Name the problem, revise the material (story, script suggestion, shots, prompts), re-run `director_check.py`, and score again. Record each change in `revisions`. Hand back only when every category passes, or is `"open"` because it waits on the editor or on material not made yet (then it is a `decisions.questions` item; `director_check.py` warns on `open` and errors on `false`).
+
+## Realistic look: the film-level verdict first
+Before the five categories, one line: does it read as one film, one set, one face per character, one crew? Pass / Fix / Redo scene. A scene that fails is a redo whatever else is right (`looks/realistic.md`).
