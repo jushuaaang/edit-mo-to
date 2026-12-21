@@ -5,6 +5,8 @@ description: Autopilot edit-mo-to - Claude makes every decision and generates th
 
 # edit-lahat
 
+**Claude Code only.** Not available in Antigravity (its plugin never includes it): an Antigravity agent that reads this file stops here and offers `/edit-mo-to` instead.
+
 ## What it is
 `/edit-mo-to` on autopilot: brief → finished, captioned, music-mixed CapCut timeline(s), with Claude making every call and generating every AI clip, so the editor only reviews. The editor still exports.
 Every `/edit-mo-to` rule, agent, tool and table applies (`.claude/skills/edit-mo-to/SKILL.md`, `reference/steps.md`), in **chat mode only**: skip every app instruction there. This file lists only what changes.

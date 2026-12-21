@@ -278,6 +278,29 @@ def _write_mcp_config(
     return launcher
 
 
+CLAUDE_ONLY = "edit-lahat"   # Claude Code only (editor 2026-12-22): never exported to Antigravity
+CLAUDE_ONLY_NOTE = ("- **edit-lahat is Claude Code only.** It is not available in Antigravity: if the editor asks for "
+                    "it here, say so and offer `/edit-mo-to` instead; never read or follow `.claude/skills/edit-lahat/`.")
+
+
+def _strip_claude_only(body: str) -> str:
+    """Drop every markdown section whose heading names a Claude-Code-only skill, up to the next heading of the
+    same or a higher level."""
+    out, skip_level = [], None
+    for line in body.splitlines(keepends=True):
+        m = re.match(r"^(#{1,6})\s", line)
+        if m:
+            level = len(m.group(1))
+            if skip_level is not None and level <= skip_level:
+                skip_level = None
+            if skip_level is None and CLAUDE_ONLY in line.lower():
+                skip_level = level
+                continue
+        if skip_level is None:
+            out.append(line)
+    return "".join(out)
+
+
 def _sync_skills(claude_dir: Path, plugin_dir: Path, preamble: str) -> tuple[list[str], int]:
     synced: list[str] = []
     total_trimmed = 0
@@ -293,7 +316,7 @@ def _sync_skills(claude_dir: Path, plugin_dir: Path, preamble: str) -> tuple[lis
 
         skill_md = dst_dir / "SKILL.md"
         fm, body = _split_frontmatter(skill_md.read_text(encoding="utf-8"))
-        cleaned_body, trimmed = _strip_app_mode_bloat(body)
+        cleaned_body, trimmed = _strip_app_mode_bloat(_strip_claude_only(body))
         total_trimmed += trimmed
         desc = fm.get("description") or f"Workflow skill {skill_name}"
         header = (
@@ -341,7 +364,7 @@ def _sync_agents(claude_dir: Path, plugin_dir: Path) -> tuple[list[str], list[st
             "mainAgent: false\n"
             f"tools: [{', '.join(tools)}]\n"
             "---\n\n"
-            + body.lstrip("\r\n").rstrip()
+            + _strip_claude_only(body).lstrip("\r\n").rstrip()
             + extra_section
             + ("\n" if not extra_section else "")
         )
@@ -361,7 +384,11 @@ def _sync_rules(root: Path, plugin_dir: Path, paths: dict[str, str]) -> tuple[st
         if "**Name the session**" in line or "set_session_title" in line:
             notes.append("removed Claude-specific session renaming rule (set_session_title / /rename)")
             continue
+        if CLAUDE_ONLY in line.lower():
+            notes.append("removed the Claude-Code-only edit-lahat rule")
+            continue
         kept.append(line)
+    kept.append(CLAUDE_ONLY_NOTE)
 
     dst_dir = plugin_dir / "rules"
     dst_dir.mkdir(parents=True, exist_ok=True)

@@ -144,3 +144,36 @@ def test_setup_warns_when_capcut_launcher_missing(tmp_path):
     assert res["ok"] is True
     assert res["capcut_launcher_exists"] is False
     assert any("capcut-start.mjs not found" in n for n in res["notes"])
+
+
+def test_edit_lahat_is_claude_code_only(tmp_path):
+    repo = tmp_path / "Video Editing"
+    mcp = tmp_path / "mcp-servers"
+    plugin = tmp_path / "plugins" / "edit-mo-to"
+    _make_fake_repo(repo, mcp)
+    (repo / ".claude" / "skills" / "edit-lahat").mkdir(parents=True)
+    (repo / ".claude" / "skills" / "edit-lahat" / "SKILL.md").write_text(
+        "---\nname: edit-lahat\ndescription: Autopilot\n---\n\n# edit-lahat\n", encoding="utf-8")
+    (repo / "CLAUDE.md").write_text(
+        "# Video Editing workflow\n- Keep things clean.\n"
+        "- **/edit-lahat** is autopilot edit-mo-to (`.claude/skills/edit-lahat/SKILL.md`): Claude does it all.\n"
+        "- Name its sessions the same as `/edit-mo-to`.\n", encoding="utf-8")
+    (repo / ".claude" / "agents" / "qa.md").write_text(
+        "---\nname: qa\ndescription: Checks builds\ntools: Read, Bash\n---\n\nQA body.\n"
+        "## edit-lahat (autopilot)\nOnly when the dispatch says `edit-lahat: true`.\n1. Music: FAIL.\n"
+        "## Output\nKeep the output rules.\n", encoding="utf-8")
+
+    res = sa.setup(root=repo, plugin_dir=plugin, node_cmd="/usr/local/bin/node")
+    assert res["ok"] is True
+    assert "edit-lahat" not in res["skills"]
+    assert not (plugin / "skills" / "edit-lahat").exists()
+
+    rule_md = (plugin / "rules" / "edit-mo-to.md").read_text(encoding="utf-8")
+    assert "skills/edit-lahat/SKILL.md" not in rule_md
+    assert "Keep things clean." in rule_md
+    assert "edit-lahat is Claude Code only" in rule_md
+
+    qa_md = (plugin / "agents" / "qa.md").read_text(encoding="utf-8")
+    assert "edit-lahat: true" not in qa_md
+    assert "Keep the output rules." in qa_md
+    assert "QA body." in qa_md
