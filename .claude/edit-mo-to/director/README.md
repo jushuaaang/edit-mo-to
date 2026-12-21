@@ -54,7 +54,6 @@ The drama and pixar agents' creative brain: genre profiles, directing engines an
 | Script is law | unchanged: dialogue engine changes are suggestions when the client wrote the script | dialogue.md |
 | Safe wording (no blood, weapons, violence) | unchanged: thriller and horror profiles are brand-safe by design | thriller.md |
 | Both characters in every medium and wide shot; no over-the-shoulder (realistic) | realistic drama follows the reference films: dirty singles / over-the-shoulder are the default dialogue coverage, wides 5–15 % with a purpose | `looks/realistic.md`, preferences.md Realistic look (editor 2026-12-22) |
-| Every shot holds at least 3 s (my-preferences) | realistic drama: shots ~1.5–2 s median, talking up to `looks.realistic.talk_wps` inside a shot | genres.json `looks.realistic` (a floor only relaxes genre limits) |
 | Music at step 11 / edit-lahat Suno bed | realistic drama: no score unless the brief asks | `looks/realistic.md`, edit-lahat |
 | Flow prompts stay short | unchanged: the rich direction lives in `direction.json` and the board; prompts carry only the visible, physical parts | performance.md |
 
